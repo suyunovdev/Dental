@@ -7,6 +7,7 @@ import { PrismaModule } from '../prisma/prisma.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../common/guards/roles.guard.js';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
     ]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [AuthService, JwtAuthGuard, RolesGuard, { provide: APP_GUARD, useExisting: JwtAuthGuard }, { provide: APP_GUARD, useExisting: RolesGuard }, { provide: APP_GUARD, useClass: ThrottlerGuard }],
   exports: [AuthService, JwtAuthGuard, JwtModule],
 })
 export class AuthModule {}

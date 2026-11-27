@@ -85,6 +85,15 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     request.user = user;
+    if (user.mustChangePassword) {
+      const path = request.path as string;
+      if (!['/api/auth/me', '/api/auth/change-password', '/api/auth/logout'].includes(path)) {
+        throw new ForbiddenException({
+          code: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'Avval parolni almashtiring',
+        });
+      }
+    }
     return true;
   }
 }
