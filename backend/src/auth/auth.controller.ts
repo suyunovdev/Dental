@@ -26,11 +26,9 @@ import {
   MeDto,
 } from './dto/index.js';
 import { Public, CurrentUser } from '../common/decorators/index.js';
-import { JwtAuthGuard } from '../common/guards/index.js';
 
 @ApiTags('Auth')
 @Controller('auth')
-@UseGuards(JwtAuthGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
