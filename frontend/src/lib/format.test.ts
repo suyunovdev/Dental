@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { extractLocalPhoneDigits } from '../components/PhoneInput';
 import {
   formatDate,
   formatDateTime,
@@ -154,5 +155,15 @@ describe('getAge (chegaraviy testlar)', () => {
     expect(getAge(undefined)).toBeNull();
     expect(getAge('')).toBeNull();
     expect(getAge('not-a-date')).toBeNull();
+  });
+});
+
+describe('PhoneInput yordamchi funksiyalari (paste tekshiruvi)', () => {
+  it('paste qilingan +998 prefiksli raqamlarni to\'g\'ri ajratib oladi (+998998901234 kabi xatolik bo\'lmaydi)', () => {
+    expect(extractLocalPhoneDigits('+998 90 123 45 67')).toBe('901234567');
+    expect(extractLocalPhoneDigits('998901234567')).toBe('901234567');
+    expect(extractLocalPhoneDigits('901234567')).toBe('901234567');
+    expect(extractLocalPhoneDigits('+998 (93) 555-44-33')).toBe('935554433');
+    expect(extractLocalPhoneDigits('90 123 45 67')).toBe('901234567');
   });
 });

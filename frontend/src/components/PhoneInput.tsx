@@ -11,7 +11,7 @@ export interface PhoneInputProps extends Omit<InputProps, 'value' | 'onChange'> 
 /**
  * 9 ta raqamni "90 123 45 67" ko'rinishida formatlaydi
  */
-function formatLocalDigits(digits: string): string {
+export function formatLocalDigits(digits: string): string {
   const clean = digits.replace(/\D/g, '').slice(0, 9);
   const parts: string[] = [];
 
@@ -21,6 +21,17 @@ function formatLocalDigits(digits: string): string {
   if (clean.length > 7) parts.push(clean.slice(7, 9));
 
   return parts.join(' ');
+}
+
+/**
+ * Kiruvchi matndan to'g'ri 9 xonali lokal qismni ajratib oladi (paste qilinganda +998/998 ni e'tiborga oladi)
+ */
+export function extractLocalPhoneDigits(input: string): string {
+  let digits = input.replace(/\D/g, '');
+  if (digits.length > 9 && digits.startsWith('998')) {
+    digits = digits.slice(3);
+  }
+  return digits.slice(0, 9);
 }
 
 /**
@@ -45,15 +56,13 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       return;
     }
 
-    // Agar +998 bilan kelgan bo'lsa, oxirgi 9 ta raqamini olamiz
-    const digits = value.replace(/\D/g, '');
-    const localPart = digits.startsWith('998') ? digits.slice(3) : digits;
+    const localPart = extractLocalPhoneDigits(value);
     setDisplayValue(formatLocalDigits(localPart));
   }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputVal = e.target.value;
-    const digits = inputVal.replace(/\D/g, '').slice(0, 9);
+    const digits = extractLocalPhoneDigits(inputVal);
     const formatted = formatLocalDigits(digits);
     setDisplayValue(formatted);
 

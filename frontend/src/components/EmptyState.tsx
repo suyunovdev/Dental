@@ -1,5 +1,5 @@
 import React from 'react';
-import { Empty, Typography } from 'antd';
+import { Empty, Typography, theme } from 'antd';
 
 const { Text } = Typography;
 
@@ -14,7 +14,8 @@ export interface EmptyStateProps {
 
 /**
  * Bo'sh holat komponenti (ro'yxat yoki ma'lumot bo'lmaganda)
- * Har sahifada 4 holatdan (bo'sh holat) biri sifatida ishlatiladi
+ * Har sahifada 4 holatdan (bo'sh holat) biri sifatida ishlatiladi.
+ * Ranglar va shriftlar AntD theme.useToken() orqali olinadi.
  */
 export const EmptyState: React.FC<EmptyStateProps> = ({
   title = "Ma'lumot topilmadi",
@@ -24,6 +25,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   className,
   style,
 }) => {
+  const { token } = theme.useToken();
+
   return (
     <div
       className={className}
@@ -40,7 +43,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         image={image}
         description={
           <div>
-            <div style={{ fontWeight: 500, fontSize: 15, color: '#334155' }}>
+            <div style={{ fontWeight: 500, fontSize: 15, color: token.colorText }}>
               {title}
             </div>
             {description && (

@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { Button, Divider, Select, Space, Typography } from 'antd';
-import { PlusOutlined, UserOutlined } from '@ant-design/icons';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Button, Divider, Select, Typography } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import { formatPhone } from '../lib/format';
 
 const { Text } = Typography;
@@ -34,7 +34,9 @@ const DEFAULT_MOCK_PATIENTS: PatientOption[] = [
 
 /**
  * Bemorni qidiruvli tanlash komponenti
- * 300ms kechikish bilan qidiradi, natijalarni "FIO · Telefon · Tug'ilgan yil" ko'rinishida chiqaradi.
+ * 300 ms kechikish (debounce) bilan qidiradi.
+ * arxitektura.md 7.6 bo'yicha: telefon bo'yicha qidiruv kamida 3 ta raqam bo'lgandagina ishlaydi.
+ * Variantlar "FIO · Telefon · Tug'ilgan yil" ko'rinishida chiqadi.
  * Pastida "+ Yangi bemor" tugmasi mavjud.
  */
 export const PatientSelect: React.FC<PatientSelectProps> = ({
@@ -49,17 +51,28 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
   options = DEFAULT_MOCK_PATIENTS,
 }) => {
   const [searchValue, setSearchValue] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // 300 ms debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchValue);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchValue]);
 
   // Filtrlangan bemorlar ro'yxati (ism yoki telefon bo'yicha)
   const filteredOptions = useMemo(() => {
-    if (!searchValue.trim()) return options;
-    const q = searchValue.toLowerCase().trim();
+    if (!debouncedSearch.trim()) return options;
+    const q = debouncedSearch.toLowerCase().trim();
+    const qd = q.replace(/\D/g, '');
+
     return options.filter(
       (p) =>
         p.fullName.toLowerCase().includes(q) ||
-        p.phone.replace(/\D/g, '').includes(q.replace(/\D/g, ''))
+        (qd.length >= 3 && p.phone.replace(/\D/g, '').includes(qd))
     );
-  }, [options, searchValue]);
+  }, [options, debouncedSearch]);
 
   const selectOptions = useMemo(() => {
     return filteredOptions.map((p) => ({
@@ -76,6 +89,27 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
     }
   };
 
+  const renderDropdown = (menu: React.ReactNode) => (
+    <div>
+      {menu}
+      {onCreateNew && (
+        <>
+          <Divider style={{ margin: '4px 0' }} />
+          <div style={{ padding: '4px 8px' }}>
+            <Button
+              type="link"
+              icon={<PlusOutlined />}
+              onClick={onCreateNew}
+              style={{ width: '100%', textAlign: 'left', padding: '4px 8px' }}
+            >
+              Yangi bemor qo'shish
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <Select
       showSearch
@@ -83,7 +117,7 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
       value={value}
       onChange={handleChange}
       onSearch={(val) => setSearchValue(val)}
-      filterOption={false} // Qo'lda qidiruv (debounce yoki server API uchun tayyor)
+      filterOption={false}
       placeholder={placeholder}
       disabled={disabled}
       status={status}
@@ -95,26 +129,7 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
           <Text type="secondary">Bemor topilmadi</Text>
         </div>
       }
-      dropdownRender={(menu) => (
-        <div>
-          {menu}
-          {onCreateNew && (
-            <>
-              <Divider style={{ margin: '4px 0' }} />
-              <div style={{ padding: '4px 8px' }}>
-                <Button
-                  type="link"
-                  icon={<PlusOutlined />}
-                  onClick={onCreateNew}
-                  style={{ width: '100%', textAlign: 'left', padding: '4px 8px' }}
-                >
-                  Yangi bemor qo'shish
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+      popupRender={renderDropdown}
     />
   );
 };
