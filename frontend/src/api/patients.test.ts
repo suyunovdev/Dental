@@ -136,9 +136,55 @@ describe('Bemorlar API moduli (T-22, api.md 4.4)', () => {
         })
       ).rejects.toThrow(ApiError);
     });
+
+    it('qisqa telefon kiritilganda 400 VALIDATION_ERROR xatosini beradi', async () => {
+      await expect(
+        createPatient({
+          firstName: 'Anvar',
+          lastName: 'Test',
+          phone: '12345',
+        })
+      ).rejects.toThrow(ApiError);
+    });
+
+    it('harfli telefon kiritilganda 400 VALIDATION_ERROR xatosini beradi', async () => {
+      await expect(
+        createPatient({
+          firstName: 'Anvar',
+          lastName: 'Test',
+          phone: '90abc1234567',
+        })
+      ).rejects.toThrow(ApiError);
+    });
+
+    it('noto\'g\'ri phone2 kiritilganda 400 VALIDATION_ERROR xatosini beradi', async () => {
+      await expect(
+        createPatient({
+          firstName: 'Anvar',
+          lastName: 'Test',
+          phone: '901234567',
+          phone2: '93 555',
+        })
+      ).rejects.toThrow(ApiError);
+    });
   });
 
   describe('updatePatient (bemor ma\'lumotlarini yangilash)', () => {
+    it('noto\'g\'ri telefon bilan yangilashda 400 VALIDATION_ERROR beradi', async () => {
+      await expect(
+        updatePatient(1, {
+          phone: 'abc',
+        })
+      ).rejects.toThrow(ApiError);
+    });
+
+    it('noto\'g\'ri phone2 bilan yangilashda 400 VALIDATION_ERROR beradi', async () => {
+      await expect(
+        updatePatient(1, {
+          phone2: '93 555',
+        })
+      ).rejects.toThrow(ApiError);
+    });
     it('bemor ma\'lumotlarini to\'g\'ri yangilaydi', async () => {
       const updated = await updatePatient(1, {
         address: 'Yangi manzil: Chilonzor',

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button,
   Card,
@@ -11,6 +11,7 @@ import {
   Tooltip,
   Typography,
   message,
+  theme,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -20,12 +21,11 @@ import {
   PlusOutlined,
   ReloadOutlined,
   SearchOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
 import {
-  archivePatient,
-  getPatients,
-  unarchivePatient,
+  useArchivePatient,
+  usePatients,
+  useUnarchivePatient,
   type Patient,
 } from '../../api/patients';
 import { ConfirmButton } from '../../components/ConfirmButton';
@@ -40,7 +40,7 @@ import { PatientFormModal } from './PatientFormModal';
 const { Text } = Typography;
 
 export interface PatientsPageProps {
-  currentUserRole?: Role;
+  currentUserRole: Role; // Majburiy prop (xavfsizlik va aniq rollar boshqaruvi uchun)
   onOpenPatientCard?: (patientId: number) => void;
 }
 
@@ -51,29 +51,30 @@ export interface PatientsPageProps {
  * 2. Jadval: №, FIO, telefon, yosh, amallar (Ochish, Tahrirlash)
  * 3. Server sahifalash va qatorni bosish -> karta
  * 4. ADMIN: arxivlash, arxivdan qaytarish va "Arxivdagilar" filtri
- * 5. 4 holat: yuklanmoqda (Skeleton), bo'sh (EmptyState), xato (ErrorState), ma'lumot
+ * 5. Rollar cheklovi: Faqat ADMIN va RECEPTIONIST yangi bemor qo'shadi; CASHIER tahrirlay olmaydi.
+ * 6. 4 holat: yuklanmoqda (Skeleton), bo'sh (EmptyState), xato (ErrorState), ma'lumot
  */
 export const PatientsPage: React.FC<PatientsPageProps> = ({
-  currentUserRole = 'ADMIN',
+  currentUserRole,
   onOpenPatientCard,
 }) => {
-  const { params, page, pageSize, search, setPage, setPageSize, setSearch } = useTableParams({
+  const { token } = theme.useToken();
+  const { page, pageSize, search, setPage, setPageSize, setSearch } = useTableParams({
     defaultPage: 1,
     defaultPageSize: 20,
   });
 
   const [searchInput, setSearchInput] = useState(search);
   const [includeArchived, setIncludeArchived] = useState(false);
-  const [patients, setPatients] = useState<Patient[]>([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Modal holatlari
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
 
+  // Rollar bo'yicha ruxsatlar (api.md 4.4)
   const isAdmin = currentUserRole === 'ADMIN';
+  const canCreatePatient = currentUserRole === 'ADMIN' || currentUserRole === 'RECEPTIONIST';
+  const canEditPatient = currentUserRole === 'ADMIN' || currentUserRole === 'RECEPTIONIST' || currentUserRole === 'DOCTOR';
 
   // 300 ms debounce qidiruv
   useEffect(() => {
@@ -86,51 +87,41 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
     return () => clearTimeout(timer);
   }, [searchInput, search, setSearch]);
 
-  // Bemorlar ro'yxatini yuklash
-  const fetchPatients = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // TanStack Query orqali bemorlarni yuklash (arxitektura.md 181-qator)
+  const { data, isLoading, isError, error, refetch } = usePatients({
+    search,
+    page,
+    pageSize,
+    archived: isAdmin && includeArchived,
+  });
 
-    try {
-      const res = await getPatients({
-        search,
-        page,
-        pageSize,
-        includeArchived: isAdmin && includeArchived,
-      });
+  const patients = data?.items ?? [];
+  const total = data?.total ?? 0;
 
-      setPatients(res.items);
-      setTotal(res.total);
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : "Bemorlar ro'yxatini yuklashda kutilmagan xatolik yuz berdi"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [search, page, pageSize, isAdmin, includeArchived]);
-
+  // Bo'sh sahifa tekshiruvi: 2-sahifadagi yagona bemor arxivlansa, oldingi sahifaga qaytish
   useEffect(() => {
-    fetchPatients();
-  }, [fetchPatients]);
+    if (data && data.items.length === 0 && page > 1 && total > 0) {
+      setPage(page - 1);
+    }
+  }, [data, page, total, setPage]);
 
-  // Arxivlash amali
+  // Arxivlash va arxivdan qaytarish mutatsiyalari
+  const archiveMutation = useArchivePatient();
+  const unarchiveMutation = useUnarchivePatient();
+
   const handleArchive = async (patient: Patient) => {
     try {
-      await archivePatient(patient.id);
+      await archiveMutation.mutateAsync(patient.id);
       message.success(`${patient.fullName} arxivlandi`);
-      fetchPatients();
     } catch (err: unknown) {
       message.error(err instanceof Error ? err.message : 'Arxivlashda xatolik yuz berdi');
     }
   };
 
-  // Arxivdan chiqarish amali
   const handleUnarchive = async (patient: Patient) => {
     try {
-      await unarchivePatient(patient.id);
+      await unarchiveMutation.mutateAsync(patient.id);
       message.success(`${patient.fullName} arxivdan chiqarildi`);
-      fetchPatients();
     } catch (err: unknown) {
       message.error(err instanceof Error ? err.message : 'Arxivdan chiqarishda xatolik yuz berdi');
     }
@@ -162,7 +153,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       width: 60,
       align: 'center',
       render: (_, __, index) => (
-        <span style={{ fontVariantNumeric: 'tabular-nums', color: '#6B7280' }}>
+        <span style={{ fontVariantNumeric: 'tabular-nums', color: token.colorTextSecondary }}>
           {(page - 1) * pageSize + index + 1}
         </span>
       ),
@@ -174,7 +165,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       render: (fullName: string, record: Patient) => (
         <Space direction="vertical" size={2}>
           <Space>
-            <Text strong style={{ color: '#111827' }}>
+            <Text strong style={{ color: token.colorText }}>
               {fullName}
             </Text>
             {record.isArchived && (
@@ -186,10 +177,10 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
           {record.allergies && (
             <Tooltip title={`Allergiya: ${record.allergies}`}>
               <Tag
-                color="#FEF2F2"
                 style={{
                   color: '#B91C1C',
-                  borderColor: '#FECACA',
+                  backgroundColor: '#FEF2F2',
+                  borderColor: '#FCA5A5',
                   borderRadius: 4,
                   fontSize: 11,
                   display: 'inline-flex',
@@ -264,13 +255,15 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             Ochish
           </Button>
 
-          <Button
-            size="small"
-            type="text"
-            onClick={(e) => handleEdit(record, e)}
-          >
-            Tahrirlash
-          </Button>
+          {canEditPatient && (
+            <Button
+              size="small"
+              type="text"
+              onClick={(e) => handleEdit(record, e)}
+            >
+              Tahrirlash
+            </Button>
+          )}
 
           {isAdmin && (
             record.isArchived ? (
@@ -311,19 +304,21 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       {/* Sarlavha va asosiy amal */}
       <PageHeader
         title="Bemorlar"
-        subtitle="Klinika bemorlari ro'yxati, qidiruv va kartani boshqarish"
+        description="Klinika bemorlari ro'yxati, qidiruv va kartani boshqarish"
         breadcrumbs={[
           { title: 'Asosiy', href: '/' },
           { title: 'Bemorlar' },
         ]}
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreate}
-          >
-            Yangi bemor
-          </Button>
+          canCreatePatient ? (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleCreate}
+            >
+              Yangi bemor
+            </Button>
+          ) : null
         }
       />
 
@@ -360,8 +355,8 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
 
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => fetchPatients()}
-              loading={loading}
+              onClick={() => refetch()}
+              loading={isLoading}
             >
               Yangilash
             </Button>
@@ -370,15 +365,15 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       </Card>
 
       {/* 4 holat: Xatolik, Yuklanmoqda, Bo'sh, Ma'lumot */}
-      {error ? (
+      {isError ? (
         <Card style={{ borderRadius: 8 }}>
           <ErrorState
             title="Bemorlar ro'yxatini yuklab bo'lmadi"
-            description={error}
-            onRetry={fetchPatients}
+            message={error instanceof Error ? error.message : "Bemorlar ro'yxatini yuklashda kutilmagan xatolik yuz berdi"}
+            onRetry={() => refetch()}
           />
         </Card>
-      ) : loading && patients.length === 0 ? (
+      ) : isLoading && patients.length === 0 ? (
         <Card style={{ borderRadius: 8, padding: 24 }}>
           <Skeleton active paragraph={{ rows: 8 }} />
         </Card>
@@ -391,17 +386,26 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                 ? `"${search}" so'rovi bo'yicha hech qanday bemor ma'lumoti topilmadi.`
                 : "Hozircha klinikada ro'yxatdan o'tgan bemorlar mavjud emas."
             }
-            actionText="Yangi bemor qo'shish"
-            onAction={handleCreate}
+            action={
+              canCreatePatient ? (
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={handleCreate}
+                >
+                  Yangi bemor qo'shish
+                </Button>
+              ) : undefined
+            }
           />
         </Card>
       ) : (
-        <Card bodyStyle={{ padding: 0 }} style={{ borderRadius: 8, overflow: 'hidden' }}>
+        <Card styles={{ body: { padding: 0 } }} style={{ borderRadius: 8, overflow: 'hidden' }}>
           <Table<Patient>
             rowKey="id"
             columns={columns}
             dataSource={patients}
-            loading={loading}
+            loading={isLoading}
             pagination={{
               current: page,
               pageSize,
@@ -432,7 +436,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
           setEditingPatient(null);
         }}
         onSuccess={() => {
-          fetchPatients();
+          refetch();
         }}
         onOpenCard={(patientId) => {
           if (onOpenPatientCard) {

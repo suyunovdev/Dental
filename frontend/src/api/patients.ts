@@ -6,6 +6,12 @@
  * - docs/tz/nurmuhammad-frontend-2.md (T-22 qabul mezonlari)
  */
 
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { normalizePhone } from '../lib/format';
 import type { Role } from '../lib/labels';
 
@@ -72,7 +78,8 @@ export interface PatientListParams {
   search?: string;
   page?: number;
   pageSize?: number;
-  includeArchived?: boolean;
+  archived?: boolean;
+  includeArchived?: boolean; // Orqaga moslik uchun
 }
 
 export class ApiError extends Error {
@@ -87,6 +94,25 @@ export class ApiError extends Error {
     this.code = code;
     this.details = details;
   }
+}
+
+/**
+ * Telefon raqamini qat'iy tekshirish va normallashtirish yordamchisi
+ * Noto'g'ri raqamda 400 VALIDATION_ERROR xatosini tashlaydi
+ */
+export function telefon(raw: string, field: 'phone' | 'phone2' = 'phone'): string {
+  const n = normalizePhone(raw);
+  if (!n) {
+    throw new ApiError(400, 'VALIDATION_ERROR', "Telefon raqami noto'g'ri", {
+      fields: [{ field, message: "Telefon raqami noto'g'ri" }],
+    });
+  }
+  return n;
+}
+
+export function telefon2(raw?: string | null): string | null {
+  if (!raw || !raw.trim()) return null;
+  return telefon(raw, 'phone2');
 }
 
 /**
@@ -204,7 +230,7 @@ export const INITIAL_MOCK_PATIENTS: Patient[] = [
   },
 ];
 
-// Mahalliy xotira (In-memory mock store)
+// In-memory mock store
 let mockPatientsStore: Patient[] = [...INITIAL_MOCK_PATIENTS];
 
 /**
@@ -218,14 +244,14 @@ function matchSearch(patient: Patient, search: string): boolean {
 
   const digits = query.replace(/\D/g, '');
   if (digits.length >= 3) {
-    const patientPhoneDigits = patient.phone.replace(/\D/g, '');
-    const patientPhone2Digits = patient.phone2 ? patient.phone2.replace(/\D/g, '') : '';
+    const patientPhoneDigits = (patient.phone || '').replace(/\D/g, '');
+    const patientPhone2Digits = (patient.phone2 || '').replace(/\D/g, '');
     return patientPhoneDigits.includes(digits) || patientPhone2Digits.includes(digits);
   }
 
   // Har bir so'z FIO da uchrashi kerak
   const words = query.split(/\s+/).filter(Boolean);
-  const fullNameLower = patient.fullName.toLowerCase();
+  const fullNameLower = (patient.fullName || '').toLowerCase();
   return words.every((w) => fullNameLower.includes(w));
 }
 
@@ -234,20 +260,18 @@ function matchSearch(patient: Patient, search: string): boolean {
  * Bemorlar ro'yxatini sahifalash va qidiruv bilan qaytarish
  */
 export async function getPatients(params?: PatientListParams): Promise<Paginated<Patient>> {
-  // Haqiqiy backendga o'xshash 100ms asinxron kechikish
   await new Promise((resolve) => setTimeout(resolve, 100));
 
   const page = params?.page && params.page > 0 ? params.page : 1;
   const pageSize = params?.pageSize && params.pageSize > 0 ? params.pageSize : 20;
-  const includeArchived = params?.includeArchived ?? false;
+  const archived = params?.archived ?? params?.includeArchived ?? false;
   const search = params?.search ?? '';
 
   let filtered = mockPatientsStore.filter((p) => {
-    if (!includeArchived && p.isArchived) return false;
+    if (!archived && p.isArchived) return false;
     return matchSearch(p, search);
   });
 
-  // Yangi qo'shilganlar yuqorida turishi uchun id bo'yicha kamayish tartibi
   filtered = [...filtered].sort((a, b) => b.id - a.id);
 
   const total = filtered.length;
@@ -264,7 +288,6 @@ export async function getPatients(params?: PatientListParams): Promise<Paginated
 
 /**
  * 4.4 GET /api/patients/:id
- * Bitta bemor ma'lumotlarini olish
  */
 export async function getPatient(id: number): Promise<Patient> {
   await new Promise((resolve) => setTimeout(resolve, 80));
@@ -277,15 +300,12 @@ export async function getPatient(id: number): Promise<Patient> {
 
 /**
  * 4.4 GET /api/patients/check-phone?phone=
- * Raqam kiritilgach (onBlur) shu raqamda ro'yxatdan o'tgan bemorlarni tekshirish
  */
 export async function checkPhone(phone: string): Promise<PatientShort[]> {
   await new Promise((resolve) => setTimeout(resolve, 100));
 
-  let normalized: string;
-  try {
-    normalized = normalizePhone(phone);
-  } catch {
+  const normalized = normalizePhone(phone);
+  if (!normalized) {
     return [];
   }
 
@@ -301,27 +321,21 @@ export async function checkPhone(phone: string): Promise<PatientShort[]> {
 
 /**
  * 4.4 POST /api/patients
- * Yangi bemor yaratish
- * Biznes qoidasi (arxitektura.md 7.6):
- * Bir xil telefon VA bir xil familiya + ism bo'lsa -> 409 PATIENT_DUPLICATE
  */
 export async function createPatient(data: CreatePatientDto): Promise<Patient> {
   await new Promise((resolve) => setTimeout(resolve, 150));
 
-  const firstName = data.firstName.trim();
-  const lastName = data.lastName.trim();
+  const firstName = data.firstName?.trim();
+  const lastName = data.lastName?.trim();
   const middleName = data.middleName?.trim() || null;
 
   if (!firstName || !lastName) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Ism va familiya majburiy');
   }
 
-  let normalizedPhone: string;
-  try {
-    normalizedPhone = normalizePhone(data.phone);
-  } catch (err: unknown) {
-    throw new ApiError(400, 'VALIDATION_ERROR', err instanceof Error ? err.message : 'Telefon formati noto\'g\'ri');
-  }
+  // Noto'g'ri telefon bo'lsa 400 VALIDATION_ERROR tashlaydi
+  const normalizedPhone = telefon(data.phone, 'phone');
+  const normalizedPhone2 = telefon2(data.phone2);
 
   // Dublikat tekshiruvi (arxitektura.md 7.6)
   const isDuplicate = mockPatientsStore.some(
@@ -359,7 +373,7 @@ export async function createPatient(data: CreatePatientDto): Promise<Patient> {
     birthDate: data.birthDate || null,
     gender: data.gender || null,
     phone: normalizedPhone,
-    phone2: data.phone2 ? normalizePhone(data.phone2) : null,
+    phone2: normalizedPhone2,
     address: data.address?.trim() || null,
     allergies: data.allergies?.trim() || null,
     note: data.note?.trim() || null,
@@ -375,8 +389,6 @@ export async function createPatient(data: CreatePatientDto): Promise<Patient> {
 
 /**
  * 4.4 PATCH /api/patients/:id
- * Bemor ma'lumotlarini qisman yangilash
- * Rol cheklovi: DOCTOR faqat `allergies` maydonini o'zgartira oladi
  */
 export async function updatePatient(
   id: number,
@@ -409,7 +421,12 @@ export async function updatePatient(
 
   let phone = current.phone;
   if (data.phone !== undefined) {
-    phone = normalizePhone(data.phone);
+    phone = telefon(data.phone, 'phone');
+  }
+
+  let phone2 = current.phone2;
+  if (data.phone2 !== undefined) {
+    phone2 = telefon2(data.phone2);
   }
 
   // Dublikat tekshiruvi (boshqa bemor bilan to'qnashuv)
@@ -442,7 +459,7 @@ export async function updatePatient(
     birthDate: data.birthDate !== undefined ? data.birthDate : current.birthDate,
     gender: data.gender !== undefined ? data.gender : current.gender,
     phone,
-    phone2: data.phone2 !== undefined ? (data.phone2 ? normalizePhone(data.phone2) : null) : current.phone2,
+    phone2,
     address: data.address !== undefined ? data.address?.trim() || null : current.address,
     allergies: data.allergies !== undefined ? data.allergies?.trim() || null : current.allergies,
     note: data.note !== undefined ? data.note?.trim() || null : current.note,
@@ -455,7 +472,6 @@ export async function updatePatient(
 
 /**
  * 4.4 POST /api/patients/:id/archive
- * Bemorni arxivlash (faqat ADMIN)
  */
 export async function archivePatient(id: number): Promise<Patient> {
   await new Promise((resolve) => setTimeout(resolve, 100));
@@ -475,7 +491,6 @@ export async function archivePatient(id: number): Promise<Patient> {
 
 /**
  * 4.4 POST /api/patients/:id/unarchive
- * Bemorni arxivdan chiqarish (faqat ADMIN)
  */
 export async function unarchivePatient(id: number): Promise<Patient> {
   await new Promise((resolve) => setTimeout(resolve, 100));
@@ -493,9 +508,66 @@ export async function unarchivePatient(id: number): Promise<Patient> {
   return mockPatientsStore[index];
 }
 
-/**
- * Mock ma'lumotlarni boshlang'ich holatga qaytarish (testlar va qayta yuklash uchun)
- */
 export function resetMockPatients(): void {
   mockPatientsStore = [...INITIAL_MOCK_PATIENTS];
 }
+
+// -------------------------------------------------------------
+// TanStack Query Hook'lari (arxitektura.md 181-qator va TZ T-22)
+// -------------------------------------------------------------
+
+export const usePatients = (params: PatientListParams) =>
+  useQuery({
+    queryKey: ['patients', params],
+    queryFn: () => getPatients(params),
+    placeholderData: keepPreviousData,
+  });
+
+export const usePatient = (id: number) =>
+  useQuery({
+    queryKey: ['patients', id],
+    queryFn: () => getPatient(id),
+    enabled: id > 0,
+  });
+
+export const useCreatePatient = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreatePatientDto) => createPatient(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+    },
+  });
+};
+
+export const useUpdatePatient = (callerRole?: Role) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: UpdatePatientDto }) =>
+      updatePatient(id, data, callerRole),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+      queryClient.invalidateQueries({ queryKey: ['patients', variables.id] });
+    },
+  });
+};
+
+export const useArchivePatient = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => archivePatient(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+    },
+  });
+};
+
+export const useUnarchivePatient = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => unarchivePatient(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['patients'] });
+    },
+  });
+};

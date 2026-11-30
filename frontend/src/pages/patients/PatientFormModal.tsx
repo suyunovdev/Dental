@@ -29,7 +29,6 @@ import {
   type UpdatePatientDto,
 } from '../../api/patients';
 import { PhoneInput } from '../../components/PhoneInput';
-import { formatPhone } from '../../lib/format';
 import type { Role } from '../../lib/labels';
 
 const { Text } = Typography;
@@ -41,7 +40,7 @@ export interface PatientFormModalProps {
   onSuccess: (patient: Patient) => void;
   onOpenCard?: (patientId: number) => void;
   initialData?: Patient | null;
-  currentUserRole?: Role;
+  currentUserRole: Role; // Majburiy prop
 }
 
 interface FormValues {
@@ -71,7 +70,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
   onSuccess,
   onOpenCard,
   initialData,
-  currentUserRole = 'ADMIN',
+  currentUserRole,
 }) => {
   const [form] = Form.useForm<FormValues>();
   const [loading, setLoading] = useState(false);
@@ -186,15 +185,15 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
     <Modal
       title={
         <Space>
-          <UserOutlined style={{ orientation: 'initial' }} />
-          <span>{isEditing ? "Bemor ma'lumotlarini tahrirlash" : 'Yangi bemor qo\'shish'}</span>
+          <UserOutlined />
+          <span>{isEditing ? "Bemor ma'lumotlarini tahrirlash" : "Yangi bemor qo'shish"}</span>
         </Space>
       }
       open={open}
       onCancel={onClose}
       footer={null}
       width={680}
-      destroyOnClose
+      destroyOnHidden
     >
       {/* 409 PATIENT_DUPLICATE ogohlantirishi va Kartani ochish havolasi */}
       {duplicateError && (
@@ -224,7 +223,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
         />
       )}
 
-      {/* Bir xil telefon bo'yicha sariq ogohlantirish (oila a'zolari) */}
+      {/* Bir xil telefon bo'yicha sariq ogohlantirish (oila a'zolari) - har biri bosiladigan havola */}
       {matchingPatients.length > 0 && (
         <Alert
           type="warning"
@@ -234,7 +233,26 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           message={
             <span>
               Bu raqamda {matchingPatients.length} ta bemor mavjud:{' '}
-              <b>{matchingPatients.map((p) => p.fullName).join(', ')}</b>
+              {matchingPatients.map((p, idx) => (
+                <span key={p.id}>
+                  {idx > 0 && ', '}
+                  {onOpenCard ? (
+                    <Button
+                      type="link"
+                      size="small"
+                      style={{ padding: 0, height: 'auto', fontWeight: 600 }}
+                      onClick={() => {
+                        onClose();
+                        onOpenCard(p.id);
+                      }}
+                    >
+                      {p.fullName}
+                    </Button>
+                  ) : (
+                    <b>{p.fullName}</b>
+                  )}
+                </span>
+              ))}
             </span>
           }
           description="Eslatma: bu xato emas. Oila a'zolari (masalan, ota-ona va bolalar) bir xil raqamdan foydalanishi mumkin."
@@ -257,7 +275,6 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
         layout="vertical"
         onFinish={handleFinish}
         initialValues={{ gender: undefined }}
-        requiredMark="optional"
       >
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
           {/* Familiya* */}
@@ -281,7 +298,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
           {/* Otasining ismi */}
-          <Form.Item name="middleName" label="Otasining ismi (ixtiyoriy)">
+          <Form.Item name="middleName" label="Otasining ismi">
             <Input placeholder="Masalan: Sobirovna" disabled={isNonAllergyDisabled} />
           </Form.Item>
 
@@ -299,7 +316,13 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           <Form.Item
             name="phone"
             label="Asosiy telefon"
-            rules={[{ required: !isNonAllergyDisabled, message: 'Telefon raqamini kiriting' }]}
+            rules={[
+              { required: !isNonAllergyDisabled, message: 'Telefon raqamini kiriting' },
+              {
+                pattern: /^\+998\d{9}$/,
+                message: "Raqam to'liq emas: 9 ta raqam kiriting",
+              },
+            ]}
             help={phoneChecking ? 'Telefon raqami tekshirilmoqda...' : undefined}
           >
             <PhoneInput
@@ -310,7 +333,16 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           </Form.Item>
 
           {/* Qo'shimcha telefon */}
-          <Form.Item name="phone2" label="Qo'shimcha telefon (ixtiyoriy)">
+          <Form.Item
+            name="phone2"
+            label="Qo'shimcha telefon"
+            rules={[
+              {
+                pattern: /^\+998\d{9}$/,
+                message: "Raqam to'liq emas: 9 ta raqam kiriting",
+              },
+            ]}
+          >
             <PhoneInput placeholder="93 555 44 33" disabled={isNonAllergyDisabled} />
           </Form.Item>
         </div>
@@ -368,7 +400,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
             Bekor qilish
           </Button>
           <Button type="primary" htmlType="submit" loading={loading}>
-            {isEditing ? 'Saqlash' : 'Bemor qo\'shish'}
+            {isEditing ? 'Saqlash' : "Bemor qo'shish"}
           </Button>
         </div>
       </Form>
