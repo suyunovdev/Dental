@@ -58,6 +58,10 @@ describe('RBAC ruxsatlar jadvali (e2e)', () => {
     [Role.RECEPTIONIST, '/api/rbac-test/signed-in', 200],
     [Role.DOCTOR, '/api/rbac-test/signed-in', 200],
     [Role.CASHIER, '/api/rbac-test/signed-in', 200],
+    [Role.ADMIN, '/api/auth/me', 200],
+    [Role.RECEPTIONIST, '/api/auth/me', 200],
+    [Role.DOCTOR, '/api/auth/me', 200],
+    [Role.CASHIER, '/api/auth/me', 200],
   ];
 
   it.each(cases)('%s %s -> %i', async (role, path, status) => {
