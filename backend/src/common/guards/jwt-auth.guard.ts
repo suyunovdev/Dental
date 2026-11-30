@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { PASSWORD_CHANGE_ALLOWED_KEY } from '../decorators/password-change-allowed.decorator.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -86,8 +87,11 @@ export class JwtAuthGuard implements CanActivate {
 
     request.user = user;
     if (user.mustChangePassword) {
-      const path = request.path as string;
-      if (!['/api/auth/me', '/api/auth/change-password', '/api/auth/logout'].includes(path)) {
+      const passwordChangeAllowed = this.reflector.getAllAndOverride<boolean>(
+        PASSWORD_CHANGE_ALLOWED_KEY,
+        [context.getHandler(), context.getClass()],
+      );
+      if (!passwordChangeAllowed) {
         throw new ForbiddenException({
           code: 'PASSWORD_CHANGE_REQUIRED',
           message: 'Avval parolni almashtiring',

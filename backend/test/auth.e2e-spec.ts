@@ -111,7 +111,8 @@ describe('Auth API (e2e)', () => {
     mustChangePassword = true;
     const authorization = `Bearer ${login.body.accessToken}`;
     await request(server).get('/api/auth/me').set('Authorization', authorization).expect(200);
-    await request(server).post('/api/auth/refresh').set('Authorization', authorization).expect(401);
+    await request(server).post('/api/auth/refresh').set('Cookie', login.headers['set-cookie'][0].split(';')[0]).expect(403);
+    await request(server).post('/api/auth/change-password').set('Authorization', authorization).send({}).expect(400);
     await request(server).post('/api/auth/logout').set('Authorization', authorization).expect(204);
   });
 });

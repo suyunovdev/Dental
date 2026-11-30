@@ -25,7 +25,7 @@ import {
   RefreshResponseDto,
   MeDto,
 } from './dto/index.js';
-import { Public, CurrentUser } from '../common/decorators/index.js';
+import { Public, CurrentUser, PasswordChangeAllowed } from '../common/decorators/index.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -72,6 +72,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @PasswordChangeAllowed()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Tizimdan chiqish (Logout)' })
@@ -84,6 +85,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @PasswordChangeAllowed()
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Joriy kirgan xodim ma\'lumotlari' })
   @ApiResponse({
@@ -97,6 +99,7 @@ export class AuthController {
   }
 
   @Post('change-password')
+  @PasswordChangeAllowed()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Parolni almashtirish' })
