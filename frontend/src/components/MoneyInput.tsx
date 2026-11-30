@@ -32,7 +32,7 @@ export const MoneyInput: React.FC<MoneyInputProps> = ({
       precision={0} // Butun son (arxitektura.md Q5)
       addonAfter={addonAfter}
       formatter={(val) => {
-        if (val === undefined || val === null || val === '') return '';
+        if (val === undefined || val === null) return '';
         return `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       }}
       parser={(displayValue) => {

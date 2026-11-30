@@ -1,5 +1,5 @@
 import React from 'react';
-import { Breadcrumb, Button, Space, Typography } from 'antd';
+import { Breadcrumb, Button, Space, Typography, theme } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
@@ -16,7 +16,8 @@ export interface PageHeaderProps {
 
 /**
  * Sahifa sarlavhasi komponenti
- * Sarlavha, qisqa tavsif, non ushoqlari (breadcrumbs) va o'ng tarafdagi harakatlar (tugmalar)ni ko'rsatadi
+ * Sarlavha, qisqa tavsif, non ushoqlari (breadcrumbs) va o'ng tarafdagi harakatlar (tugmalar)ni ko'rsatadi.
+ * Ranglar AntD theme.useToken() orqali olinadi.
  */
 export const PageHeader: React.FC<PageHeaderProps> = ({
   title,
@@ -27,13 +28,15 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className,
   style,
 }) => {
+  const { token } = theme.useToken();
+
   return (
     <div
       className={className}
       style={{
         padding: '16px 24px',
-        backgroundColor: '#ffffff',
-        borderBottom: '1px solid #e2e8f0',
+        backgroundColor: token.colorBgContainer,
+        borderBottom: `1px solid ${token.colorBorderSecondary}`,
         marginBottom: 20,
         ...style,
       }}
@@ -56,17 +59,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           gap: 16,
         }}
       >
-        <Space orientation="horizontal" align="center" size={12}>
+        <Space align="center" size={12}>
           {onBack && (
             <Button
               type="text"
               icon={<ArrowLeftOutlined />}
               onClick={onBack}
-              aria-label="Orqaga"
+              style={{ marginRight: 4 }}
             />
           )}
           <div>
-            <Title level={3} style={{ margin: 0, fontWeight: 600 }}>
+            <Title level={4} style={{ margin: 0, fontWeight: 600, color: token.colorText }}>
               {title}
             </Title>
             {description && (
@@ -77,7 +80,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           </div>
         </Space>
 
-        {extra && <Space wrap size={12}>{extra}</Space>}
+        {extra && <div>{extra}</div>}
       </div>
     </div>
   );

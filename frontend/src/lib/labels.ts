@@ -3,7 +3,7 @@
  * Arxitektura talablari:
  * - Foydalanuvchi ko'radigan barcha matnlar — o'zbekcha (lotin yozuvida) (arxitektura.md 12-bo'lim)
  * - Enum qiymatlari: arxitektura.md 6.1-bo'lim va api.md 3-bo'lim bo'yicha
- * - Dizayn tokenlari va ranglar: docs/dizayn/tokenlar.md (T-12, PR #18) bo'yicha
+ * - Dizayn tokenlari va ranglar: docs/dizayn/tokenlar.md (T-12, PR #18) 3-bo'lim bo'yicha
  */
 
 export type Role = 'ADMIN' | 'RECEPTIONIST' | 'DOCTOR' | 'CASHIER';
@@ -50,16 +50,16 @@ export interface RoleMeta extends StatusMeta {
 }
 
 /**
- * 3.1 Qabul holatlari (AppointmentStatus)
+ * 3.1 Qabul statuslari (AppointmentStatus, 6 ta)
  * Manba: docs/dizayn/tokenlar.md 3.1-bo'lim
  */
 export const APPOINTMENT_STATUS_MAP: Record<AppointmentStatus, StatusMeta> = {
   SCHEDULED: {
     label: 'Yozilgan',
-    color: '#0369A1',
-    textColor: '#0369A1',
-    bgColor: '#F0F9FF',
-    borderColor: '#BAE6FD',
+    color: '#1D4ED8',
+    textColor: '#1D4ED8',
+    bgColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
     badgeStatus: 'processing',
   },
   ARRIVED: {
@@ -105,7 +105,7 @@ export const APPOINTMENT_STATUS_MAP: Record<AppointmentStatus, StatusMeta> = {
 };
 
 /**
- * 3.2 Tish holatlari (ToothStatus) — Harf kodi va FDI xalqaro standart qisqartmalari
+ * 3.2 Tish holatlari (ToothStatus, 9 ta) — Harf kodi va FDI xalqaro standart qisqartmalari
  * Manba: docs/dizayn/tokenlar.md 3.2-bo'lim
  * Eslatma: HEALTHY uchun faqat raqam ko'rinadi (harf kodi '—')
  */
@@ -113,26 +113,26 @@ export const TOOTH_STATUS_MAP: Record<ToothStatus, ToothStatusMeta> = {
   HEALTHY: {
     label: "Sog'lom",
     code: '—',
-    color: '#4B5563',
-    textColor: '#4B5563',
+    color: '#374151',
+    textColor: '#374151',
     bgColor: '#F9FAFB',
-    borderColor: '#E5E7EB',
+    borderColor: '#D1D5DB',
   },
   CARIES: {
     label: 'Karies',
     code: 'C',
-    color: '#B45309',
-    textColor: '#B45309',
-    bgColor: '#FFFBEB',
-    borderColor: '#FDE68A',
+    color: '#A16207',
+    textColor: '#A16207',
+    bgColor: '#FEFCE8',
+    borderColor: '#FDE047',
   },
   FILLED: {
     label: 'Plomba',
     code: 'Pl',
-    color: '#0369A1',
-    textColor: '#0369A1',
-    bgColor: '#F0F9FF',
-    borderColor: '#BAE6FD',
+    color: '#1D4ED8',
+    textColor: '#1D4ED8',
+    bgColor: '#EFF6FF',
+    borderColor: '#93C5FD',
   },
   PULPITIS: {
     label: 'Pulpit',
@@ -140,7 +140,7 @@ export const TOOTH_STATUS_MAP: Record<ToothStatus, ToothStatusMeta> = {
     color: '#C2410C',
     textColor: '#C2410C',
     bgColor: '#FFF7ED',
-    borderColor: '#FED7AA',
+    borderColor: '#FDBA74',
   },
   PERIODONTITIS: {
     label: 'Periodontit',
@@ -148,7 +148,7 @@ export const TOOTH_STATUS_MAP: Record<ToothStatus, ToothStatusMeta> = {
     color: '#B91C1C',
     textColor: '#B91C1C',
     bgColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    borderColor: '#FCA5A5',
   },
   ROOT_ONLY: {
     label: 'Ildiz qolgan',
@@ -156,15 +156,15 @@ export const TOOTH_STATUS_MAP: Record<ToothStatus, ToothStatusMeta> = {
     color: '#6D28D9',
     textColor: '#6D28D9',
     bgColor: '#F5F3FF',
-    borderColor: '#DDD6FE',
+    borderColor: '#C4B5FD',
   },
   CROWN: {
-    label: 'Toj (koronka)',
+    label: 'Toj',
     code: 'K',
-    color: '#0F766E',
-    textColor: '#0F766E',
-    bgColor: '#F0FDFA',
-    borderColor: '#99F6E4',
+    color: '#0E7490',
+    textColor: '#0E7490',
+    bgColor: '#ECFEFF',
+    borderColor: '#67E8F9',
   },
   IMPLANT: {
     label: 'Implant',

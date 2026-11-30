@@ -9,6 +9,8 @@ import {
   PAYMENT_TYPE_MAP,
   PAYMENT_METHOD_MAP,
   ROLE_MAP,
+} from '../lib/labels';
+import type {
   AppointmentStatus,
   ToothStatus,
   VisitStatus,

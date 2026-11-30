@@ -15,7 +15,10 @@ export interface MoneyTextProps {
 /**
  * Pul miqdorini matn ko'rinishida ko'rsatuvchi komponent
  * Mingliklarni ajratadi va "so'm" qo'shimchasini chiqaradi.
- * Masalan: 350000 -> "350 000 so'm"
+ * Ranglar: docs/dizayn/tokenlar.md 3.5 bo'yicha WCAG AA (kamida 4.5:1):
+ * - Musbat (tushum/to'lov): #15803D (5.02:1)
+ * - Qarz yoki manfiy (qaytarish): #B91C1C (5.91:1)
+ * - Nol: #4B5563 (7.56:1)
  */
 export const MoneyText: React.FC<MoneyTextProps> = ({
   amount,
@@ -28,9 +31,9 @@ export const MoneyText: React.FC<MoneyTextProps> = ({
 
   let textColor: string | undefined;
   if (colorize) {
-    if (amount > 0) textColor = '#16a34a'; // Yashil
-    else if (amount < 0) textColor = '#dc2626'; // Qizil
-    else textColor = '#64748b'; // Neytral kulrang
+    if (amount > 0) textColor = '#15803D'; // Yashil (WCAG AA compliant)
+    else if (amount < 0) textColor = '#B91C1C'; // Qizil (qarz / refund)
+    else textColor = '#4B5563'; // Neytral
   }
 
   return (

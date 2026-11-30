@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Col, Divider, Row, Skeleton, Space, Tabs, Typography, message } from 'antd';
+import { Card, Col, Row, Skeleton, Space, Typography, message } from 'antd';
 import {
   ConfirmButton,
   DateText,
@@ -13,7 +13,7 @@ import {
   StatusTag,
 } from '../../components';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 /**
  * Komponentlar vitrini (/dev/components)
@@ -208,7 +208,9 @@ export const ComponentsShowcase: React.FC = () => {
                 title="Qabulni bekor qilmoqchimisiz?"
                 description="Ushbu amalni ortga qaytarib bo'lmaydi."
                 danger
-                onConfirm={() => message.success('Bekor qilindi')}
+                onConfirm={() => {
+                  message.success('Bekor qilindi');
+                }}
               >
                 Qabulni bekor qilish
               </ConfirmButton>
