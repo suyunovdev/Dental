@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { Controller, Get, type INestApplication } from '@nestjs/common';
+import { Controller, Get, Post, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
@@ -13,6 +13,10 @@ class RbacTestController {
   @Get('staff')
   @Roles(Role.ADMIN)
   staff() { return { ok: true }; }
+
+  @Post('staff')
+  @Roles(Role.ADMIN)
+  createStaff() { return { ok: true }; }
 
   @Get('signed-in')
   signedIn() { return { ok: true }; }
@@ -49,27 +53,36 @@ describe('RBAC ruxsatlar jadvali (e2e)', () => {
     { secret: process.env.JWT_ACCESS_SECRET },
   );
 
-  const cases: Array<[Role, string, number]> = [
-    [Role.ADMIN, '/api/rbac-test/staff', 200],
-    [Role.RECEPTIONIST, '/api/rbac-test/staff', 403],
-    [Role.DOCTOR, '/api/rbac-test/staff', 403],
-    [Role.CASHIER, '/api/rbac-test/staff', 403],
-    [Role.ADMIN, '/api/rbac-test/signed-in', 200],
-    [Role.RECEPTIONIST, '/api/rbac-test/signed-in', 200],
-    [Role.DOCTOR, '/api/rbac-test/signed-in', 200],
-    [Role.CASHIER, '/api/rbac-test/signed-in', 200],
-    [Role.ADMIN, '/api/auth/me', 200],
-    [Role.RECEPTIONIST, '/api/auth/me', 200],
-    [Role.DOCTOR, '/api/auth/me', 200],
-    [Role.CASHIER, '/api/auth/me', 200],
+  const cases: Array<['GET' | 'POST', string, Role, number]> = [
+    ['GET', '/api/rbac-test/staff', Role.ADMIN, 200],
+    ['GET', '/api/rbac-test/staff', Role.RECEPTIONIST, 403],
+    ['GET', '/api/rbac-test/staff', Role.DOCTOR, 403],
+    ['GET', '/api/rbac-test/staff', Role.CASHIER, 403],
+    ['POST', '/api/rbac-test/staff', Role.ADMIN, 201],
+    ['POST', '/api/rbac-test/staff', Role.RECEPTIONIST, 403],
+    ['POST', '/api/rbac-test/staff', Role.DOCTOR, 403],
+    ['POST', '/api/rbac-test/staff', Role.CASHIER, 403],
+    ['GET', '/api/rbac-test/signed-in', Role.ADMIN, 200],
+    ['GET', '/api/rbac-test/signed-in', Role.RECEPTIONIST, 200],
+    ['GET', '/api/rbac-test/signed-in', Role.DOCTOR, 200],
+    ['GET', '/api/rbac-test/signed-in', Role.CASHIER, 200],
+    ['GET', '/api/auth/me', Role.ADMIN, 200],
+    ['GET', '/api/auth/me', Role.RECEPTIONIST, 200],
+    ['GET', '/api/auth/me', Role.DOCTOR, 200],
+    ['GET', '/api/auth/me', Role.CASHIER, 200],
   ];
 
-  it.each(cases)('%s %s -> %i', async (role, path, status) => {
+  it.each(cases)('%s %s %s -> %i', async (method, path, role, status) => {
     currentRole = role;
     isActive = true;
     mustChangePassword = false;
-    await request(app.getHttpServer()).get(path)
-      .set('Authorization', `Bearer ${await token()}`).expect(status);
+    const call = method === 'GET'
+      ? request(app.getHttpServer()).get(path)
+      : request(app.getHttpServer()).post(path);
+    const response = await call.set('Authorization', `Bearer ${await token()}`).expect(status);
+    if (status === 403) {
+      expect(response.body).toMatchObject({ statusCode: 403, code: 'FORBIDDEN' });
+    }
   });
 
   it('tokensiz 401, bloklangan xodim 403', async () => {

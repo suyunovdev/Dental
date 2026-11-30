@@ -20,6 +20,6 @@ export class RolesGuard implements CanActivate {
     if (!required?.length) return true;
     const user = context.switchToHttp().getRequest<{ user?: CurrentUserPayload }>().user;
     if (user && required.some((role) => user.roles.includes(role))) return true;
-    throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Ruxsat yo‘q' });
+    throw new ForbiddenException({ statusCode: 403, code: 'FORBIDDEN', message: 'Ruxsat yo‘q' });
   }
 }

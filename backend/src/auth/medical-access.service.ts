@@ -16,6 +16,6 @@ export class MedicalAccessService {
       ]);
       if (appointment || visit) return;
     }
-    throw new ForbiddenException({ code: 'FORBIDDEN', message: 'Tibbiy kartani ko‘rishga ruxsat yo‘q' });
+    throw new ForbiddenException({ statusCode: 403, code: 'FORBIDDEN', message: 'Tibbiy kartani ko‘rishga ruxsat yo‘q' });
   }
 }
