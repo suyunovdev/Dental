@@ -35,6 +35,8 @@ jobs:
         working-directory: backend
     env:
       DATABASE_URL: postgresql://postgres@localhost:5432/f2
+      CLINIC_NAME: Test Clinic
+      CLINIC_PHONE: '+998900000000'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,7 +52,12 @@ jobs:
             echo "::add-mask::$value"
             echo "SEED_${name}_PASSWORD=$value" >> "$GITHUB_ENV"
           done
+          value=$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))")
+          echo "::add-mask::$value"
+          echo "JWT_ACCESS_SECRET=$value" >> "$GITHUB_ENV"
       - run: npx prisma validate
       - run: npx prisma migrate reset --force
       - run: npx prisma db seed
       - run: node test/db-smoke.mjs
+      - run: npm run build
+      - run: node test/seed-login-smoke.mjs
