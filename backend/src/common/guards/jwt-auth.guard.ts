@@ -93,6 +93,7 @@ export class JwtAuthGuard implements CanActivate {
       );
       if (!passwordChangeAllowed) {
         throw new ForbiddenException({
+          statusCode: 403,
           code: 'PASSWORD_CHANGE_REQUIRED',
           message: 'Avval parolni almashtiring',
         });

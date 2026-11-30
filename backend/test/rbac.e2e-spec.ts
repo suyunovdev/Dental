@@ -97,6 +97,6 @@ describe('RBAC ruxsatlar jadvali (e2e)', () => {
     mustChangePassword = true;
     const response = await request(app.getHttpServer()).get('/api/rbac-test/signed-in')
       .set('Authorization', `Bearer ${await token()}`).expect(403);
-    expect(response.body.code).toBe('PASSWORD_CHANGE_REQUIRED');
+    expect(response.body).toMatchObject({ statusCode: 403, code: 'PASSWORD_CHANGE_REQUIRED' });
   });
 });
