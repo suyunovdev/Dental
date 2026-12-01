@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -21,9 +22,13 @@ import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { UpdatePatientDto } from './dto/update-patient.dto.js';
 import { PatientQueryDto } from './dto/patient-query.dto.js';
 import { PatientDto, PatientShortDto } from './dto/patient.dto.js';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import type { CurrentUserPayload } from '../common/decorators/current-user.decorator.js';
 
 @ApiTags('patients')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('patients')
 export class PatientsController {
   constructor(private readonly patientsService: PatientsService) {}
@@ -31,8 +36,11 @@ export class PatientsController {
   @Get()
   @ApiOperation({ summary: 'Bemorlar ro\'yxati (sahifalash va qidiruv bilan)' })
   @ApiPaginatedResponse(PatientDto)
-  async findAll(@Query() query: PatientQueryDto) {
-    return this.patientsService.findAll(query);
+  async findAll(
+    @Query() query: PatientQueryDto,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.findAll(query, user);
   }
 
   @Get('check-phone')
@@ -43,8 +51,11 @@ export class PatientsController {
     description: 'Shu raqamdagi bemorlar qisqa ro\'yxati',
     type: [PatientShortDto],
   })
-  async checkPhone(@Query('phone') phone: string) {
-    return this.patientsService.checkPhone(phone);
+  async checkPhone(
+    @Query('phone') phone: string,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.checkPhone(phone, user);
   }
 
   @Post()
@@ -54,8 +65,11 @@ export class PatientsController {
     description: 'Bemor muvaffaqiyatli yaratildi',
     type: PatientDto,
   })
-  async create(@Body() createPatientDto: CreatePatientDto) {
-    return this.patientsService.create(createPatientDto);
+  async create(
+    @Body() createPatientDto: CreatePatientDto,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.create(createPatientDto, user);
   }
 
   @Get(':id')
@@ -65,8 +79,11 @@ export class PatientsController {
     description: 'Bemor ma\'lumotlari',
     type: PatientDto,
   })
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.patientsService.findOne(id);
+  async findOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.findOne(id, user);
   }
 
   @Patch(':id')
@@ -79,8 +96,9 @@ export class PatientsController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updatePatientDto: UpdatePatientDto,
+    @CurrentUser() user: CurrentUserPayload,
   ) {
-    return this.patientsService.update(id, updatePatientDto);
+    return this.patientsService.update(id, updatePatientDto, user);
   }
 
   @Post(':id/archive')
@@ -90,8 +108,11 @@ export class PatientsController {
     description: 'Bemor arxivlandi',
     type: PatientDto,
   })
-  async archive(@Param('id', ParseIntPipe) id: number) {
-    return this.patientsService.archive(id);
+  async archive(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.archive(id, user);
   }
 
   @Post(':id/unarchive')
@@ -101,7 +122,10 @@ export class PatientsController {
     description: 'Bemor arxivdan chiqarildi',
     type: PatientDto,
   })
-  async unarchive(@Param('id', ParseIntPipe) id: number) {
-    return this.patientsService.unarchive(id);
+  async unarchive(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.patientsService.unarchive(id, user);
   }
 }
