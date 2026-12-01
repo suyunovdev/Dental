@@ -30,6 +30,10 @@ jobs:
         working-directory: backend
     env:
       DATABASE_URL: postgresql://f2:postgres@localhost:5432/dental
+      NODE_ENV: test
+      JWT_ACCESS_SECRET: test-secret-at-least-32-characters-long
+      CLINIC_NAME: Test Clinic
+      CLINIC_PHONE: '+998900000000'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
