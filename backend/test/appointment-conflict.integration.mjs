@@ -93,5 +93,5 @@ try {
   if (created.patientId) await prisma.patient.delete({ where: { id: created.patientId } });
   if (created.chairId) await prisma.chair.delete({ where: { id: created.chairId } });
   if (created.userIds.length) await prisma.user.deleteMany({ where: { id: { in: created.userIds } } });
-  await prisma.$disconnect();
+  await prisma.onModuleDestroy();
 }
