@@ -29,7 +29,7 @@ describe('AppointmentsService', () => {
       }, doctor: { id: 3, fullName: 'Doctor', specialty: null, color: null }, chair: null, visit: null,
     }));
     const audit = vi.fn().mockResolvedValue({});
-    const tx = { appointment: { create }, auditLog: { create: audit } };
+    const tx = { appointment: { create, findFirst: vi.fn().mockResolvedValue(null) }, auditLog: { create: audit } };
     const prisma = {
       patient: { findUnique: vi.fn().mockResolvedValue({ isArchived: false }) },
       user: { findUnique: vi.fn().mockResolvedValue({ isActive: true, roles: [Role.DOCTOR] }) },

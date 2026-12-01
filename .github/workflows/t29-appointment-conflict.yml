@@ -1,0 +1,43 @@
+name: T-29 appointment conflict
+
+on:
+  pull_request:
+    paths:
+      - 'backend/src/appointments/**'
+      - 'backend/test/appointment-conflict.integration.mjs'
+      - 'backend/prisma/**'
+      - '.github/workflows/t29-appointment-conflict.yml'
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: f2
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dental
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U f2 -d dental"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql://f2:postgres@localhost:5432/dental
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run build
+      - run: node test/appointment-conflict.integration.mjs
