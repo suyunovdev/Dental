@@ -1,14 +1,9 @@
-import {
-  Injectable,
-  ConflictException,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { hashPassword } from '../common/password.js';
-import { AppException } from '../common/errors.js';
-import { Role, Prisma } from '../generated/prisma/index.js';
+import { AppException, ErrorCode } from '../common/errors.js';
+import { Role } from '../generated/prisma/client.js';
 import type { CreateUserDto, UpdateUserDto } from './dto/index.js';
 
 @Injectable()
@@ -41,7 +36,13 @@ export class UsersService {
 
   async findOne(id: number) {
     const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw new AppException('USER_NOT_FOUND', 404);
+    if (!user) {
+      throw new AppException(
+        ErrorCode.NOT_FOUND,
+        HttpStatus.NOT_FOUND,
+        'Xodim topilmadi',
+      );
+    }
     return this.omitHash(user);
   }
 
@@ -50,7 +51,13 @@ export class UsersService {
     const existing = await this.prisma.user.findUnique({
       where: { username: dto.username },
     });
-    if (existing) throw new AppException('USER_DUPLICATE', 409);
+    if (existing) {
+      throw new AppException(
+        ErrorCode.CONFLICT,
+        HttpStatus.CONFLICT,
+        'Bu username allaqachon mavjud',
+      );
+    }
 
     const passwordHash = await hashPassword(dto.password);
 
@@ -89,7 +96,13 @@ export class UsersService {
       const existing = await this.prisma.user.findUnique({
         where: { username: dto.username },
       });
-      if (existing) throw new AppException('USER_DUPLICATE', 409);
+      if (existing) {
+        throw new AppException(
+          ErrorCode.CONFLICT,
+          HttpStatus.CONFLICT,
+          'Bu username allaqachon mavjud',
+        );
+      }
     }
 
     const user = await this.prisma.user.update({
@@ -166,7 +179,13 @@ export class UsersService {
       const adminCount = await this.prisma.user.count({
         where: { roles: { has: Role.ADMIN }, isActive: true },
       });
-      if (adminCount <= 1) throw new AppException('LAST_ADMIN', 422);
+      if (adminCount <= 1) {
+        throw new AppException(
+          ErrorCode.LAST_ADMIN,
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'Oxirgi faol ADMIN foydalanuvchini o\'chirib bo\'lmaydi',
+        );
+      }
     }
 
     await this.prisma.user.delete({ where: { id } });

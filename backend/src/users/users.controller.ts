@@ -7,7 +7,7 @@ import {
   ApiTags, ApiBearerAuth, ApiOperation,
   ApiOkResponse, ApiCreatedResponse,
 } from '@nestjs/swagger';
-import { Request } from 'express';
+import type { Request } from 'express';
 import { UsersService } from './users.service.js';
 import { UserDto, CreateUserDto, UpdateUserDto, ResetPasswordDto } from './dto/index.js';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
@@ -18,7 +18,7 @@ interface JwtPayload { sub: number; username: string; roles: string[] }
 @ApiTags('users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('api/users')
+@Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
