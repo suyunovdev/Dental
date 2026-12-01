@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: f2
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dental
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit Tests
+        env:
+          DATABASE_URL: postgresql://f2:postgres@localhost:5432/dental
+        run: npm test
+
+      - name: E2E Tests
+        env:
+          DATABASE_URL: postgresql://f2:postgres@localhost:5432/dental
+        run: npm run test:e2e
+
+      - name: Build
+        run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check skeleton
+        if: hashFiles('frontend/package.json') == ''
+        run: echo "frontend skeleti hali yo'q (T-09)"
+
+      - name: Install dependencies
+        if: hashFiles('frontend/package.json') != ''
+        run: npm ci
+
+      - name: Lint
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run lint
+
+      - name: Typecheck
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run typecheck
+
+      - name: Test
+        if: hashFiles('frontend/package.json') != ''
+        run: npm test
+
+      - name: Build
+        if: hashFiles('frontend/package.json') != ''
+        run: npm run build

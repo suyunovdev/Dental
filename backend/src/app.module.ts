@@ -3,6 +3,7 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PatientsModule } from './patients/patients.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -10,6 +11,7 @@ import { PatientsModule } from './patients/patients.module.js';
     PrismaModule,
     HealthModule,
     PatientsModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
