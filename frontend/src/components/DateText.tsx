@@ -25,23 +25,21 @@ export const DateText: React.FC<DateTextProps> = ({
   style,
 }) => {
   if (!value) {
-    return <Text type="secondary" className={className} style={style}>{placeholder}</Text>;
+    return (
+      <Text type="secondary" className={className} style={style}>
+        {placeholder}
+      </Text>
+    );
   }
 
-  let formatted = '';
-  if (onlyTime) {
-    formatted = formatTime(value);
-  } else if (withTime) {
-    formatted = formatDateTime(value);
-  } else {
-    formatted = formatDate(value);
-  }
+  const formatted = onlyTime
+    ? formatTime(value)
+    : withTime
+      ? formatDateTime(value)
+      : formatDate(value);
 
   return (
-    <Text
-      className={className}
-      style={{ fontVariantNumeric: 'tabular-nums', ...style }}
-    >
+    <Text className={className} style={{ fontVariantNumeric: 'tabular-nums', ...style }}>
       {formatted || placeholder}
     </Text>
   );

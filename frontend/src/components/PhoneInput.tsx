@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Input } from 'antd';
 import type { InputProps } from 'antd';
 import { normalizePhone } from '../lib/format';
@@ -47,18 +47,16 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   placeholder = '90 123 45 67',
   ...rest
 }) => {
-  const [displayValue, setDisplayValue] = useState<string>('');
+  const toDisplay = (v?: string) => (v ? formatLocalDigits(extractLocalPhoneDigits(v)) : '');
+  const [displayValue, setDisplayValue] = useState<string>(() => toDisplay(value));
+  const [prevValue, setPrevValue] = useState(value);
 
-  // Tashqi value o'zgarganda ichki ko'rinishni yangilaymiz
-  useEffect(() => {
-    if (!value) {
-      setDisplayValue('');
-      return;
-    }
-
-    const localPart = extractLocalPhoneDigits(value);
-    setDisplayValue(formatLocalDigits(localPart));
-  }, [value]);
+  // Tashqi value o'zgarganda ichki ko'rinishni render paytida yangilaymiz (effektsiz,
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setDisplayValue(toDisplay(value));
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputVal = e.target.value;

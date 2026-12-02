@@ -86,11 +86,18 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
   // DOCTOR tahrirlaganda faqat allergiya maydoni faol, boshqalar o'chirilgan
   const isNonAllergyDisabled = isEditing && isDoctor;
 
-  useEffect(() => {
+  // Modal ochilganda oldingi ogohlantirishlarni tozalash (effektsiz, render paytida)
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setMatchingPatients([]);
       setDuplicateError(null);
+    }
+  }
 
+  useEffect(() => {
+    if (open) {
       if (initialData) {
         form.setFieldsValue({
           lastName: initialData.lastName,
@@ -361,10 +368,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
 
           {/* Manzil */}
           <Form.Item name="address" label="Yashash manzili">
-            <Input
-              placeholder="Toshkent sh., Yunusobod..."
-              disabled={isNonAllergyDisabled}
-            />
+            <Input placeholder="Toshkent sh., Yunusobod..." disabled={isNonAllergyDisabled} />
           </Form.Item>
         </div>
 
