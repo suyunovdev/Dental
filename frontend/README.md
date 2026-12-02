@@ -101,7 +101,13 @@ create.mutate(values, {
 });
 ```
 
-Sahifadagi 4 holat: yuklanmoqda (`Skeleton`), bo'sh (`EmptyState`), xato (`ErrorState` + "Qayta urinish"), ma'lumot. Namuna: `src/pages/HomePage.tsx` dagi "Tizim holati" kartasi.
+Sahifadagi 4 holat: yuklanmoqda (`Skeleton`), bo'sh (`EmptyState`), xato (`ErrorState` + "Qayta urinish"), ma'lumot. Kichik namuna: `src/components/HealthBadge.tsx` (chap menyu pastidagi server holati).
+
+## Rollar va menyu
+
+- Yo'l kimga ochiqligi faqat `src/app/routes.ts` dagi `roles` da turadi (5.1-jadval). Menyu (`src/app/menu.ts`) va yo'l himoyasi (`RequireRole`) shundan oladi, ikki joyda takrorlanmaydi.
+- Ruxsat yo'q yo'lga URL orqali kirilsa — 403 sahifa.
+- Yangi menyu bandi kerak bo'lsa: yo'l `routes.ts` da, ikonka va tartib `menu.ts` dagi `MENU` ro'yxatida.
 
 ## Sana va vaqt
 

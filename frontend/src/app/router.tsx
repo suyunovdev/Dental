@@ -1,7 +1,10 @@
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
 import AuthLayout from '@/layouts/AuthLayout';
-import RootLayout from '@/layouts/RootLayout';
+import BlankLayout from '@/layouts/BlankLayout';
+import MainLayout from '@/layouts/MainLayout';
 import RequireAuth from '@/auth/RequireAuth';
+import RequireRole from '@/auth/RequireRole';
+import RoleHome from '@/auth/RoleHome';
 import FullScreenSpin from '@/components/FullScreenSpin';
 import RouteErrorPage from '@/pages/RouteErrorPage';
 import type { RouteHandle } from '@/pages/PlaceholderPage';
@@ -11,7 +14,7 @@ const placeholder = () => import('@/pages/PlaceholderPage');
 
 const toRoute = (r: PageRoute): RouteObject => ({
   path: r.path,
-  handle: { title: r.title, task: r.task } satisfies RouteHandle,
+  handle: { title: r.title, task: r.task, roles: r.roles } satisfies RouteHandle,
   lazy: async () => ({ Component: (await (r.page ?? placeholder)()).default }),
 });
 
@@ -39,27 +42,23 @@ export const routes: RouteObject[] = [
         ),
       },
       {
+        element: <BlankLayout />,
+        children: publicPages.map(toRoute),
+      },
+      {
         element: <RequireAuth />,
         children: [
           {
-            element: <RootLayout />,
+            element: <MainLayout />,
             children: [
+              { index: true, element: <RoleHome /> },
+              { element: <RequireRole />, children: protectedPages.map(toRoute) },
               {
-                index: true,
-                lazy: async () => ({ Component: (await import('@/pages/HomePage')).default }),
+                path: '*',
+                handle: { title: 'Sahifa topilmadi', task: '', roles: [] } satisfies RouteHandle,
+                lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).default }),
               },
-              ...protectedPages.map(toRoute),
             ],
-          },
-        ],
-      },
-      {
-        element: <RootLayout />,
-        children: [
-          ...publicPages.map(toRoute),
-          {
-            path: '*',
-            lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).default }),
           },
         ],
       },
