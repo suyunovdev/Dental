@@ -82,3 +82,35 @@ export function getErrorMessage(error: unknown): string {
   }
   return NETWORK_ERROR_MESSAGE;
 }
+
+/**
+ * Faylni yuklab olish (Excel hisobotlar, T-51 3-band): token bilan blob, nom Content-Disposition'dan.
+ * Xato javob ham blob bo'lib keladi — getErrorMessage o'qishi uchun JSON'ga aylantiriladi.
+ */
+export async function downloadFile(url: string, params?: Record<string, unknown>): Promise<void> {
+  try {
+    const res = await api.get<Blob>(url, { params, responseType: 'blob' });
+    const cd = String(res.headers['content-disposition'] ?? '');
+    const raw =
+      /filename\*=UTF-8''([^;]+)/i.exec(cd)?.[1] ??
+      /filename="?([^";]+)"?/i.exec(cd)?.[1] ??
+      'hisobot.xlsx';
+    const href = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = decodeURIComponent(raw);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  } catch (e) {
+    if (axios.isAxiosError(e) && e.response?.data instanceof Blob) {
+      try {
+        e.response.data = JSON.parse(await e.response.data.text());
+      } catch {
+        // JSON bo'lmasa — umumiy xabar qoladi
+      }
+    }
+    throw e;
+  }
+}

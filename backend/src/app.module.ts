@@ -8,6 +8,7 @@ import { VisitsModule } from './visits/visits.module.js';
 import { TreatmentPlansModule } from './treatment-plans/treatment-plans.module.js';
 import { FilesModule } from './files/files.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ScheduleModule } from './schedule/schedule.module.js';
 import { ChairsModule } from './chairs/chairs.module.js';
@@ -26,6 +27,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
     TreatmentPlansModule,
     FilesModule,
     PaymentsModule,
+    ReportsModule,
     UsersModule,
     ScheduleModule,
     ChairsModule,

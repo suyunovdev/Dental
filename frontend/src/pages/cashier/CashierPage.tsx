@@ -32,13 +32,16 @@ import { useAuth } from '@/auth/useAuth';
 import { ErrorState, MoneyText, PageHeader } from '@/components';
 import { PayModal } from '@/features/payments/PayModal';
 import { RefundModal } from '@/features/payments/RefundModal';
+import { DebtorsTable } from '@/features/reports/DebtorsTable';
 import { printReceipt } from '@/features/payments/receipt';
 import { PAYMENT_METHOD_MAP } from '@/lib/labels';
 
 /** /cashier (T-50): to'lanmaganlar va kassa jurnali. Qaytarish — faqat ADMIN */
 export default function CashierPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'payments' ? 'payments' : 'unpaid';
+  const tab = ['payments', 'debtors'].includes(params.get('tab') ?? '')
+    ? params.get('tab')!
+    : 'unpaid';
   const [payFor, setPayFor] = useState<number | null>(null);
 
   return (
@@ -52,6 +55,7 @@ export default function CashierPage() {
           items={[
             { key: 'unpaid', label: "To'lanmaganlar", children: <UnpaidTab onPay={setPayFor} /> },
             { key: 'payments', label: "To'lovlar jurnali", children: <PaymentsTab /> },
+            { key: 'debtors', label: 'Qarzdorlar', children: <DebtorsTable /> },
           ]}
         />
       </Card>

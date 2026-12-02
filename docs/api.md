@@ -310,7 +310,7 @@ Takror `Idempotency-Key` boshqa tashrif yoki summa bilan kelsa — `409 CONFLICT
 | GET | `/api/reports/doctors?from=&to=&format=` | ADMIN | `{ doctor: DoctorShort, visitsCount, billed, billedShare, collected, collectedShare }[]` (arxitektura.md, 7.4) |
 | GET | `/api/reports/debtors?minDebt=&page=&pageSize=&format=` | ADMIN, CASHIER | `Paginated<{ patient: PatientShort, debt, unpaidVisits, oldestUnpaidAt, lastVisitAt }>`, qarzi kattasi birinchi |
 
-`net = cash + card + transfer − refunds`. Kun — `Payment.createdAt` ning Toshkent sanasi.
+`net = cash + card + transfer − refunds`. Kun — `Payment.createdAt` ning Toshkent sanasi. Davr ≤ 366 kun, `from > to` yoki noto'g'ri sana — `400`. Excel fayl nomlari: `kunlik-tushum_{from}_{to}.xlsx`, `shifokorlar_{from}_{to}.xlsx`, `qarzdorlar_{sana}.xlsx`. Haqiqiy bazadagi tekshiruv: `test/reports.integration.mjs` (ulush, kun chegarasi 23:30/00:10, `Σ daily-revenue.net = /payments totals.net`, qarzdorlar = bemor balansi).
 
 ### 4.13 Amallar jurnali — Muhammadyusuf (T-58)
 

@@ -586,6 +586,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/daily-revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_daily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_doctors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/debtors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_debtors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -1326,6 +1390,67 @@ export interface components {
             totalPaid: number;
             debt: number;
             visits: components["schemas"]["VisitBalanceDto"][];
+        };
+        RevenueDto: {
+            cash: number;
+            card: number;
+            transfer: number;
+            refunds: number;
+            net: number;
+        };
+        AppointmentCountsDto: {
+            total: number;
+            SCHEDULED: number;
+            ARRIVED: number;
+            IN_PROGRESS: number;
+            COMPLETED: number;
+            CANCELLED: number;
+            NO_SHOW: number;
+        };
+        SummaryDto: {
+            date: string;
+            revenue: components["schemas"]["RevenueDto"];
+            visitsCompleted: number;
+            appointments: components["schemas"]["AppointmentCountsDto"];
+            newPatients: number;
+            /** @description Hamma bemorlarning umumiy qarzi (hozirgi) */
+            totalDebt: number;
+        };
+        DailyRevenueRowDto: {
+            cash: number;
+            card: number;
+            transfer: number;
+            refunds: number;
+            net: number;
+            date: string;
+            paymentsCount: number;
+        };
+        ReportDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        DoctorReportRowDto: {
+            doctor: components["schemas"]["ReportDoctorDto"];
+            visitsCount: number;
+            billed: number;
+            billedShare: number;
+            collected: number;
+            collectedShare: number;
+        };
+        DebtorPatientDto: {
+            id: number;
+            fullName: string;
+            phone: string;
+            birthDate: string | null;
+        };
+        DebtorRowDto: {
+            patient: components["schemas"]["DebtorPatientDto"];
+            debt: number;
+            unpaidVisits: number;
+            oldestUnpaidAt: string;
+            lastVisitAt: string;
         };
         UserDto: {
             id: number;
@@ -2756,6 +2881,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientBalanceDto"];
+                };
+            };
+        };
+    };
+    ReportsController_summary: {
+        parameters: {
+            query?: {
+                /** @description Toshkent kuni (standart — bugun) */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryDto"];
+                };
+            };
+        };
+    };
+    ReportsController_daily: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                /** @description xlsx — JSON o'rniga Excel fayl */
+                format?: "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRevenueRowDto"][];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["DailyRevenueRowDto"][];
+                };
+            };
+        };
+    };
+    ReportsController_doctors: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                /** @description xlsx — JSON o'rniga Excel fayl */
+                format?: "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorReportRowDto"][];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["DoctorReportRowDto"][];
+                };
+            };
+        };
+    };
+    ReportsController_debtors: {
+        parameters: {
+            query?: {
+                /** @description Sahifa raqami (1 dan boshlanadi) */
+                page?: number;
+                /** @description Bitta sahifadagi elementlar soni (maksimum 100) */
+                pageSize?: number;
+                /** @description Kamida shu qarz (so'm) */
+                minDebt?: number;
+                format?: "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Muvaffaqiyatli sahifalangan ro'yxat */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDto"] & {
+                        items?: components["schemas"]["DebtorRowDto"][];
+                    };
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": components["schemas"]["PaginatedDto"] & {
+                        items?: components["schemas"]["DebtorRowDto"][];
+                    };
                 };
             };
         };
