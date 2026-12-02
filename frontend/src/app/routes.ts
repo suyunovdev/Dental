@@ -33,6 +33,7 @@ export const pageRoutes: PageRoute[] = [
     title: 'Qabul taqvimi',
     roles: ['ADMIN', 'RECEPTIONIST', 'DOCTOR'],
     task: 'T-31',
+    page: () => import('@/pages/calendar/CalendarPage'),
   },
   { path: '/queue', title: 'Bugungi navbat', roles: ['ADMIN', 'RECEPTIONIST'], task: 'T-33' },
   {

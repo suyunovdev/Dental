@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Divider, Select, Typography } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getPatients } from '../api/patients';
 import { formatPhone } from '../lib/format';
 
 const { Text } = Typography;
@@ -13,6 +15,8 @@ export interface PatientOption {
 }
 
 export interface PatientSelectProps {
+  /** Form.Item beradi: label maydonga bog'lansin */
+  id?: string;
   value?: number | null;
   onChange?: (patientId: number | null, patient?: PatientOption) => void;
   onCreateNew?: () => void;
@@ -21,17 +25,11 @@ export interface PatientSelectProps {
   status?: '' | 'warning' | 'error';
   style?: React.CSSProperties;
   className?: string;
-  options?: PatientOption[]; // Tashqi variantlar (agar berilsa)
+  /** Tashqi variantlar. Berilmasa — backend'dan qidiriladi (GET /api/patients?search=) */
+  options?: PatientOption[];
 }
 
 // T-22 API tayyor bo'lguncha ishlatiladigan soxta (mock) ma'lumotlar
-const DEFAULT_MOCK_PATIENTS: PatientOption[] = [
-  { id: 1, fullName: 'Karimova Dilnoza', phone: '+998901234567', birthYear: 1990 },
-  { id: 2, fullName: 'Aliyev Jasur Anvarovich', phone: '+998931112233', birthYear: 1985 },
-  { id: 3, fullName: 'Karimov Sardor', phone: '+998901234567', birthYear: 2012 }, // Oila a'zosi
-  { id: 4, fullName: 'Usmonova Malika', phone: '+998977778899', birthYear: 1998 },
-];
-
 /**
  * Bemorni qidiruvli tanlash komponenti
  * 300 ms kechikish (debounce) bilan qidiradi.
@@ -40,6 +38,7 @@ const DEFAULT_MOCK_PATIENTS: PatientOption[] = [
  * Pastida "+ Yangi bemor" tugmasi mavjud.
  */
 export const PatientSelect: React.FC<PatientSelectProps> = ({
+  id,
   value,
   onChange,
   onCreateNew,
@@ -48,7 +47,7 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
   status,
   style,
   className,
-  options = DEFAULT_MOCK_PATIENTS,
+  options: externalOptions,
 }) => {
   const [searchValue, setSearchValue] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -62,17 +61,42 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
   }, [searchValue]);
 
   // Filtrlangan bemorlar ro'yxati (ism yoki telefon bo'yicha)
+  // Backend qidiruvi (tashqi variantlar berilmagan bo'lsa)
+  const remote = useQuery({
+    queryKey: ['patients', 'select', debouncedSearch.trim()],
+    queryFn: () =>
+      getPatients({ search: debouncedSearch.trim() || undefined, page: 1, pageSize: 20 }),
+    enabled: !externalOptions,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+  // Tanlangan bemor ro'yxat o'zgarsa ham nomi bilan ko'rinib tursin
+  const [selectedOption, setSelectedOption] = useState<PatientOption | null>(null);
+
+  const options = useMemo<PatientOption[]>(() => {
+    if (externalOptions) return externalOptions;
+    const items: PatientOption[] = (remote.data?.items ?? []).map((p) => ({
+      id: p.id,
+      fullName: p.fullName,
+      phone: p.phone,
+      birthYear: p.birthDate ? p.birthDate.slice(0, 4) : null,
+    }));
+    if (selectedOption && !items.some((p) => p.id === selectedOption.id))
+      items.unshift(selectedOption);
+    return items;
+  }, [externalOptions, remote.data, selectedOption]);
+
   const filteredOptions = useMemo(() => {
-    if (!debouncedSearch.trim()) return options;
+    if (!externalOptions || !debouncedSearch.trim()) return options;
     const q = debouncedSearch.toLowerCase().trim();
     const qd = q.replace(/\D/g, '');
 
     return options.filter(
       (p) =>
         p.fullName.toLowerCase().includes(q) ||
-        (qd.length >= 3 && p.phone.replace(/\D/g, '').includes(qd))
+        (qd.length >= 3 && p.phone.replace(/\D/g, '').includes(qd)),
     );
-  }, [options, debouncedSearch]);
+  }, [externalOptions, options, debouncedSearch]);
 
   const selectOptions = useMemo(() => {
     return filteredOptions.map((p) => ({
@@ -85,6 +109,7 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
   const handleChange = (selectedId: number | null) => {
     if (onChange) {
       const selected = options.find((p) => p.id === selectedId);
+      setSelectedOption(selected ?? null);
       onChange(selectedId, selected);
     }
   };
@@ -112,12 +137,14 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
 
   return (
     <Select
+      id={id}
       showSearch
       allowClear
       value={value}
       onChange={handleChange}
       onSearch={(val) => setSearchValue(val)}
       filterOption={false}
+      loading={!externalOptions && remote.isFetching}
       placeholder={placeholder}
       disabled={disabled}
       status={status}

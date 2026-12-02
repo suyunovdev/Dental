@@ -321,6 +321,157 @@ export interface paths {
         patch: operations["CatalogController_updateService"];
         trace?: never;
     };
+    "/api/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bemorlar ro'yxati (sahifalash va qidiruv bilan) */
+        get: operations["PatientsController_findAll"];
+        put?: never;
+        /** Yangi bemor qo'shish */
+        post: operations["PatientsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/check-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Telefon raqam bo'yicha bemorlarni tekshirish */
+        get: operations["PatientsController_checkPhone"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bemor ma'lumotlarini ID bo'yicha olish */
+        get: operations["PatientsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Bemor ma'lumotlarini qisman yangilash */
+        patch: operations["PatientsController_update"];
+        trace?: never;
+    };
+    "/api/patients/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bemorni arxivlash (faqat ADMIN) */
+        post: operations["PatientsController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bemorni arxivdan chiqarish (faqat ADMIN) */
+        post: operations["PatientsController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppointmentsController_findAll"];
+        put?: never;
+        post: operations["AppointmentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppointmentsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AppointmentsController_update"];
+        trace?: never;
+    };
+    "/api/appointments/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppointmentsController_changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientAppointmentsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -540,6 +691,277 @@ export interface components {
             /** @example T-02 */
             code?: string | null;
             isActive?: boolean;
+        };
+        PatientDto: {
+            /**
+             * @description Bemor ID raqami
+             * @example 42
+             */
+            id: number;
+            /**
+             * @description Ismi
+             * @example Jasur
+             */
+            firstName: string;
+            /**
+             * @description Familiyasi
+             * @example Aliyev
+             */
+            lastName: string;
+            /**
+             * @description Otasining ismi
+             * @example Anvarovich
+             */
+            middleName?: string | null;
+            /**
+             * @description To'liq ism-familiyasi
+             * @example Aliyev Jasur Anvarovich
+             */
+            fullName: string;
+            /**
+             * @description Tug'ilgan sanasi (YYYY-MM-DD)
+             * @example 1995-04-12
+             */
+            birthDate?: string | null;
+            /**
+             * @description Jinsi
+             * @example MALE
+             * @enum {string|null}
+             */
+            gender?: "MALE" | "FEMALE" | null;
+            /**
+             * @description Asosiy telefon raqami
+             * @example +998901234567
+             */
+            phone: string;
+            /**
+             * @description Qo'shimcha telefon raqami
+             * @example +998912345678
+             */
+            phone2?: string | null;
+            /**
+             * @description Manzili
+             * @example Toshkent sh., Chilonzor tumani
+             */
+            address?: string | null;
+            /**
+             * @description Allergiya va muhim kasalliklar
+             * @example Penitsillinga allergiya bor
+             */
+            allergies?: string | null;
+            /**
+             * @description Qo'shimcha izoh
+             * @example Tavsiya orqali kelgan
+             */
+            note?: string | null;
+            /**
+             * @description Arxivlanganlik holati
+             * @example false
+             */
+            isArchived: boolean;
+            /**
+             * @description Telegram hisobi ulanganmi
+             * @example true
+             */
+            telegramLinked: boolean;
+            /**
+             * @description Yaratilgan vaqt (UTC)
+             * @example 2026-11-20T10:00:00.000Z
+             */
+            createdAt: string;
+            /**
+             * @description Oxirgi o'zgarish vaqti (UTC)
+             * @example 2026-11-20T10:00:00.000Z
+             */
+            updatedAt: string;
+        };
+        PatientShortDto: {
+            /**
+             * @description Bemor ID raqami
+             * @example 42
+             */
+            id: number;
+            /**
+             * @description To'liq ism-familiyasi
+             * @example Aliyev Jasur Anvarovich
+             */
+            fullName: string;
+            /**
+             * @description Telefon raqami
+             * @example +998901234567
+             */
+            phone: string;
+            /**
+             * @description Tug'ilgan sanasi (YYYY-MM-DD)
+             * @example 1995-04-12
+             */
+            birthDate?: string | null;
+        };
+        CreatePatientDto: {
+            /**
+             * @description Ismi
+             * @example Jasur
+             */
+            firstName: string;
+            /**
+             * @description Familiyasi
+             * @example Aliyev
+             */
+            lastName: string;
+            /**
+             * @description Asosiy telefon raqami
+             * @example +998901234567
+             */
+            phone: string;
+            /**
+             * @description Otasining ismi
+             * @example Anvarovich
+             */
+            middleName?: string;
+            /**
+             * @description Tug'ilgan sanasi (YYYY-MM-DD)
+             * @example 1995-04-12
+             */
+            birthDate?: string;
+            /**
+             * @description Jinsi
+             * @example MALE
+             * @enum {string}
+             */
+            gender?: "MALE" | "FEMALE";
+            /**
+             * @description Qo'shimcha telefon raqami
+             * @example +998912345678
+             */
+            phone2?: string;
+            /**
+             * @description Yashash manzili
+             * @example Toshkent sh., Chilonzor
+             */
+            address?: string;
+            /**
+             * @description Allergiya va kasalliklar
+             * @example Penitsillinga allergiya
+             */
+            allergies?: string;
+            /**
+             * @description Qo'shimcha izoh
+             * @example Tavsiya bilan kelgan
+             */
+            note?: string;
+        };
+        UpdatePatientDto: {
+            /**
+             * @description Ismi
+             * @example Jasur
+             */
+            firstName?: string;
+            /**
+             * @description Familiyasi
+             * @example Aliyev
+             */
+            lastName?: string;
+            /**
+             * @description Asosiy telefon raqami
+             * @example +998901234567
+             */
+            phone?: string;
+            /**
+             * @description Otasining ismi
+             * @example Anvarovich
+             */
+            middleName?: string;
+            /**
+             * @description Tug'ilgan sanasi (YYYY-MM-DD)
+             * @example 1995-04-12
+             */
+            birthDate?: string;
+            /**
+             * @description Jinsi
+             * @example MALE
+             * @enum {string}
+             */
+            gender?: "MALE" | "FEMALE";
+            /**
+             * @description Qo'shimcha telefon raqami
+             * @example +998912345678
+             */
+            phone2?: string;
+            /**
+             * @description Yashash manzili
+             * @example Toshkent sh., Chilonzor
+             */
+            address?: string;
+            /**
+             * @description Allergiya va kasalliklar
+             * @example Penitsillinga allergiya
+             */
+            allergies?: string;
+            /**
+             * @description Qo'shimcha izoh
+             * @example Tavsiya bilan kelgan
+             */
+            note?: string;
+        };
+        AppointmentPatientDto: {
+            id: number;
+            fullName: string;
+            phone: string;
+            birthDate: string | null;
+        };
+        AppointmentDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        AppointmentChairDto: {
+            id: number;
+            name: string;
+            isActive: boolean;
+        };
+        AppointmentDto: {
+            id: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            note: string | null;
+            cancelReason: string | null;
+            /** Format: date-time */
+            arrivedAt: string | null;
+            patient: components["schemas"]["AppointmentPatientDto"];
+            doctor: components["schemas"]["AppointmentDoctorDto"];
+            chair?: components["schemas"]["AppointmentChairDto"] | null;
+            visitId: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateAppointmentDto: {
+            patientId: number;
+            doctorId: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            chairId?: number;
+            note?: string;
+        };
+        UpdateAppointmentDto: {
+            doctorId?: number;
+            /** Format: date-time */
+            startAt?: string;
+            /** Format: date-time */
+            endAt?: string;
+            chairId?: number;
+            note?: string;
+        };
+        ChangeAppointmentStatusDto: {
+            /** @enum {string} */
+            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            reason?: string;
         };
     };
     responses: never;
@@ -1163,6 +1585,315 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceItemDto"];
+                };
+            };
+        };
+    };
+    PatientsController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Sahifa raqami (1 dan boshlanadi) */
+                page?: number;
+                /** @description Bitta sahifadagi elementlar soni (maksimum 100) */
+                pageSize?: number;
+                /** @description Ism, familiya yoki telefon bo'yicha qidiruv */
+                search?: string;
+                /** @description Arxivlangan bemorlarni ko'rsatish (faqat ADMIN) */
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Muvaffaqiyatli sahifalangan ro'yxat */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDto"] & {
+                        items?: components["schemas"]["PatientDto"][];
+                    };
+                };
+            };
+        };
+    };
+    PatientsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePatientDto"];
+            };
+        };
+        responses: {
+            /** @description Bemor muvaffaqiyatli yaratildi */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"];
+                };
+            };
+        };
+    };
+    PatientsController_checkPhone: {
+        parameters: {
+            query: {
+                phone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shu raqamdagi bemorlar qisqa ro'yxati */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientShortDto"][];
+                };
+            };
+        };
+    };
+    PatientsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bemor ma'lumotlari */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"];
+                };
+            };
+        };
+    };
+    PatientsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePatientDto"];
+            };
+        };
+        responses: {
+            /** @description Yangilangan bemor ma'lumotlari */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"];
+                };
+            };
+        };
+    };
+    PatientsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bemor arxivlandi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"];
+                };
+            };
+        };
+    };
+    PatientsController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bemor arxivdan chiqarildi */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_findAll: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                doctorId?: number;
+                chairId?: number;
+                status?: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    AppointmentsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAppointmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeAppointmentStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    PatientAppointmentsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
                 };
             };
         };
