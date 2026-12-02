@@ -47,6 +47,8 @@ describe('qabul statuslari jadvali', () => {
   it('bekor qilish uchun sabab majburiy', () => {
     expect(() => assertStatusTransition(AppointmentStatus.SCHEDULED, AppointmentStatus.CANCELLED,
       context({ reason: ' ' }))).toThrow(UnprocessableEntityException);
+    expect(() => assertStatusTransition(AppointmentStatus.ARRIVED, AppointmentStatus.CANCELLED,
+      context({ reason: undefined }))).toThrow(UnprocessableEntityException);
   });
 
   it('tashrif statusi oddiy status endpointidan o‘tmaydi', () => {
