@@ -27,7 +27,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-20',
     page: () => import('@/pages/auth/ChangePasswordPage'),
   },
-  { path: '/dashboard', title: 'Bosh sahifa', roles: ['ADMIN'], task: 'T-51' },
+  {
+    path: '/dashboard',
+    title: 'Bosh sahifa',
+    roles: ['ADMIN'],
+    task: 'T-51',
+    page: () => import('@/pages/dashboard/DashboardPage'),
+  },
   {
     path: '/calendar',
     title: 'Qabul taqvimi',
@@ -77,7 +83,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-50',
     page: () => import('@/pages/cashier/CashierPage'),
   },
-  { path: '/reports', title: 'Hisobotlar', roles: ['ADMIN', 'CASHIER'], task: 'T-51' },
+  {
+    path: '/reports',
+    title: 'Hisobotlar',
+    roles: ['ADMIN', 'CASHIER'],
+    task: 'T-51',
+    page: () => import('@/pages/reports/ReportsPage'),
+  },
   {
     path: '/staff',
     title: 'Xodimlar',
