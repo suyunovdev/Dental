@@ -25,6 +25,7 @@ describe('Auth API (e2e)', () => {
     $connect: vi.fn(), $disconnect: vi.fn(),
     pool: { end: vi.fn() },
     user: { findUnique: vi.fn(async () => user()), update: vi.fn() },
+    patient: { findMany: vi.fn(async () => []), count: vi.fn(async () => 0) },
     auditLog: { create: vi.fn() },
     refreshToken: {
       create: vi.fn(async ({ data }: { data: { userId: number; tokenHash: string; expiresAt: Date } }) => {
@@ -115,4 +116,18 @@ describe('Auth API (e2e)', () => {
     await request(server).post('/api/auth/change-password').set('Authorization', authorization).send({}).expect(400);
     await request(server).post('/api/auth/logout').set('Authorization', authorization).expect(204);
   });
+
+  it('TC-AUTH-010: boshqa endpointlar login limitiga tushmaydi', async () => {
+    const server = app.getHttpServer();
+    const login = await request(server).post('/api/auth/login').send({ username: 'admin', password: 'CorrectPassword123!' }).expect(200);
+    const authorization = `Bearer ${login.body.accessToken}`;
+    for (let i = 0; i < 10; i++) {
+      await request(server).get('/api/auth/me').set('Authorization', authorization).expect(200);
+      await request(server).get('/api/patients').set('Authorization', authorization).expect(200);
+    }
+    for (let i = 0; i < 4; i++) {
+      await request(server).post('/api/auth/login').send({ username: 'admin', password: 'wrong' }).expect(401);
+    }
+    await request(server).post('/api/auth/login').send({ username: 'admin', password: 'wrong' }).expect(429);
+  }, 30000);
 });
