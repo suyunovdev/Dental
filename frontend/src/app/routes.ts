@@ -15,8 +15,20 @@ export interface PageRoute {
 
 /** arxitektura.md 5.1-jadval. Menyu (T-21) va yo'l himoyasi ham shu ro'yxatdan olinadi. */
 export const pageRoutes: PageRoute[] = [
-  { path: '/login', title: 'Kirish', roles: null, task: 'T-20' },
-  { path: '/change-password', title: 'Parolni almashtirish', roles: [], task: 'T-20' },
+  {
+    path: '/login',
+    title: 'Kirish',
+    roles: null,
+    task: 'T-20',
+    page: () => import('@/pages/auth/LoginPage'),
+  },
+  {
+    path: '/change-password',
+    title: 'Parolni almashtirish',
+    roles: [],
+    task: 'T-20',
+    page: () => import('@/pages/auth/ChangePasswordPage'),
+  },
   { path: '/dashboard', title: 'Bosh sahifa', roles: ['ADMIN'], task: 'T-51' },
   {
     path: '/calendar',
