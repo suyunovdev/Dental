@@ -1,7 +1,5 @@
 import type { ComponentType } from 'react';
-
-// T-13 (lib/labels.ts) main'ga tushgach, Role tipi o'sha yerdan olinadi.
-export type Role = 'ADMIN' | 'RECEPTIONIST' | 'DOCTOR' | 'CASHIER';
+import type { Role } from '@/api/auth';
 
 export interface PageRoute {
   path: string;
