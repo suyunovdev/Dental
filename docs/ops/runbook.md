@@ -4,6 +4,29 @@ Staging serveri va CI/CD bo'yicha to'liq qo'llanma (QA / DevOps — Diyorbek).
 
 ---
 
+## 0. Joriy staging (02.12.2026 dan)
+
+**Manzil:** https://dental.84-46-252-77.sslip.io (Swagger: `/api/docs`). Faqat soxta ma'lumot, qidiruv tizimlaridan yopiq (`X-Robots-Tag: noindex`).
+
+Staging umumiy VPS'da turadi, shuning uchun quyidagi 1–5-bo'limlardagi umumiy tartibdan farq qiladi:
+
+| Narsa | Qanday |
+| --- | --- |
+| Foydalanuvchi | alohida `f2deploy` (faqat `docker` guruhi) |
+| Kod | `/opt/f2/src` — `main` dan klon |
+| Compose | `/opt/f2/compose.yml` — **serverda**, repodagi `docker-compose.prod.yml` ishlatilmaydi: privileged yo'q, xost diski ulanmaydi, port faqat `127.0.0.1:8095`, xotira limiti |
+| Web nginx | `/opt/f2/nginx-web.conf` — `deploy/nginx.conf` nusxasi, `X-Forwarded-For` xost nginx'idan o'tadi (login limiti har IP uchun) |
+| Xost nginx | HTTPS (Let's Encrypt, avto yangilanadi) → `127.0.0.1:8095` |
+| `.env` | `/opt/f2/.env` (600), sirlar serverda yaratilgan, repoda yo'q |
+
+**Deploy:** `main` ga push → CI yashil → `Deploy Staging` workflow. GitHub'dagi `STAGING_SSH_KEY` faqat `/opt/f2/deploy.sh` ni ishga tushira oladi (`authorized_keys`: `command=`, `no-pty`, `no-port-forwarding`). Skript buyruqdan faqat 40 belgili commit SHA'ni oladi va u `origin/main` tarixida bo'lishini tekshiradi. Qo'lda: Actions → Deploy Staging → Run workflow.
+
+**Loglar:** `/opt/f2/logs/deploy.log`, `docker logs f2-staging-backend-1`.
+
+**Seed (bir marta qilingan):** `docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 run --rm --no-deps backend npx tsx prisma/seed.ts`. Loginlar: `admin`, `receptionist`, `cashier`, `dr_jasur`, `dr_nodira`, `dr_bobur`; parollarni Ilyos beradi.
+
+**`docker-compose.prod.yml` yoki `deploy/nginx.conf` o'zgarsa** — serverdagi nusxani Ilyos yangilaydi, aks holda staging'ga ta'sir qilmaydi.
+
 ## 1. Server talablari va dastlabki sozlash (VPS)
 
 > **Eslatma:** Ushbu qism repo egasi / admin (Ilyos) tomonidan server ochilganda 1 marta bajariladi.
