@@ -15,6 +15,10 @@ describe('qabul vaqti', () => {
     expect(() => assertAppointmentTime(start, new Date(start.getTime() + minutes * 60_000), now)).toThrow();
   });
 
+  it.each([10, 240])('%i daqiqalik chegaradagi qabul ruxsat etiladi', (minutes) => {
+    expect(() => assertAppointmentTime(start, new Date(start.getTime() + minutes * 60_000), now)).not.toThrow();
+  });
+
   it('o‘tgan kun va 90 kundan keyin rad etiladi', () => {
     expect(() => assertAppointmentTime(new Date('2026-11-30T05:00:00Z'), end, now)).toThrow();
     expect(() => assertAppointmentTime(new Date('2027-04-01T05:00:00Z'), new Date('2027-04-01T05:30:00Z'), now)).toThrow();
@@ -27,5 +31,10 @@ describe('qabul vaqti', () => {
 
   it('ro‘yxat oraliği 31 kundan oshmaydi', () => {
     expect(() => assertDateRange('2026-12-01T00:00:00Z', '2027-02-01T00:00:00Z')).toThrow();
+  });
+
+  it('aniq 31 kun ruxsat, 31 kun va 1 ms rad etiladi', () => {
+    expect(() => assertDateRange('2026-12-01T00:00:00Z', '2027-01-01T00:00:00Z')).not.toThrow();
+    expect(() => assertDateRange('2026-12-01T00:00:00Z', '2027-01-01T00:00:00.001Z')).toThrow();
   });
 });
