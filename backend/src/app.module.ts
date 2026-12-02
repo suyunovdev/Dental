@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule as CronModule } from '@nestjs/schedule';
 import { AppConfigModule } from './config/app-config.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -15,9 +16,11 @@ import { ChairsModule } from './chairs/chairs.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { PatientsModule } from './patients/patients.module.js';
 import { AppointmentsModule } from './appointments/appointments.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
+    CronModule.forRoot(),
     AppConfigModule,
     PrismaModule,
     HealthModule,
@@ -34,6 +37,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
     CatalogModule,
     PatientsModule,
     AppointmentsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}
