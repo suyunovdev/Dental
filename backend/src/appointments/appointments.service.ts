@@ -11,6 +11,7 @@ import type { UpdateAppointmentDto } from './dto/update-appointment.dto.js';
 import type { ChangeAppointmentStatusDto } from './dto/change-appointment-status.dto.js';
 import { assertAppointmentTime, assertDateRange, assertWithinWorkingHours, tashkentDay } from './appointment-time.js';
 import { assertStatusTransition } from './status-transitions.js';
+import { assertNoAppointmentConflict, conflictException, exclusionConflictKind, findAppointmentConflict } from './appointment-conflict.js';
 
 const appointmentInclude = {
   patient: true, doctor: true, chair: true, visit: { select: { id: true } },
@@ -108,7 +109,8 @@ export class AppointmentsService {
     const startAt = new Date(dto.startAt);
     const endAt = new Date(dto.endAt);
     await this.assertCanBook(dto.patientId, dto.doctorId, dto.chairId ?? null, startAt, endAt);
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await this.withConflictMapping(dto.doctorId, dto.chairId ?? null, startAt, endAt, undefined, () => this.prisma.$transaction(async (tx) => {
+      await assertNoAppointmentConflict(tx, dto.doctorId, dto.chairId ?? null, startAt, endAt);
       const created = await tx.appointment.create({
         data: { patientId: dto.patientId, doctorId: dto.doctorId, chairId: dto.chairId,
           startAt, endAt, note: dto.note, createdById: user.id },
@@ -117,7 +119,7 @@ export class AppointmentsService {
       await tx.auditLog.create({ data: { actorId: user.id, action: 'CREATE', entity: 'Appointment',
         entityId: created.id, after: { startAt: dto.startAt, endAt: dto.endAt, doctorId: dto.doctorId } } });
       return created;
-    });
+    }));
     return serialize(row);
   }
 
@@ -132,7 +134,8 @@ export class AppointmentsService {
     const doctorId = dto.doctorId ?? current.doctorId;
     const chairId = dto.chairId ?? current.chairId;
     await this.assertCanBook(current.patientId, doctorId, chairId, startAt, endAt);
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await this.withConflictMapping(doctorId, chairId, startAt, endAt, id, () => this.prisma.$transaction(async (tx) => {
+      await assertNoAppointmentConflict(tx, doctorId, chairId, startAt, endAt, id);
       const updated = await tx.appointment.update({ where: { id }, data: {
         startAt, endAt, doctorId, chairId, note: dto.note,
         ...(tashkentDay(startAt) !== tashkentDay(current.startAt) ? { reminderSentAt: null } : {}),
@@ -141,7 +144,7 @@ export class AppointmentsService {
         before: { startAt: current.startAt.toISOString(), endAt: current.endAt.toISOString(), doctorId: current.doctorId },
         after: { startAt: startAt.toISOString(), endAt: endAt.toISOString(), doctorId } } });
       return updated;
-    });
+    }));
     return serialize(row);
   }
 
@@ -150,7 +153,11 @@ export class AppointmentsService {
     if (!current) throw new NotFoundException({ statusCode: 404, code: 'APPOINTMENT_NOT_FOUND', message: 'Qabul topilmadi' });
     assertStatusTransition(current.status, dto.status, { startAt: current.startAt, doctorId: current.doctorId,
       actorId: user.id, roles: user.roles, reason: dto.reason, now: new Date() });
-    const row = await this.prisma.$transaction(async (tx) => {
+    const row = await this.withConflictMapping(current.doctorId, current.chairId, current.startAt, current.endAt, id,
+      () => this.prisma.$transaction(async (tx) => {
+      if (current.status === AppointmentStatus.NO_SHOW && dto.status === AppointmentStatus.ARRIVED) {
+        await assertNoAppointmentConflict(tx, current.doctorId, current.chairId, current.startAt, current.endAt, id);
+      }
       const updated = await tx.appointment.update({ where: { id }, data: {
         status: dto.status,
         ...(dto.status === AppointmentStatus.ARRIVED ? { arrivedAt: new Date() } : {}),
@@ -160,8 +167,21 @@ export class AppointmentsService {
       await tx.auditLog.create({ data: { actorId: user.id, action: 'STATUS_CHANGE', entity: 'Appointment', entityId: id,
         before: { status: current.status }, after: { status: dto.status, reason: dto.reason ?? null } } });
       return updated;
-    });
+    }));
     return serialize(row);
+  }
+
+  private async withConflictMapping<T>(doctorId: number, chairId: number | null,
+    startAt: Date, endAt: Date, excludeId: number | undefined, work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (error) {
+      const kind = exclusionConflictKind(error);
+      if (!kind) throw error;
+      const found = await findAppointmentConflict(this.prisma as unknown as Prisma.TransactionClient,
+        doctorId, chairId, startAt, endAt, excludeId);
+      throw conflictException(kind, found?.kind === kind ? found.row : undefined);
+    }
   }
 
   async markInProgress(id: number, tx: Prisma.TransactionClient): Promise<void> {
