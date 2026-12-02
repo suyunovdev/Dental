@@ -26,6 +26,7 @@ import { AppException, ErrorCode } from '../src/common/errors.js';
 import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter.js';
 import { validationExceptionFactory } from '../src/common/filters/validation-exception.factory.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { JwtAuthGuard } from '../src/common/guards/jwt-auth.guard.js';
 
 class TestDto {
   @IsString()
@@ -104,6 +105,8 @@ describe('Global Exception Filter (e2e)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(mockPrisma)
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     app = moduleFixture.createNestApplication();
