@@ -30,6 +30,7 @@ import {
 import { useDoctors } from '@/api/users';
 import { ErrorState, PageHeader } from '@/components';
 import { formatPhone } from '@/lib/format';
+import { useTablet } from '@/lib/useTablet';
 import AppointmentModal, { type AppointmentDraft } from '@/pages/calendar/AppointmentModal';
 
 interface Column {
@@ -53,6 +54,9 @@ const time = (iso: string) => dayjs(iso).format('HH:mm');
 /** /queue (T-33): bugungi navbat — bir bosishda status, 30 soniyada yangilanadi */
 export default function QueuePage() {
   const { message } = App.useApp();
+  const isTablet = useTablet();
+  const actionSize = isTablet ? 'large' : 'small';
+  const controlSize = isTablet ? 'large' : 'middle';
   const [doctorId, setDoctorId] = useState<number | undefined>();
   const [draft, setDraft] = useState<AppointmentDraft | null>(null);
   const [cancelFor, setCancelFor] = useState<Appointment | null>(null);
@@ -146,22 +150,22 @@ export default function QueuePage() {
         )}
         <Flex gap={6} wrap style={{ marginTop: 8 }}>
           {(a.status === 'SCHEDULED' || a.status === 'NO_SHOW') && (
-            <Button size="small" type="primary" onClick={() => setStatus(a, 'ARRIVED')}>
+            <Button size={actionSize} type="primary" onClick={() => setStatus(a, 'ARRIVED')}>
               Keldi
             </Button>
           )}
           {late && (
-            <Button size="small" onClick={() => setStatus(a, 'NO_SHOW')}>
+            <Button size={actionSize} onClick={() => setStatus(a, 'NO_SHOW')}>
               Kelmadi
             </Button>
           )}
           {a.status === 'ARRIVED' && (
-            <Button size="small" onClick={() => setStatus(a, 'SCHEDULED')}>
+            <Button size={actionSize} onClick={() => setStatus(a, 'SCHEDULED')}>
               Qaytarish
             </Button>
           )}
           {(a.status === 'SCHEDULED' || a.status === 'ARRIVED') && (
-            <Button size="small" danger onClick={() => setCancelFor(a)}>
+            <Button size={actionSize} danger onClick={() => setCancelFor(a)}>
               Bekor
             </Button>
           )}
@@ -179,13 +183,15 @@ export default function QueuePage() {
           <Space wrap>
             <Select
               allowClear
+              size={controlSize}
               placeholder="Hamma shifokorlar"
               value={doctorId}
               onChange={setDoctorId}
               options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.fullName }))}
-              style={{ width: 220 }}
+              style={{ width: isTablet ? '100%' : 220, minWidth: 200 }}
             />
             <Button
+              size={controlSize}
               type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
@@ -257,6 +263,8 @@ export default function QueuePage() {
         cancelText="Yopish"
         onOk={confirmCancel}
         onCancel={() => setCancelFor(null)}
+        centered
+        style={{ maxWidth: 'calc(100vw - 32px)' }}
         destroyOnHidden
       >
         <Typography.Paragraph>

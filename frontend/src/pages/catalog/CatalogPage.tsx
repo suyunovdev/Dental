@@ -29,6 +29,7 @@ import {
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/useAuth';
 import { EmptyState, ErrorState, MoneyText, PageHeader } from '@/components';
+import { useTablet } from '@/lib/useTablet';
 import CategoryModal from './CategoryModal';
 import ServiceModal from './ServiceModal';
 
@@ -38,6 +39,9 @@ const ALL = 'all';
 export default function CatalogPage() {
   const { user } = useAuth();
   const isAdmin = user?.roles.includes('ADMIN') ?? false;
+  const isTablet = useTablet();
+  const actionSize = isTablet ? 'large' : 'small';
+  const controlSize = isTablet ? 'large' : 'middle';
   const { message } = App.useApp();
   const [params, setParams] = useSearchParams();
   const selected = params.get('category') ?? ALL;
@@ -123,7 +127,11 @@ export default function CatalogPage() {
             align: 'right' as const,
             render: (_: unknown, s: ServiceItem) => (
               <Space size={0}>
-                <Button type="link" onClick={() => setServiceModal({ open: true, service: s })}>
+                <Button
+                  size={actionSize}
+                  type="link"
+                  onClick={() => setServiceModal({ open: true, service: s })}
+                >
                   Tahrirlash
                 </Button>
                 <Popconfirm
@@ -133,7 +141,7 @@ export default function CatalogPage() {
                   cancelText="Yo'q"
                   onConfirm={() => toggleService(s)}
                 >
-                  <Button type="link" danger={s.isActive}>
+                  <Button size={actionSize} type="link" danger={s.isActive}>
                     {s.isActive ? 'Nofaol qilish' : 'Faollashtirish'}
                   </Button>
                 </Popconfirm>
@@ -157,6 +165,7 @@ export default function CatalogPage() {
         extra={
           isAdmin && (
             <Button
+              size={controlSize}
               type="primary"
               icon={<PlusOutlined />}
               onClick={() => setServiceModal({ open: true, service: null })}
@@ -175,7 +184,7 @@ export default function CatalogPage() {
             extra={
               isAdmin && (
                 <Button
-                  size="small"
+                  size={actionSize}
                   icon={<PlusOutlined />}
                   onClick={() => setCategoryModal({ open: true, category: null })}
                 >
@@ -214,7 +223,7 @@ export default function CatalogPage() {
                               <Button
                                 key="edit"
                                 type="text"
-                                size="small"
+                                size={actionSize}
                                 aria-label="Toifani tahrirlash"
                                 icon={<EditOutlined />}
                                 onClick={(e) => {
@@ -256,12 +265,12 @@ export default function CatalogPage() {
                 )}
                 <Input.Search
                   allowClear
-                  size="small"
+                  size={isTablet ? 'large' : 'small'}
                   placeholder="Nomi yoki kodi"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   onSearch={(v) => setParam('search', v.trim() || undefined)}
-                  style={{ width: 220 }}
+                  style={{ width: isTablet ? '100%' : 220, minWidth: 180 }}
                 />
               </Flex>
             }
@@ -279,7 +288,7 @@ export default function CatalogPage() {
                 dataSource={services.data}
                 loading={services.isPending || services.isFetching}
                 pagination={false}
-                scroll={{ x: 640 }}
+                scroll={{ x: 'max-content' }}
                 locale={{
                   emptyText: services.isPending ? (
                     ' '

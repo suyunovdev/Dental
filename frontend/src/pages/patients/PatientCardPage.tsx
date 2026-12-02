@@ -22,9 +22,11 @@ import { useAuth } from '@/auth/useAuth';
 import { ErrorState } from '@/components';
 import { formatPhone, getAge } from '@/lib/format';
 import { GENDER_MAP } from '@/lib/labels';
+import { useTablet } from '@/lib/useTablet';
 import AppointmentModal, { type AppointmentDraft } from '@/pages/calendar/AppointmentModal';
 import { PatientFormModal } from './PatientFormModal';
 import { AppointmentsTab } from './card/AppointmentsTab';
+import { AuditTab } from './card/AuditTab';
 import { FilesTab } from './card/FilesTab';
 import { PlansTab } from './card/PlansTab';
 import { TeethTab } from './card/TeethTab';
@@ -41,6 +43,7 @@ export default function PatientCardPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const patient = usePatient(id);
+  const isTablet = useTablet();
   const [editOpen, setEditOpen] = useState(false);
   const [draft, setDraft] = useState<AppointmentDraft | null>(null);
 
@@ -132,6 +135,9 @@ export default function PatientCardPage() {
   if (has('ADMIN', 'CASHIER', 'RECEPTIONIST')) {
     tabs.push({ key: 'balance', label: 'Balans', children: <PatientBalance patientId={id} /> });
   }
+  if (has('ADMIN')) {
+    tabs.push({ key: 'audit', label: "O'zgarishlar", children: <AuditTab patientId={id} /> });
+  }
   const active = tabs.some((t) => t.key === params.get('tab')) ? params.get('tab')! : 'general';
 
   return (
@@ -161,12 +167,17 @@ export default function PatientCardPage() {
           </div>
           <Flex gap={8} wrap>
             {canEdit && (
-              <Button icon={<EditOutlined />} onClick={() => setEditOpen(true)}>
+              <Button
+                size={isTablet ? 'large' : 'middle'}
+                icon={<EditOutlined />}
+                onClick={() => setEditOpen(true)}
+              >
                 {editRole === 'DOCTOR' ? 'Allergiyani tahrirlash' : 'Tahrirlash'}
               </Button>
             )}
             {canBook && !p.isArchived && (
               <Button
+                size={isTablet ? 'large' : 'middle'}
                 type="primary"
                 icon={<CalendarOutlined />}
                 onClick={() => {

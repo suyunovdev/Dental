@@ -160,7 +160,7 @@ function DailyTab({ range, picker }: { range: Range; picker: React.ReactNode }) 
             loading={q.isFetching}
             dataSource={rows}
             pagination={false}
-            scroll={{ x: 720, y: 420 }}
+            scroll={{ x: 'max-content', y: 420 }}
             columns={[
               {
                 title: 'Sana',
@@ -265,7 +265,7 @@ function DoctorsTab({ range, picker }: { range: Range; picker: React.ReactNode }
         loading={q.isFetching}
         dataSource={rows}
         pagination={false}
-        scroll={{ x: 760 }}
+        scroll={{ x: 'max-content' }}
         columns={[
           { title: 'Shifokor', dataIndex: ['doctor', 'fullName'] },
           {

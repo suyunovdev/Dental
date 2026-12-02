@@ -205,7 +205,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
                 size="small"
                 pagination={false}
                 dataSource={items}
-                scroll={{ x: 600 }}
+                scroll={{ x: 'max-content' }}
                 rowClassName={(i) => (i.status === 'CANCELLED' ? 'plan-item-cancelled' : '')}
                 columns={[
                   {

@@ -15,7 +15,7 @@ export function AppointmentsTab({ patientId }: { patientId: number }) {
           dataSource={[...(q.data ?? [])].sort((a, b) => b.startAt.localeCompare(a.startAt))}
           pagination={{ pageSize: 10, hideOnSinglePage: true }}
           locale={{ emptyText: "Qabullar yo'q" }}
-          scroll={{ x: 640 }}
+          scroll={{ x: 'max-content' }}
           columns={[
             {
               title: 'Sana va vaqt',

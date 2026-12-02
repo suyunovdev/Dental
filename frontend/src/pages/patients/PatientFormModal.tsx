@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
+  Col,
   DatePicker,
   Form,
   Input,
   Modal,
   Radio,
+  Row,
   Space,
   Typography,
   message,
@@ -30,6 +32,7 @@ import {
 } from '../../api/patients';
 import { PhoneInput } from '../../components/PhoneInput';
 import type { Role } from '../../lib/labels';
+import { useTablet } from '../../lib/useTablet';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -73,6 +76,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
   currentUserRole,
 }) => {
   const [form] = Form.useForm<FormValues>();
+  const isTablet = useTablet();
   const [loading, setLoading] = useState(false);
   const [phoneChecking, setPhoneChecking] = useState(false);
   const [matchingPatients, setMatchingPatients] = useState<PatientShort[]>([]);
@@ -200,6 +204,9 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
       onCancel={onClose}
       footer={null}
       width={680}
+      centered
+      style={{ maxWidth: 'calc(100vw - 32px)' }}
+      styles={{ body: { maxHeight: 'calc(100vh - 160px)', overflowY: 'auto' } }}
       destroyOnHidden
     >
       {/* 409 PATIENT_DUPLICATE ogohlantirishi va Kartani ochish havolasi */}
@@ -209,14 +216,14 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           showIcon
           icon={<ExclamationCircleOutlined />}
           style={{ marginBottom: 16 }}
-          message={duplicateError.message}
+          title={duplicateError.message}
           description={
             duplicateError.existingPatientId && onOpenCard ? (
               <div style={{ marginTop: 8 }}>
                 <Button
                   type="primary"
                   danger
-                  size="small"
+                  size={isTablet ? 'large' : 'small'}
                   onClick={() => {
                     onClose();
                     onOpenCard(duplicateError.existingPatientId!);
@@ -237,7 +244,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           showIcon
           icon={<WarningOutlined />}
           style={{ marginBottom: 16 }}
-          message={
+          title={
             <span>
               Bu raqamda {matchingPatients.length} ta bemor mavjud:{' '}
               {matchingPatients.map((p, idx) => (
@@ -273,7 +280,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
           showIcon
           icon={<InfoCircleOutlined />}
           style={{ marginBottom: 16 }}
-          message="Shifokor faqat bemorning allergiya va muhim kasalliklar maydonini tahrirlashi mumkin."
+          title="Shifokor faqat bemorning allergiya va muhim kasalliklar maydonini tahrirlashi mumkin."
         />
       )}
 
@@ -283,94 +290,110 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
         onFinish={handleFinish}
         initialValues={{ gender: undefined }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
-          {/* Familiya* */}
-          <Form.Item
-            name="lastName"
-            label="Familiya"
-            rules={[{ required: !isNonAllergyDisabled, message: 'Familiyani kiriting' }]}
-          >
-            <Input placeholder="Masalan: Karimova" disabled={isNonAllergyDisabled} />
-          </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            {/* Familiya* */}
+            <Form.Item
+              name="lastName"
+              label="Familiya"
+              rules={[{ required: !isNonAllergyDisabled, message: 'Familiyani kiriting' }]}
+            >
+              <Input placeholder="Masalan: Karimova" disabled={isNonAllergyDisabled} />
+            </Form.Item>
+          </Col>
 
-          {/* Ism* */}
-          <Form.Item
-            name="firstName"
-            label="Ism"
-            rules={[{ required: !isNonAllergyDisabled, message: 'Ismni kiriting' }]}
-          >
-            <Input placeholder="Masalan: Dilnoza" disabled={isNonAllergyDisabled} />
-          </Form.Item>
-        </div>
+          <Col xs={24} sm={12}>
+            {/* Ism* */}
+            <Form.Item
+              name="firstName"
+              label="Ism"
+              rules={[{ required: !isNonAllergyDisabled, message: 'Ismni kiriting' }]}
+            >
+              <Input placeholder="Masalan: Dilnoza" disabled={isNonAllergyDisabled} />
+            </Form.Item>
+          </Col>
+        </Row>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
-          {/* Otasining ismi */}
-          <Form.Item name="middleName" label="Otasining ismi">
-            <Input placeholder="Masalan: Sobirovna" disabled={isNonAllergyDisabled} />
-          </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            {/* Otasining ismi */}
+            <Form.Item name="middleName" label="Otasining ismi">
+              <Input placeholder="Masalan: Sobirovna" disabled={isNonAllergyDisabled} />
+            </Form.Item>
+          </Col>
 
-          {/* Jinsi */}
-          <Form.Item name="gender" label="Jinsi">
-            <Radio.Group disabled={isNonAllergyDisabled}>
-              <Radio value="FEMALE">Ayol</Radio>
-              <Radio value="MALE">Erkak</Radio>
-            </Radio.Group>
-          </Form.Item>
-        </div>
+          <Col xs={24} sm={12}>
+            {/* Jinsi */}
+            <Form.Item name="gender" label="Jinsi">
+              <Radio.Group disabled={isNonAllergyDisabled}>
+                <Radio value="FEMALE">Ayol</Radio>
+                <Radio value="MALE">Erkak</Radio>
+              </Radio.Group>
+            </Form.Item>
+          </Col>
+        </Row>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
-          {/* Asosiy telefon* */}
-          <Form.Item
-            name="phone"
-            label="Asosiy telefon"
-            rules={[
-              { required: !isNonAllergyDisabled, message: 'Telefon raqamini kiriting' },
-              {
-                pattern: /^\+998\d{9}$/,
-                message: "Raqam to'liq emas: 9 ta raqam kiriting",
-              },
-            ]}
-            help={phoneChecking ? 'Telefon raqami tekshirilmoqda...' : undefined}
-          >
-            <PhoneInput
-              placeholder="90 123 45 67"
-              disabled={isNonAllergyDisabled}
-              onBlur={handlePhoneBlur}
-            />
-          </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            {/* Asosiy telefon* */}
+            <Form.Item
+              name="phone"
+              label="Asosiy telefon"
+              rules={[
+                { required: !isNonAllergyDisabled, message: 'Telefon raqamini kiriting' },
+                {
+                  pattern: /^\+998\d{9}$/,
+                  message: "Raqam to'liq emas: 9 ta raqam kiriting",
+                },
+              ]}
+              help={phoneChecking ? 'Telefon raqami tekshirilmoqda...' : undefined}
+            >
+              <PhoneInput
+                placeholder="90 123 45 67"
+                disabled={isNonAllergyDisabled}
+                onBlur={handlePhoneBlur}
+              />
+            </Form.Item>
+          </Col>
 
-          {/* Qo'shimcha telefon */}
-          <Form.Item
-            name="phone2"
-            label="Qo'shimcha telefon"
-            rules={[
-              {
-                pattern: /^\+998\d{9}$/,
-                message: "Raqam to'liq emas: 9 ta raqam kiriting",
-              },
-            ]}
-          >
-            <PhoneInput placeholder="93 555 44 33" disabled={isNonAllergyDisabled} />
-          </Form.Item>
-        </div>
+          <Col xs={24} sm={12}>
+            {/* Qo'shimcha telefon */}
+            <Form.Item
+              name="phone2"
+              label="Qo'shimcha telefon"
+              rules={[
+                {
+                  pattern: /^\+998\d{9}$/,
+                  message: "Raqam to'liq emas: 9 ta raqam kiriting",
+                },
+              ]}
+            >
+              <PhoneInput placeholder="93 555 44 33" disabled={isNonAllergyDisabled} />
+            </Form.Item>
+          </Col>
+        </Row>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }}>
-          {/* Tug'ilgan sana (kelajak sanalar tanlanmaydi) */}
-          <Form.Item name="birthDate" label="Tug'ilgan sana">
-            <DatePicker
-              style={{ width: '100%' }}
-              placeholder="KK.OO.YYYY"
-              format="DD.MM.YYYY"
-              disabledDate={(current) => current && current > dayjs().endOf('day')}
-              disabled={isNonAllergyDisabled}
-            />
-          </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            {/* Tug'ilgan sana (kelajak sanalar tanlanmaydi) */}
+            <Form.Item name="birthDate" label="Tug'ilgan sana">
+              <DatePicker
+                style={{ width: '100%' }}
+                placeholder="KK.OO.YYYY"
+                format="DD.MM.YYYY"
+                disabledDate={(current) => current && current > dayjs().endOf('day')}
+                disabled={isNonAllergyDisabled}
+              />
+            </Form.Item>
+          </Col>
 
-          {/* Manzil */}
-          <Form.Item name="address" label="Yashash manzili">
-            <Input placeholder="Toshkent sh., Yunusobod..." disabled={isNonAllergyDisabled} />
-          </Form.Item>
-        </div>
+          <Col xs={24} sm={12}>
+            {/* Manzil */}
+            <Form.Item name="address" label="Yashash manzili">
+              <Input placeholder="Toshkent sh., Yunusobod..." disabled={isNonAllergyDisabled} />
+            </Form.Item>
+          </Col>
+        </Row>
 
         {/* Allergiya va muhim kasalliklar (Har doim faol va muhim) */}
         <Form.Item
@@ -400,10 +423,15 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
         </Form.Item>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
-          <Button onClick={onClose} disabled={loading}>
+          <Button size={isTablet ? 'large' : 'middle'} onClick={onClose} disabled={loading}>
             Bekor qilish
           </Button>
-          <Button type="primary" htmlType="submit" loading={loading}>
+          <Button
+            size={isTablet ? 'large' : 'middle'}
+            type="primary"
+            htmlType="submit"
+            loading={loading}
+          >
             {isEditing ? 'Saqlash' : "Bemor qo'shish"}
           </Button>
         </div>
