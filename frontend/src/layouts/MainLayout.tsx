@@ -8,7 +8,8 @@ import {
   MenuUnfoldOutlined,
 } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useMatches, useNavigate } from 'react-router';
-import { activeMenuKey, menuFor, ROLE_LABEL } from '@/app/menu';
+import { activeMenuKey, menuFor } from '@/app/menu';
+import { ROLE_MAP } from '@/lib/labels';
 import { useAuth } from '@/auth/useAuth';
 import HealthBadge from '@/components/HealthBadge';
 import { isClinicTimezone } from '@/lib/timezone';
@@ -115,7 +116,7 @@ export default function MainLayout() {
                     {screens.md &&
                       user.roles.map((role) => (
                         <Tag key={role} style={{ marginInlineEnd: 0 }}>
-                          {ROLE_LABEL[role]}
+                          {ROLE_MAP[role].label}
                         </Tag>
                       ))}
                     <DownOutlined style={{ fontSize: 10 }} />
