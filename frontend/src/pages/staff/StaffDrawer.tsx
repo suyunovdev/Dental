@@ -66,13 +66,15 @@ export default function StaffDrawer({ open, user, onClose, onCreated }: Props) {
   const onFinish = async (values: FormValues) => {
     setError(null);
     const doctor = values.roles.includes('DOCTOR');
+    // Bo'sh satr — maydonni tozalash (backend uni null qiladi); shifokor bo'lmasa
+    // mutaxassislik, rang va ulushni backend o'zi tozalaydi
     const common = {
       fullName: values.fullName.trim(),
       roles: values.roles,
-      phone: values.phone || null,
-      specialty: doctor ? values.specialty?.trim() || null : null,
-      color: doctor ? colorToHex(values.color) : null,
-      sharePercent: doctor ? (values.sharePercent ?? null) : null,
+      phone: values.phone || '',
+      specialty: doctor ? values.specialty?.trim() || '' : undefined,
+      color: doctor ? (colorToHex(values.color) ?? undefined) : undefined,
+      sharePercent: doctor ? values.sharePercent : undefined,
     };
     try {
       if (isEdit) {
