@@ -19,3 +19,10 @@ Manba: [docs/arxitektura.md](../../arxitektura.md) (9, 10-bo'limlar), [docs/api.
 | `TC-AUTH-013` | Bloklangan xodimning kirishga urinishi | Public | `isActive = false` qilingan xodim | 1. Bloklangan xodimning to'g'ri login va paroli bilan `POST /api/auth/login` yuborish | `403 USER_BLOCKED` (kirishga ruxsat berilmaydi) | Kritik |
 | `TC-AUTH-014` | Sahifani yangilash (F5) da sessiyaning saqlanishi | `RECEPTIONIST` | Brauzerda kirgan, `rt` cookie faol | 1. Bemorlar sahifasida F5 (reload) bosish | `/api/auth/refresh` orqali yangi `accessToken` olinadi va foydalanuvchi tizimda qoladi | Yuqori |
 | `TC-AUTH-015` | Parolni almashtirishda zaif yoki login bilan bir xil parol | Hamma | Tizimga kirgan | 1. `newPassword` ni 7 belgi qilib yoki `username` bilan bir xil qilib `POST /api/auth/change-password` yuborish<br>2. Xato `currentPassword` bilan sinash | Validatsiya xatosi (`400 VALIDATION_ERROR`) yoki xato joriy parolda `401 INVALID_CREDENTIALS` | O'rta |
+
+## Test natijalari
+
+| Keys | Sana | Muhit | Commit | Natija |
+| --- | --- | --- | --- | --- |
+| TC-AUTH-010 | 02.12.2026 | staging | 4442a4d | ✅ O'tdi — 10× `/me` va `/patients` → `200 OK`, 6-login → `429 TOO_MANY_REQUESTS` |
+| TC-AUTH-010 | 02.12.2026 | e2e (lokal) | e7e52a7 | ✅ O'tdi — e2e test: TC-AUTH-010 |
