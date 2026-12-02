@@ -128,7 +128,7 @@ export default function ServiceModal({
           rules={[{ required: true, message: 'Davomiylikni kiriting' }]}
         >
           <InputNumber
-            min={10}
+            min={5}
             max={240}
             step={5}
             precision={0}

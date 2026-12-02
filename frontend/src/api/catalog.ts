@@ -1,51 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
-import * as mock from './catalog.mock';
+import type { components } from './schema';
 
-/**
- * Xizmatlar va narxlar API (api.md 4.5, T-19).
- * T-19 main'ga tushguncha so'rovlar `catalog.mock.ts` ga boradi. Tayyor bo'lgach USE_MOCK = false.
- */
-const USE_MOCK = true;
-
-export interface ServiceCategory {
-  id: number;
-  name: string;
-  sortOrder: number;
-  isActive: boolean;
-}
-
-export interface ServiceItem {
-  id: number;
-  categoryId: number;
-  categoryName: string;
-  code: string | null;
-  name: string;
-  /** Butun so'm (arxitektura.md Q5). */
-  price: number;
-  durationMin: number;
-  isActive: boolean;
-}
+/** Xizmatlar va narxlar API (api.md 4.5, T-19). Tiplar backend Swagger'idan. */
+export type ServiceCategory = components['schemas']['CategoryDto'];
+export type ServiceItem = components['schemas']['ServiceItemDto'];
+export type CategoryDto = components['schemas']['CreateCategoryDto'] &
+  Partial<Pick<components['schemas']['UpdateCategoryDto'], 'isActive'>>;
+export type ServiceDto = components['schemas']['CreateServiceDto'] &
+  Partial<Pick<components['schemas']['UpdateServiceDto'], 'isActive'>>;
 
 export interface ServiceListParams {
   categoryId?: number;
   search?: string;
   includeInactive?: boolean;
-}
-
-export interface CategoryDto {
-  name: string;
-  sortOrder?: number;
-  isActive?: boolean;
-}
-
-export interface ServiceDto {
-  categoryId: number;
-  name: string;
-  price: number;
-  durationMin?: number;
-  code?: string | null;
-  isActive?: boolean;
 }
 
 const http = {
@@ -62,7 +30,7 @@ const http = {
     (await api.patch<ServiceItem>(`/catalog/services/${id}`, dto)).data,
 };
 
-const catalogApi = USE_MOCK ? mock : http;
+const catalogApi = http;
 
 export const catalogKeys = {
   all: ['catalog'] as const,

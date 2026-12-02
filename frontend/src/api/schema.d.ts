@@ -257,6 +257,70 @@ export interface paths {
         patch: operations["ChairsController_update"];
         trace?: never;
     };
+    "/api/catalog/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_categories"];
+        put?: never;
+        post: operations["CatalogController_createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CatalogController_updateCategory"];
+        trace?: never;
+    };
+    "/api/catalog/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_services"];
+        put?: never;
+        post: operations["CatalogController_createService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CatalogController_updateService"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -416,6 +480,65 @@ export interface components {
         UpdateChairDto: {
             /** @example Kreslo 1 */
             name?: string;
+            isActive?: boolean;
+        };
+        CategoryDto: {
+            id: number;
+            name: string;
+            sortOrder: number;
+            isActive: boolean;
+        };
+        CreateCategoryDto: {
+            /** @example Terapiya */
+            name: string;
+            /** @example 1 */
+            sortOrder?: number;
+        };
+        UpdateCategoryDto: {
+            /** @example Terapiya */
+            name?: string;
+            /** @example 1 */
+            sortOrder?: number;
+            isActive?: boolean;
+        };
+        ServiceItemDto: {
+            id: number;
+            categoryId: number;
+            categoryName: string;
+            code: string | null;
+            name: string;
+            /** @description So'm, butun son */
+            price: number;
+            durationMin: number;
+            isActive: boolean;
+        };
+        CreateServiceDto: {
+            categoryId: number;
+            /** @example Kariesni davolash (plomba) */
+            name: string;
+            /**
+             * @description So'm, butun son >= 0
+             * @example 350000
+             */
+            price: number;
+            /** @example 30 */
+            durationMin?: number;
+            /** @example T-02 */
+            code?: string | null;
+        };
+        UpdateServiceDto: {
+            categoryId?: number;
+            /** @example Kariesni davolash (plomba) */
+            name?: string;
+            /**
+             * @description So'm, butun son >= 0
+             * @example 350000
+             */
+            price?: number;
+            /** @example 30 */
+            durationMin?: number;
+            /** @example T-02 */
+            code?: string | null;
             isActive?: boolean;
         };
     };
@@ -900,6 +1023,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChairDto"];
+                };
+            };
+        };
+    };
+    CatalogController_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+        };
+    };
+    CatalogController_updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+        };
+    };
+    CatalogController_services: {
+        parameters: {
+            query?: {
+                categoryId?: number;
+                /** @description Nomi yoki kodi bo'yicha */
+                search?: string;
+                /** @description Nofaol xizmat va toifalar ham */
+                includeInactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_createService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"];
+                };
+            };
+        };
+    };
+    CatalogController_updateService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateServiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"];
                 };
             };
         };
