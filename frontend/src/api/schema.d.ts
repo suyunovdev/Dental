@@ -207,6 +207,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/doctors/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shifokor ish jadvali (doim 7 kun). Hamma ko'radi */
+        get: operations["ScheduleController_get"];
+        /** Butun haftani almashtirish (7 ta kun) */
+        put: operations["ScheduleController_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chairs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ChairsController_findAll"];
+        put?: never;
+        post: operations["ChairsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chairs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ChairsController_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -343,6 +393,30 @@ export interface components {
             fullName: string;
             specialty?: string | null;
             color?: string | null;
+        };
+        ScheduleDayDto: {
+            /** @example 1 */
+            weekday: number;
+            /** @example true */
+            isWorking: boolean;
+            /** @example 09:00 */
+            startTime: string | null;
+            /** @example 18:00 */
+            endTime: string | null;
+        };
+        ChairDto: {
+            id: number;
+            name: string;
+            isActive: boolean;
+        };
+        CreateChairDto: {
+            /** @example Kreslo 1 */
+            name: string;
+        };
+        UpdateChairDto: {
+            /** @example Kreslo 1 */
+            name?: string;
+            isActive?: boolean;
         };
     };
     responses: never;
@@ -713,6 +787,119 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DoctorShortDto"][];
+                };
+            };
+        };
+    };
+    ScheduleController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDayDto"][];
+                };
+            };
+        };
+    };
+    ScheduleController_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleDayDto"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleDayDto"][];
+                };
+            };
+        };
+    };
+    ChairsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChairDto"][];
+                };
+            };
+        };
+    };
+    ChairsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChairDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChairDto"];
+                };
+            };
+        };
+    };
+    ChairsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChairDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChairDto"];
                 };
             };
         };
