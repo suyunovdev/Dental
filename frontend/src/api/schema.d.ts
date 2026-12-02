@@ -474,6 +474,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/payments/unpaid-visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_unpaid"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_list"];
+        put?: never;
+        post: operations["PaymentsController_pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}/bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VisitBillingController_bill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}/discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VisitBillingController_discount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientBalanceController_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -1069,6 +1181,151 @@ export interface components {
              * @example 20
              */
             pageSize: number;
+        };
+        BillDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        BillPatientDto: {
+            id: number;
+            fullName: string;
+            phone: string;
+            birthDate: string | null;
+        };
+        UnpaidVisitDto: {
+            visitId: number;
+            completedAt: string;
+            doctor: components["schemas"]["BillDoctorDto"];
+            total: number;
+            paid: number;
+            debt: number;
+            patient: components["schemas"]["BillPatientDto"];
+        };
+        CreatePaymentDto: {
+            visitId: number;
+            amount: number;
+            /** @enum {string} */
+            method: "CASH" | "CARD" | "TRANSFER";
+            note?: string;
+        };
+        PaymentCashierDto: {
+            id: number;
+            fullName: string;
+        };
+        PaymentDto: {
+            id: number;
+            visitId: number;
+            patient: components["schemas"]["BillPatientDto"];
+            /** @enum {string} */
+            type: "PAYMENT" | "REFUND";
+            /** @enum {string} */
+            method: "CASH" | "CARD" | "TRANSFER";
+            amount: number;
+            note: string | null;
+            reason: string | null;
+            refundOfId: number | null;
+            /** @description PAYMENT uchun: shu to'lovdan qaytarilgan jami (REFUND uchun 0) */
+            refundedAmount: number;
+            cashier: components["schemas"]["PaymentCashierDto"];
+            createdAt: string;
+        };
+        RefundDto: {
+            amount: number;
+            reason: string;
+        };
+        PaymentTotalsDto: {
+            cash: number;
+            card: number;
+            transfer: number;
+            refunds: number;
+            net: number;
+        };
+        PaymentListDto: {
+            items: components["schemas"]["PaymentDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            totals: components["schemas"]["PaymentTotalsDto"];
+        };
+        ReceiptLineDto: {
+            name: string;
+            toothNumber: number | null;
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+        };
+        ReceiptDto: {
+            /** @example 000123 */
+            receiptNo: string;
+            clinicName: string;
+            clinicPhone: string;
+            createdAt: string;
+            cashier: string;
+            patient: string;
+            doctor: string;
+            lines: components["schemas"]["ReceiptLineDto"][];
+            subtotal: number;
+            discountAmount: number;
+            total: number;
+            /** @description Shu chekdagi summa (qaytarishda manfiy) */
+            paidNow: number;
+            /** @enum {string} */
+            method: "CASH" | "CARD" | "TRANSFER";
+            /** @description Shu chekkacha jami to'langan (sof) */
+            paidTotal: number;
+            debtLeft: number;
+            /** @enum {string} */
+            type: "PAYMENT" | "REFUND";
+        };
+        BillLineDto: {
+            id: number;
+            serviceName: string;
+            toothNumber: number | null;
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+        };
+        VisitBillDto: {
+            visitId: number;
+            /** @enum {string} */
+            status: "OPEN" | "COMPLETED";
+            completedAt: string | null;
+            patient: components["schemas"]["BillPatientDto"];
+            doctor: components["schemas"]["BillDoctorDto"];
+            lines: components["schemas"]["BillLineDto"][];
+            subtotal: number;
+            discountAmount: number;
+            discountReason: string | null;
+            total: number;
+            paid: number;
+            debt: number;
+            /** @description Chegirma mumkinmi (tashrifga hali to'lov yo'q) */
+            canDiscount: boolean;
+            /** @description Kassir uchun chegirma chegarasi (so'm) */
+            cashierMaxDiscount: number;
+            payments: components["schemas"]["PaymentDto"][];
+        };
+        DiscountDto: {
+            /** @description 0 — chegirmani olib tashlash */
+            amount: number;
+            reason: string;
+        };
+        VisitBalanceDto: {
+            visitId: number;
+            completedAt: string;
+            doctor: components["schemas"]["BillDoctorDto"];
+            total: number;
+            paid: number;
+            debt: number;
+        };
+        PatientBalanceDto: {
+            patientId: number;
+            totalBilled: number;
+            totalPaid: number;
+            debt: number;
+            visits: components["schemas"]["VisitBalanceDto"][];
         };
         UserDto: {
             id: number;
@@ -2301,6 +2558,205 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PaymentsController_unpaid: {
+        parameters: {
+            query?: {
+                /** @description Sahifa raqami (1 dan boshlanadi) */
+                page?: number;
+                /** @description Bitta sahifadagi elementlar soni (maksimum 100) */
+                pageSize?: number;
+                /** @description Bemor F.I.Sh. yoki telefoni */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Muvaffaqiyatli sahifalangan ro'yxat */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDto"] & {
+                        items?: components["schemas"]["UnpaidVisitDto"][];
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_list: {
+        parameters: {
+            query?: {
+                /** @description Sahifa raqami (1 dan boshlanadi) */
+                page?: number;
+                /** @description Bitta sahifadagi elementlar soni (maksimum 100) */
+                pageSize?: number;
+                /** @description ISO vaqt (shu paytdan) */
+                from?: string;
+                /** @description ISO vaqt (shu paytgacha, kirmaydi) */
+                to?: string;
+                method?: "CASH" | "CARD" | "TRANSFER";
+                cashierId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentListDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_pay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description To'lov oynasi uchun UUID; qayta urinishda xuddi shu kalit */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Yangi to'lov (takror kalit — 200 va avvalgi to'lov) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+        };
+    };
+    VisitBillingController_bill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBillDto"];
+                };
+            };
+        };
+    };
+    VisitBillingController_discount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBillDto"];
+                };
+            };
+        };
+    };
+    PatientBalanceController_balance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientBalanceDto"];
+                };
             };
         };
     };
