@@ -140,18 +140,26 @@ interface PatientFile {
 interface Payment {
   id: number; visitId: number; patient: PatientShort; type: 'PAYMENT' | 'REFUND'; method: PaymentMethod;
   amount: number; note: string | null; reason: string | null; refundOfId: number | null;
+  refundedAmount: number;   // PAYMENT uchun: shu to'lovdan qaytarilgan jami
   cashier: { id: number; fullName: string }; createdAt: string;
 }
 interface VisitBalance { visitId: number; completedAt: string; doctor: DoctorShort; total: number; paid: number; debt: number }
 interface UnpaidVisit extends VisitBalance { patient: PatientShort }
 interface PatientBalance { patientId: number; totalBilled: number; totalPaid: number; debt: number; visits: VisitBalance[] }
+interface VisitBill {
+  visitId: number; status: 'OPEN' | 'COMPLETED'; completedAt: string | null; patient: PatientShort; doctor: DoctorShort;
+  lines: { id: number; serviceName: string; toothNumber: number | null; quantity: number; unitPrice: number; amount: number }[];
+  subtotal: number; discountAmount: number; discountReason: string | null; total: number; paid: number; debt: number;
+  canDiscount: boolean; cashierMaxDiscount: number; payments: Payment[];
+}
 
 interface Receipt {
   receiptNo: string; clinicName: string; clinicPhone: string; createdAt: string;
   cashier: string; patient: string; doctor: string;
   lines: { name: string; toothNumber: number | null; quantity: number; unitPrice: number; amount: number }[];
   subtotal: number; discountAmount: number; total: number;
-  paidNow: number; method: PaymentMethod; paidTotal: number; debtLeft: number;
+  paidNow: number; method: PaymentMethod; paidTotal: number; debtLeft: number;   // qaytarishda paidNow manfiy
+  type: 'PAYMENT' | 'REFUND';
 }
 
 interface AuditLogEntry {
@@ -242,7 +250,8 @@ interface AuditLogEntry {
 | POST | `/api/visits/:id/services` | DOCTOR (o'ziniki, `OPEN`) | `{ serviceId, toothNumber?, quantity? }` → `Visit` |
 | DELETE | `/api/visits/:id/services/:lineId` | DOCTOR (o'ziniki, `OPEN`) | → `Visit` |
 | POST | `/api/visits/:id/complete` | DOCTOR (o'ziniki, `OPEN`) | → `Visit` (`COMPLETED`) |
-| POST | `/api/visits/:id/discount` | CASHIER, ADMIN | `{ amount, reason }` → `Visit` (arxitektura.md, 7.3) |
+| GET | `/api/visits/:id/bill` | CASHIER, ADMIN | → `VisitBill` — kassa uchun tashrif hisobi (tibbiy ma'lumotsiz: tashxis, shikoyat yo'q) |
+| POST | `/api/visits/:id/discount` | CASHIER, ADMIN | `{ amount, reason }` → `VisitBill` (arxitektura.md, 7.3). `amount: 0` — chegirmani olib tashlash |
 | GET | `/api/patients/:id/visits` | DOCTOR (o'z bemori), ADMIN | → `Visit[]`, yangisi birinchi |
 
 ### 4.8 Tish formulasi — Shoxjahon (T-37)
@@ -287,6 +296,8 @@ Tur fayl ichidagi birinchi baytlardan aniqlanadi (`mimeType` va kengaytma shunda
 | POST | `/api/payments/:id/refund` | ADMIN | `{ amount, reason }` → `201 Payment` (`type: REFUND`) |
 | GET | `/api/payments?from=&to=&method=&cashierId=&page=&pageSize=` | CASHIER, ADMIN | → `Paginated<Payment>` + `totals: { cash, card, transfer, refunds, net }` |
 | GET | `/api/payments/:id/receipt` | CASHIER, ADMIN | → `Receipt` |
+
+Takror `Idempotency-Key` boshqa tashrif yoki summa bilan kelsa — `409 CONFLICT`. To'lov tashrif qatorini `SELECT … FOR UPDATE` bilan qulflab yoziladi (`test/payments.integration.mjs`: ikki kassir bir vaqtda — faqat bittasi o'tadi).
 
 ### 4.12 Hisobotlar — Muhammadyusuf (T-48, T-49)
 

@@ -7,6 +7,7 @@ import { DentalChartModule } from './dental-chart/dental-chart.module.js';
 import { VisitsModule } from './visits/visits.module.js';
 import { TreatmentPlansModule } from './treatment-plans/treatment-plans.module.js';
 import { FilesModule } from './files/files.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ScheduleModule } from './schedule/schedule.module.js';
 import { ChairsModule } from './chairs/chairs.module.js';
@@ -24,6 +25,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
     VisitsModule,
     TreatmentPlansModule,
     FilesModule,
+    PaymentsModule,
     UsersModule,
     ScheduleModule,
     ChairsModule,

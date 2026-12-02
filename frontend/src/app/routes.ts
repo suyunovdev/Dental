@@ -70,7 +70,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-43',
     page: () => import('@/pages/visits/VisitPage'),
   },
-  { path: '/cashier', title: 'Kassa', roles: ['CASHIER', 'ADMIN'], task: 'T-50' },
+  {
+    path: '/cashier',
+    title: 'Kassa',
+    roles: ['CASHIER', 'ADMIN'],
+    task: 'T-50',
+    page: () => import('@/pages/cashier/CashierPage'),
+  },
   { path: '/reports', title: 'Hisobotlar', roles: ['ADMIN', 'CASHIER'], task: 'T-51' },
   {
     path: '/staff',

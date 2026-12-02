@@ -29,6 +29,7 @@ import { FilesTab } from './card/FilesTab';
 import { PlansTab } from './card/PlansTab';
 import { TeethTab } from './card/TeethTab';
 import { VisitsTab } from './card/VisitsTab';
+import { PatientBalance } from '@/features/payments/PatientBalance';
 
 /** Tahrirlash huquqi uchun eng keng rol (PatientsRoute bilan bir xil tartib) */
 const ROLE_PRIORITY: Role[] = ['ADMIN', 'RECEPTIONIST', 'DOCTOR', 'CASHIER'];
@@ -128,6 +129,9 @@ export default function PatientCardPage() {
         ]
       : []),
   ];
+  if (has('ADMIN', 'CASHIER', 'RECEPTIONIST')) {
+    tabs.push({ key: 'balance', label: 'Balans', children: <PatientBalance patientId={id} /> });
+  }
   const active = tabs.some((t) => t.key === params.get('tab')) ? params.get('tab')! : 'general';
 
   return (
