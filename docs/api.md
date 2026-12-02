@@ -202,7 +202,7 @@ interface AuditLogEntry {
 
 | Metod | Yo'l | Rollar | Tavsif |
 | --- | --- | --- | --- |
-| GET | `/api/patients?search=&archived=&page=&pageSize=` | Hamma | → `Paginated<Patient>`. `archived=true` faqat ADMIN |
+| GET | `/api/patients?search=&archived=&page=&pageSize=` | Hamma | → `Paginated<Patient>`, tartib: familiya, ism. Standart — faqat faol bemorlar; `archived=true` (faqat ADMIN) — arxivdagilar ham |
 | GET | `/api/patients/check-phone?phone=` | ADMIN, RECEPTIONIST | → `PatientShort[]` (shu raqamdagi bemorlar) |
 | POST | `/api/patients` | ADMIN, RECEPTIONIST | `{ firstName, lastName, phone, middleName?, birthDate?, gender?, phone2?, address?, allergies?, note? }` → `Patient` |
 | GET | `/api/patients/:id` | Hamma | → `Patient` |
