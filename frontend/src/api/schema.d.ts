@@ -362,6 +362,118 @@ export interface paths {
         patch: operations["CatalogController_updateService"];
         trace?: never;
     };
+    "/api/patients/{id}/treatment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientPlansController_list"];
+        put?: never;
+        post: operations["PatientPlansController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/treatment-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TreatmentPlansController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["TreatmentPlansController_update"];
+        trace?: never;
+    };
+    "/api/treatment-plans/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TreatmentPlansController_addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/treatment-plans/{id}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["TreatmentPlansController_updateItem"];
+        trace?: never;
+    };
+    "/api/patients/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientFilesController_list"];
+        put?: never;
+        post: operations["PatientFilesController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FilesController_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FilesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -859,6 +971,86 @@ export interface components {
             /** @example T-02 */
             code?: string | null;
             isActive?: boolean;
+        };
+        PlanDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        PlanItemDto: {
+            id: number;
+            serviceId: number;
+            serviceName: string;
+            toothNumber: number | null;
+            stage: number;
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+            /** @enum {string} */
+            status: "PLANNED" | "DONE" | "CANCELLED";
+            visitId: number | null;
+            note: string | null;
+        };
+        TreatmentPlanDto: {
+            id: number;
+            patientId: number;
+            doctor: components["schemas"]["PlanDoctorDto"];
+            title: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+            note: string | null;
+            items: components["schemas"]["PlanItemDto"][];
+            total: number;
+            createdAt: string;
+        };
+        CreatePlanItemDto: {
+            serviceId: number;
+            /** @description FDI raqami */
+            toothNumber?: number;
+            /** @default 1 */
+            stage: number;
+            /** @default 1 */
+            quantity: number;
+            note?: string;
+        };
+        CreatePlanDto: {
+            title: string;
+            note?: string;
+            items: components["schemas"]["CreatePlanItemDto"][];
+        };
+        UpdatePlanDto: {
+            title?: string;
+            note?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "COMPLETED" | "CANCELLED";
+        };
+        UpdatePlanItemDto: {
+            stage?: number;
+            quantity?: number;
+            /** @description FDI raqami */
+            toothNumber?: number;
+            /** @enum {string} */
+            status?: "PLANNED" | "DONE" | "CANCELLED";
+            /** @description DONE qilinganda — shu bemorning tashrifi */
+            visitId?: number;
+            note?: string;
+        };
+        FileUploaderDto: {
+            id: number;
+            fullName: string;
+        };
+        PatientFileDto: {
+            id: number;
+            /** @enum {string} */
+            kind: "XRAY" | "PHOTO" | "DOCUMENT";
+            originalName: string;
+            mimeType: string;
+            sizeBytes: number;
+            note: string | null;
+            visitId: number | null;
+            uploadedBy: components["schemas"]["FileUploaderDto"];
+            createdAt: string;
         };
         PaginatedDto: {
             items: unknown[][];
@@ -1871,6 +2063,244 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ServiceItemDto"];
                 };
+            };
+        };
+    };
+    PatientPlansController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"][];
+                };
+            };
+        };
+    };
+    PatientPlansController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    TreatmentPlansController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    TreatmentPlansController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    TreatmentPlansController_addItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePlanItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    TreatmentPlansController_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                itemId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlanItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentPlanDto"];
+                };
+            };
+        };
+    };
+    PatientFilesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientFileDto"][];
+                };
+            };
+        };
+    };
+    PatientFilesController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG, WEBP yoki PDF, <= MAX_UPLOAD_MB
+                     */
+                    file: string;
+                    /** @enum {string} */
+                    kind: "XRAY" | "PHOTO" | "DOCUMENT";
+                    visitId?: number;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientFileDto"];
+                };
+            };
+        };
+    };
+    FilesController_content: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Faylning o'zi (inline) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FilesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

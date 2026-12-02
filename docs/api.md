@@ -264,7 +264,7 @@ interface AuditLogEntry {
 | POST | `/api/treatment-plans/:id/items` | DOCTOR (o'z bemori) | `{ serviceId, toothNumber?, stage?, quantity?, note? }` → `TreatmentPlan` |
 | PATCH | `/api/treatment-plans/:id/items/:itemId` | DOCTOR (o'z bemori) | `{ stage?, quantity?, toothNumber?, status?, visitId?, note? }` → `TreatmentPlan` |
 
-Bandlar o'chirilmaydi — `status: CANCELLED` qilinadi. Narx band qo'shilgan paytda katalogdan nusxalanadi.
+Bandlar o'chirilmaydi — `status: CANCELLED` qilinadi. Narx band qo'shilgan paytda katalogdan nusxalanadi. Reja `COMPLETED` yoki `CANCELLED` bo'lsa yoki bekor qilingan bandni o'zgartirishga urinilsa — `422 INVALID_STATUS_TRANSITION`. Band `DONE` qilinganda `visitId` shu bemorning tashrifi bo'lmasa — `400`. ADMIN rejani ko'radi, tuzmaydi.
 
 ### 4.10 Fayllar — Muhammadyusuf (T-40)
 
@@ -274,6 +274,8 @@ Bandlar o'chirilmaydi — `status: CANCELLED` qilinadi. Narx band qo'shilgan pay
 | GET | `/api/patients/:id/files` | DOCTOR (o'z bemori), ADMIN | → `PatientFile[]` (o'chirilganlarsiz) |
 | GET | `/api/files/:id/content` | DOCTOR (o'z bemori), ADMIN | Faylning o'zi (stream), `Content-Disposition: inline` |
 | DELETE | `/api/files/:id` | ADMIN | → `204` (`deletedAt` qo'yiladi, disk tozalanmaydi) |
+
+Tur fayl ichidagi birinchi baytlardan aniqlanadi (`mimeType` va kengaytma shundan olinadi), yo'l qismi va boshqaruv belgilari `originalName` dan olib tashlanadi. Berishda: `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, `Content-Disposition: inline; filename*=UTF-8''…`. Ko'rish va yuklash auditga yoziladi (`FILE_VIEW`, `FILE_UPLOAD`).
 
 ### 4.11 To'lovlar — Shoxjahon (T-47)
 
