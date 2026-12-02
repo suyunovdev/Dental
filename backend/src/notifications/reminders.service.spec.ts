@@ -24,12 +24,17 @@ describe('RemindersService', () => {
       appointment: { findUnique, update },
       patient: { count: vi.fn().mockResolvedValue(2) },
     };
-    const prisma = { appointment: { findMany }, $transaction: vi.fn(async (work) => work(tx)) };
+    let transactionActive = false;
+    const prisma = { appointment: { findMany }, $transaction: vi.fn(async (work) => {
+      transactionActive = true;
+      try { return await work(tx); } finally { transactionActive = false; }
+    }) };
     const telegram = { enabled: true, sendMessage: vi.fn().mockResolvedValue(undefined) };
     const config = { get: (key: string) => key === 'CLINIC_NAME' ? 'Test' : '+998901234567' };
     const service = new RemindersService(prisma as unknown as PrismaService,
       telegram as unknown as TelegramGateway, config as unknown as ConfigService);
-    return { service, findMany, findUnique, update, queryRaw, telegram, tx };
+    return { service, findMany, findUnique, update, queryRaw, telegram, tx,
+      isTransactionActive: () => transactionActive };
   }
 
   it('token bo‘lmasa yoki Toshkent ish soatidan tashqari bo‘lsa DB o‘qilmaydi', async () => {
@@ -53,6 +58,18 @@ describe('RemindersService', () => {
     expect(update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 5 }, data: { reminderSentAt: expect.any(Date) },
     }));
+    expect(update.mock.invocationCallOrder[0]).toBeLessThan(telegram.sendMessage.mock.invocationCallOrder[0]);
+  });
+
+  it('sekin Telegram javobini tranzaksiyadan tashqarida kutadi', async () => {
+    const { service, telegram, update, isTransactionActive } = setup();
+    telegram.sendMessage.mockImplementationOnce(async () => {
+      expect(isTransactionActive()).toBe(false);
+      expect(update).toHaveBeenCalledOnce();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    await service.sendDueReminders(now);
+    expect(telegram.sendMessage).toHaveBeenCalledOnce();
   });
 
   it('ikkinchi worker lock olmasa takror yubormaydi', async () => {
@@ -70,10 +87,10 @@ describe('RemindersService', () => {
     expect(telegram.sendMessage).not.toHaveBeenCalled();
   });
 
-  it('Telegram xatosi ilovani yiqitmaydi va reminderSentAt yozilmaydi', async () => {
+  it('Telegram xatosi ilovani yiqitmaydi va belgi saqlanib, takror yuborilmaydi', async () => {
     const { service, telegram, update } = setup();
     telegram.sendMessage.mockRejectedValueOnce(new Error('blocked'));
     await expect(service.sendDueReminders(now)).resolves.toBeUndefined();
-    expect(update).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledOnce();
   });
 });

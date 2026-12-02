@@ -51,8 +51,10 @@ try {
 
   const sent = [];
   const sender = { enabled: true, sendMessage: async (chatId, message) => {
+    const claimed = await prisma.appointment.findUnique({ where: { id: appointment.id } });
+    assert.ok(claimed.reminderSentAt, 'Telegram chaqirilishidan oldin tranzaksiya commit bo‘lgan');
     sent.push({ chatId, message });
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 5_200));
   } };
   const first = new RemindersService(prisma, sender, config);
   const second = new RemindersService(prisma, sender, config);

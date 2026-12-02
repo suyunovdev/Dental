@@ -40,7 +40,7 @@ export class RemindersService {
     });
     for (const item of due) {
       try {
-        await this.prisma.$transaction(async (tx) => {
+        const claimed = await this.prisma.$transaction(async (tx) => {
           // Boshqa worker shu qabulni olayotgan bo‘lsa, SKIP LOCKED uni tashlab o‘tadi.
           const locked = await tx.$queryRaw<Array<{ id: number }>>`
             SELECT id FROM "Appointment"
@@ -63,9 +63,13 @@ export class RemindersService {
               appointment.patient.middleName].filter(Boolean).join(' '),
             sharedChat,
           });
-          await this.telegram.sendMessage(chatId, text);
           await tx.appointment.update({ where: { id: item.id }, data: { reminderSentAt: new Date() } });
+          return { chatId, text };
         });
+        // Telegram tarmoq so'rovi tranzaksiyadan tashqarida: yuborish sekinlashsa
+        // ham band qilingan qabul keyingi cron yoki boshqa workerga o'tmaydi.
+        // Xato bo'lsa belgi saqlanadi: at-most-once, avtomatik qayta yuborish yo'q.
+        if (claimed) await this.telegram.sendMessage(claimed.chatId, claimed.text);
       } catch (error) {
         this.logger.error(`Qabul ${item.id} eslatmasi yuborilmadi: ${String(error)}`);
       }
