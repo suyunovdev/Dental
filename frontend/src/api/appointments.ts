@@ -25,12 +25,12 @@ export const appointmentKeys = {
   range: (r: AppointmentRange) => ['appointments', r] as const,
 };
 
-export function useAppointments(range: AppointmentRange | null) {
+export function useAppointments(range: AppointmentRange | null, refetchInterval = 60_000) {
   return useQuery({
     queryKey: appointmentKeys.range(range ?? { from: '', to: '' }),
     queryFn: async () => (await api.get<Appointment[]>('/appointments', { params: range })).data,
     enabled: range !== null,
-    refetchInterval: 60_000,
+    refetchInterval,
   });
 }
 
@@ -79,6 +79,7 @@ export function useMoveAppointment() {
   });
 }
 
+/** Status o'zgarishi — optimistik: kartochka darhol ko'chadi, xato bo'lsa joyiga qaytadi (T-33) */
 export function useChangeAppointmentStatus() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -91,7 +92,32 @@ export function useChangeAppointmentStatus() {
       status: AppointmentStatus;
       reason?: string;
     }) => (await api.post<Appointment>(`/appointments/${id}/status`, { status, reason })).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: appointmentKeys.all }),
+    onMutate: async ({ id, status, reason }) => {
+      await queryClient.cancelQueries({ queryKey: appointmentKeys.all });
+      const snapshot = queryClient.getQueriesData<Appointment[]>({ queryKey: appointmentKeys.all });
+      queryClient.setQueriesData<Appointment[]>({ queryKey: appointmentKeys.all }, (list) =>
+        list?.map((a) =>
+          a.id === id
+            ? {
+                ...a,
+                status,
+                arrivedAt:
+                  status === 'ARRIVED'
+                    ? new Date().toISOString()
+                    : status === 'SCHEDULED'
+                      ? null
+                      : a.arrivedAt,
+                cancelReason: status === 'CANCELLED' ? (reason ?? null) : a.cancelReason,
+              }
+            : a,
+        ),
+      );
+      return { snapshot };
+    },
+    onError: (_e, _v, context) => {
+      context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: appointmentKeys.all }),
   });
 }
 
