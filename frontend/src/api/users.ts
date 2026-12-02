@@ -1,27 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Role } from './auth';
 import { api } from './client';
-import * as mock from './users.mock';
+import type { components } from './schema';
 
-/**
- * Xodimlar API (api.md 4.2, T-17).
- * T-17 main'ga tushguncha so'rovlar `users.mock.ts` ga boradi. Tayyor bo'lgach USE_MOCK = false
- * va tiplarni `schema.d.ts` dan olish kifoya: komponentlar o'zgarmaydi.
- */
-const USE_MOCK = true;
-
-export interface User {
-  id: number;
-  fullName: string;
-  username: string;
-  phone: string | null;
-  roles: Role[];
-  isActive: boolean;
-  specialty: string | null;
-  color: string | null;
-  sharePercent: number | null;
-  createdAt: string;
-}
+/** Xodimlar API (api.md 4.2, T-17). Tiplar backend Swagger'idan (schema.d.ts). */
+export type User = components['schemas']['UserDto'];
+export type DoctorShort = components['schemas']['DoctorShortDto'];
+export type CreateUserDto = components['schemas']['CreateUserDto'];
+export type UpdateUserDto = components['schemas']['UpdateUserDto'];
 
 export interface Paginated<T> {
   items: T[];
@@ -38,21 +24,6 @@ export interface UserListParams {
   pageSize: number;
 }
 
-export interface CreateUserDto {
-  fullName: string;
-  username: string;
-  password: string;
-  roles: Role[];
-  phone?: string | null;
-  specialty?: string | null;
-  color?: string | null;
-  sharePercent?: number | null;
-}
-
-export type UpdateUserDto = Partial<
-  Pick<CreateUserDto, 'fullName' | 'phone' | 'roles' | 'specialty' | 'color' | 'sharePercent'>
->;
-
 const http = {
   list: async (params: UserListParams) =>
     (await api.get<Paginated<User>>('/users', { params })).data,
@@ -64,12 +35,14 @@ const http = {
   resetPassword: async (id: number, newPassword: string) => {
     await api.post(`/users/${id}/reset-password`, { newPassword });
   },
+  doctors: async () => (await api.get<DoctorShort[]>('/doctors')).data,
 };
 
-const usersApi = USE_MOCK ? mock : http;
+const usersApi = http;
 
 export const userKeys = {
   all: ['users'] as const,
+  doctors: ['doctors'] as const,
   list: (params: UserListParams) => ['users', params] as const,
 };
 
@@ -81,11 +54,19 @@ export function useUsers(params: UserListParams) {
   });
 }
 
+/** Faol shifokorlar (taqvim, qabul oynasi, filtrlar uchun) */
+export function useDoctors() {
+  return useQuery({ queryKey: userKeys.doctors, queryFn: usersApi.doctors, staleTime: 5 * 60_000 });
+}
+
 function useUsersMutation<TVars, TResult>(fn: (vars: TVars) => Promise<TResult>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+      void queryClient.invalidateQueries({ queryKey: userKeys.doctors });
+    },
   });
 }
 

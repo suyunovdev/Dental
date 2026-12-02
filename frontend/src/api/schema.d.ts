@@ -106,6 +106,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xodimlar ro'yxati (qidiruv, rol, holat, sahifalash) */
+        get: operations["UsersController_findAll"];
+        put?: never;
+        /** Xodim qo'shish (mustChangePassword = true) */
+        post: operations["UsersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UsersController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UsersController_update"];
+        trace?: never;
+    };
+    "/api/users/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bloklash: hamma sessiyalari yopiladi */
+        post: operations["UsersController_block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UsersController_unblock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parolni tiklash: mustChangePassword = true, sessiyalar yopiladi */
+        post: operations["UsersController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/doctors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faol shifokorlar */
+        get: operations["DoctorsController_findDoctors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -158,6 +259,90 @@ export interface components {
              * @example YangiParol2026!
              */
             newPassword: string;
+        };
+        PaginatedDto: {
+            items: unknown[][];
+            /**
+             * @description Jami elementlar soni
+             * @example 100
+             */
+            total: number;
+            /**
+             * @description Joriy sahifa
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Sahifadagi elementlar soni
+             * @example 20
+             */
+            pageSize: number;
+        };
+        UserDto: {
+            id: number;
+            fullName: string;
+            username: string;
+            phone?: string | null;
+            roles: ("ADMIN" | "RECEPTIONIST" | "DOCTOR" | "CASHIER")[];
+            isActive: boolean;
+            mustChangePassword: boolean;
+            specialty?: string | null;
+            color?: string | null;
+            sharePercent?: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CreateUserDto: {
+            /** @example Alisher Qodirov */
+            fullName: string;
+            /** @example alisher.qodirov */
+            username: string;
+            /** @example P@ssw0rd! */
+            password: string;
+            /** @example +998901234567 */
+            phone?: string;
+            /**
+             * @example [
+             *       "DOCTOR"
+             *     ]
+             */
+            roles: ("ADMIN" | "RECEPTIONIST" | "DOCTOR" | "CASHIER")[];
+            /** @example Terapevt */
+            specialty?: string;
+            /** @example #4CAF50 */
+            color?: string;
+            /** @example 30 */
+            sharePercent?: number;
+        };
+        UpdateUserDto: {
+            /** @example Alisher Qodirov */
+            fullName?: string;
+            /** @example +998901234567 */
+            phone?: string;
+            /**
+             * @example [
+             *       "DOCTOR"
+             *     ]
+             */
+            roles?: ("ADMIN" | "RECEPTIONIST" | "DOCTOR" | "CASHIER")[];
+            /** @example Terapevt */
+            specialty?: string;
+            /** @example #4CAF50 */
+            color?: string;
+            /** @example 30 */
+            sharePercent?: number;
+        };
+        ResetPasswordDto: {
+            /** @example NewP@ssw0rd! */
+            newPassword: string;
+        };
+        DoctorShortDto: {
+            id: number;
+            fullName: string;
+            specialty?: string | null;
+            color?: string | null;
         };
     };
     responses: never;
@@ -345,6 +530,190 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    UsersController_findAll: {
+        parameters: {
+            query?: {
+                /** @description Sahifa raqami (1 dan boshlanadi) */
+                page?: number;
+                /** @description Bitta sahifadagi elementlar soni (maksimum 100) */
+                pageSize?: number;
+                /** @description F.I.Sh., login yoki telefon bo'yicha qidiruv */
+                search?: string;
+                role?: "ADMIN" | "RECEPTIONIST" | "DOCTOR" | "CASHIER";
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Muvaffaqiyatli sahifalangan ro'yxat */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDto"] & {
+                        items?: components["schemas"]["UserDto"][];
+                    };
+                };
+            };
+        };
+    };
+    UsersController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    UsersController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    UsersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    UsersController_block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    UsersController_unblock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+        };
+    };
+    UsersController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DoctorsController_findDoctors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorShortDto"][];
+                };
             };
         };
     };
