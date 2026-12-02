@@ -54,7 +54,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-24',
     page: () => import('@/pages/staff/StaffPage'),
   },
-  { path: '/settings/chairs', title: 'Kreslolar', roles: ['ADMIN'], task: 'T-24' },
+  {
+    path: '/settings/chairs',
+    title: 'Kreslolar',
+    roles: ['ADMIN'],
+    task: 'T-24',
+    page: () => import('@/pages/settings/ChairsPage'),
+  },
   {
     path: '/catalog',
     title: 'Xizmatlar va narxlar',

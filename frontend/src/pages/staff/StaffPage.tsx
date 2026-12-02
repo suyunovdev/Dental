@@ -29,6 +29,7 @@ import { useAuth } from '@/auth/useAuth';
 import { EmptyState, ErrorState, PageHeader } from '@/components';
 import { formatPhone } from '@/lib/format';
 import { ROLE_MAP } from '@/lib/labels';
+import ScheduleDrawer from './ScheduleDrawer';
 import StaffDrawer from './StaffDrawer';
 import TempPasswordModal from './TempPasswordModal';
 
@@ -60,6 +61,7 @@ export default function StaffPage() {
     open: false,
     user: null,
   });
+  const [scheduleFor, setScheduleFor] = useState<User | null>(null);
   const [tempPassword, setTempPassword] = useState<{ password: string; fullName: string } | null>(
     null,
   );
@@ -165,6 +167,11 @@ export default function StaffPage() {
           <Button type="link" onClick={() => setDrawer({ open: true, user: u })}>
             Tahrirlash
           </Button>
+          {u.roles.includes('DOCTOR') && (
+            <Button type="link" onClick={() => setScheduleFor(u)}>
+              Ish jadvali
+            </Button>
+          )}
           <Popconfirm
             title="Parol tiklansinmi?"
             description="Yangi vaqtinchalik parol yaratiladi, eski parol ishlamaydi"
@@ -284,6 +291,7 @@ export default function StaffPage() {
           setTempPassword({ password, fullName: u.fullName });
         }}
       />
+      <ScheduleDrawer doctor={scheduleFor} onClose={() => setScheduleFor(null)} />
       <TempPasswordModal
         password={tempPassword?.password ?? null}
         fullName={tempPassword?.fullName}
