@@ -50,8 +50,20 @@ export const pageRoutes: PageRoute[] = [
     page: () => import('@/pages/patients/PatientsRoute'),
   },
   { path: '/patients/:id', title: 'Bemor kartasi', roles: [], task: 'T-42' },
-  { path: '/doctor', title: 'Shifokor ish stoli', roles: ['DOCTOR'], task: 'T-43' },
-  { path: '/visits/:id', title: 'Tashrif', roles: ['DOCTOR', 'ADMIN'], task: 'T-43' },
+  {
+    path: '/doctor',
+    title: 'Shifokor ish stoli',
+    roles: ['DOCTOR'],
+    task: 'T-43',
+    page: () => import('@/pages/doctor/DoctorDeskPage'),
+  },
+  {
+    path: '/visits/:id',
+    title: 'Tashrif',
+    roles: ['DOCTOR', 'ADMIN'],
+    task: 'T-43',
+    page: () => import('@/pages/visits/VisitPage'),
+  },
   { path: '/cashier', title: 'Kassa', roles: ['CASHIER', 'ADMIN'], task: 'T-50' },
   { path: '/reports', title: 'Hisobotlar', roles: ['ADMIN', 'CASHIER'], task: 'T-51' },
   {

@@ -106,6 +106,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{id}/teeth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DentalChartController_current"];
+        put?: never;
+        post: operations["DentalChartController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/teeth/{toothNumber}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DentalChartController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VisitsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VisitsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["VisitsController_update"];
+        trace?: never;
+    };
+    "/api/visits/{id}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VisitsController_addService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}/services/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["VisitsController_removeService"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VisitsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientVisitsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppointmentsController_findAll"];
+        put?: never;
+        post: operations["AppointmentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/appointments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AppointmentsController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AppointmentsController_update"];
+        trace?: never;
+    };
+    "/api/appointments/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppointmentsController_changeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/patients/{id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PatientAppointmentsController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_categories"];
+        put?: never;
+        post: operations["CatalogController_createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CatalogController_updateCategory"];
+        trace?: never;
+    };
+    "/api/catalog/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_services"];
+        put?: never;
+        post: operations["CatalogController_createService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CatalogController_updateService"];
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -257,70 +513,6 @@ export interface paths {
         patch: operations["ChairsController_update"];
         trace?: never;
     };
-    "/api/catalog/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CatalogController_categories"];
-        put?: never;
-        post: operations["CatalogController_createCategory"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/catalog/categories/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["CatalogController_updateCategory"];
-        trace?: never;
-    };
-    "/api/catalog/services": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["CatalogController_services"];
-        put?: never;
-        post: operations["CatalogController_createService"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/catalog/services/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["CatalogController_updateService"];
-        trace?: never;
-    };
     "/api/patients": {
         parameters: {
             query?: never;
@@ -408,70 +600,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppointmentsController_findAll"];
-        put?: never;
-        post: operations["AppointmentsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/appointments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AppointmentsController_findOne"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["AppointmentsController_update"];
-        trace?: never;
-    };
-    "/api/appointments/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AppointmentsController_changeStatus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/patients/{id}/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PatientAppointmentsController_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -524,6 +652,213 @@ export interface components {
              * @example YangiParol2026!
              */
             newPassword: string;
+        };
+        ToothDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        ToothStateDto: {
+            toothNumber: number;
+            /** @enum {string} */
+            status: "HEALTHY" | "CARIES" | "FILLED" | "PULPITIS" | "PERIODONTITIS" | "ROOT_ONLY" | "CROWN" | "IMPLANT" | "MISSING";
+            note: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            doctor: components["schemas"]["ToothDoctorDto"];
+        };
+        ToothRecordDto: {
+            id: number;
+            toothNumber: number;
+            /** @enum {string} */
+            status: "HEALTHY" | "CARIES" | "FILLED" | "PULPITIS" | "PERIODONTITIS" | "ROOT_ONLY" | "CROWN" | "IMPLANT" | "MISSING";
+            note: string | null;
+            visitId: number | null;
+            doctor: components["schemas"]["ToothDoctorDto"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateToothRecordDto: {
+            toothNumber: number;
+            /** @enum {string} */
+            status: "HEALTHY" | "CARIES" | "FILLED" | "PULPITIS" | "PERIODONTITIS" | "ROOT_ONLY" | "CROWN" | "IMPLANT" | "MISSING";
+            visitId: number;
+            note?: string;
+        };
+        StartVisitDto: {
+            appointmentId: number;
+        };
+        VisitPatientDto: {
+            id: number;
+            fullName: string;
+            phone: string;
+            birthDate: string | null;
+            allergies: string | null;
+        };
+        VisitDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        VisitServiceLineDto: {
+            id: number;
+            serviceId: number;
+            serviceName: string;
+            toothNumber: number | null;
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+        };
+        VisitDto: {
+            id: number;
+            appointmentId: number;
+            /** @enum {string} */
+            status: "OPEN" | "COMPLETED";
+            patient: components["schemas"]["VisitPatientDto"];
+            doctor: components["schemas"]["VisitDoctorDto"];
+            complaint: string | null;
+            diagnosis: string | null;
+            note: string | null;
+            startedAt: string;
+            completedAt: string | null;
+            services: components["schemas"]["VisitServiceLineDto"][];
+            subtotal: number;
+            discountAmount: number;
+            discountReason: string | null;
+            total: number;
+        };
+        UpdateVisitDto: {
+            complaint?: string;
+            diagnosis?: string;
+            note?: string;
+        };
+        AddVisitServiceDto: {
+            serviceId: number;
+            /** @description FDI raqami */
+            toothNumber?: number;
+            /** @default 1 */
+            quantity: number;
+        };
+        AppointmentPatientDto: {
+            id: number;
+            fullName: string;
+            phone: string;
+            birthDate: string | null;
+        };
+        AppointmentDoctorDto: {
+            id: number;
+            fullName: string;
+            specialty: string | null;
+            color: string | null;
+        };
+        AppointmentChairDto: {
+            id: number;
+            name: string;
+            isActive: boolean;
+        };
+        AppointmentDto: {
+            id: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            note: string | null;
+            cancelReason: string | null;
+            /** Format: date-time */
+            arrivedAt: string | null;
+            patient: components["schemas"]["AppointmentPatientDto"];
+            doctor: components["schemas"]["AppointmentDoctorDto"];
+            chair?: components["schemas"]["AppointmentChairDto"] | null;
+            visitId: number | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateAppointmentDto: {
+            patientId: number;
+            doctorId: number;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            chairId?: number;
+            note?: string;
+        };
+        UpdateAppointmentDto: {
+            doctorId?: number;
+            /** Format: date-time */
+            startAt?: string;
+            /** Format: date-time */
+            endAt?: string;
+            chairId?: number;
+            note?: string;
+        };
+        ChangeAppointmentStatusDto: {
+            /** @enum {string} */
+            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            reason?: string;
+        };
+        CategoryDto: {
+            id: number;
+            name: string;
+            sortOrder: number;
+            isActive: boolean;
+        };
+        CreateCategoryDto: {
+            /** @example Terapiya */
+            name: string;
+            /** @example 1 */
+            sortOrder?: number;
+        };
+        UpdateCategoryDto: {
+            /** @example Terapiya */
+            name?: string;
+            /** @example 1 */
+            sortOrder?: number;
+            isActive?: boolean;
+        };
+        ServiceItemDto: {
+            id: number;
+            categoryId: number;
+            categoryName: string;
+            code: string | null;
+            name: string;
+            /** @description So'm, butun son */
+            price: number;
+            durationMin: number;
+            isActive: boolean;
+        };
+        CreateServiceDto: {
+            categoryId: number;
+            /** @example Kariesni davolash (plomba) */
+            name: string;
+            /**
+             * @description So'm, butun son >= 0
+             * @example 350000
+             */
+            price: number;
+            /** @example 30 */
+            durationMin?: number;
+            /** @example T-02 */
+            code?: string | null;
+        };
+        UpdateServiceDto: {
+            categoryId?: number;
+            /** @example Kariesni davolash (plomba) */
+            name?: string;
+            /**
+             * @description So'm, butun son >= 0
+             * @example 350000
+             */
+            price?: number;
+            /** @example 30 */
+            durationMin?: number;
+            /** @example T-02 */
+            code?: string | null;
+            isActive?: boolean;
         };
         PaginatedDto: {
             items: unknown[][];
@@ -631,65 +966,6 @@ export interface components {
         UpdateChairDto: {
             /** @example Kreslo 1 */
             name?: string;
-            isActive?: boolean;
-        };
-        CategoryDto: {
-            id: number;
-            name: string;
-            sortOrder: number;
-            isActive: boolean;
-        };
-        CreateCategoryDto: {
-            /** @example Terapiya */
-            name: string;
-            /** @example 1 */
-            sortOrder?: number;
-        };
-        UpdateCategoryDto: {
-            /** @example Terapiya */
-            name?: string;
-            /** @example 1 */
-            sortOrder?: number;
-            isActive?: boolean;
-        };
-        ServiceItemDto: {
-            id: number;
-            categoryId: number;
-            categoryName: string;
-            code: string | null;
-            name: string;
-            /** @description So'm, butun son */
-            price: number;
-            durationMin: number;
-            isActive: boolean;
-        };
-        CreateServiceDto: {
-            categoryId: number;
-            /** @example Kariesni davolash (plomba) */
-            name: string;
-            /**
-             * @description So'm, butun son >= 0
-             * @example 350000
-             */
-            price: number;
-            /** @example 30 */
-            durationMin?: number;
-            /** @example T-02 */
-            code?: string | null;
-        };
-        UpdateServiceDto: {
-            categoryId?: number;
-            /** @example Kariesni davolash (plomba) */
-            name?: string;
-            /**
-             * @description So'm, butun son >= 0
-             * @example 350000
-             */
-            price?: number;
-            /** @example 30 */
-            durationMin?: number;
-            /** @example T-02 */
-            code?: string | null;
             isActive?: boolean;
         };
         PatientDto: {
@@ -903,66 +1179,6 @@ export interface components {
              */
             note?: string;
         };
-        AppointmentPatientDto: {
-            id: number;
-            fullName: string;
-            phone: string;
-            birthDate: string | null;
-        };
-        AppointmentDoctorDto: {
-            id: number;
-            fullName: string;
-            specialty: string | null;
-            color: string | null;
-        };
-        AppointmentChairDto: {
-            id: number;
-            name: string;
-            isActive: boolean;
-        };
-        AppointmentDto: {
-            id: number;
-            /** Format: date-time */
-            startAt: string;
-            /** Format: date-time */
-            endAt: string;
-            /** @enum {string} */
-            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
-            note: string | null;
-            cancelReason: string | null;
-            /** Format: date-time */
-            arrivedAt: string | null;
-            patient: components["schemas"]["AppointmentPatientDto"];
-            doctor: components["schemas"]["AppointmentDoctorDto"];
-            chair?: components["schemas"]["AppointmentChairDto"] | null;
-            visitId: number | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CreateAppointmentDto: {
-            patientId: number;
-            doctorId: number;
-            /** Format: date-time */
-            startAt: string;
-            /** Format: date-time */
-            endAt: string;
-            chairId?: number;
-            note?: string;
-        };
-        UpdateAppointmentDto: {
-            doctorId?: number;
-            /** Format: date-time */
-            startAt?: string;
-            /** Format: date-time */
-            endAt?: string;
-            chairId?: number;
-            note?: string;
-        };
-        ChangeAppointmentStatusDto: {
-            /** @enum {string} */
-            status: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
-            reason?: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -1149,6 +1365,512 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    DentalChartController_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothStateDto"][];
+                };
+            };
+        };
+    };
+    DentalChartController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateToothRecordDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothRecordDto"];
+                };
+            };
+        };
+    };
+    DentalChartController_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                toothNumber: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToothRecordDto"][];
+                };
+            };
+        };
+    };
+    VisitsController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartVisitDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    VisitsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    VisitsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVisitDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    VisitsController_addService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddVisitServiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    VisitsController_removeService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                lineId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    VisitsController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"];
+                };
+            };
+        };
+    };
+    PatientVisitsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitDto"][];
+                };
+            };
+        };
+    };
+    AppointmentsController_findAll: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                doctorId?: number;
+                chairId?: number;
+                status?: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    AppointmentsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAppointmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    AppointmentsController_changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeAppointmentStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    PatientAppointmentsController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+        };
+    };
+    CatalogController_updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+        };
+    };
+    CatalogController_services: {
+        parameters: {
+            query?: {
+                categoryId?: number;
+                /** @description Nomi yoki kodi bo'yicha */
+                search?: string;
+                /** @description Nofaol xizmat va toifalar ham */
+                includeInactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"][];
+                };
+            };
+        };
+    };
+    CatalogController_createService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"];
+                };
+            };
+        };
+    };
+    CatalogController_updateService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateServiceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceItemDto"];
+                };
             };
         };
     };
@@ -1449,146 +2171,6 @@ export interface operations {
             };
         };
     };
-    CatalogController_categories: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDto"][];
-                };
-            };
-        };
-    };
-    CatalogController_createCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategoryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDto"];
-                };
-            };
-        };
-    };
-    CatalogController_updateCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryDto"];
-                };
-            };
-        };
-    };
-    CatalogController_services: {
-        parameters: {
-            query?: {
-                categoryId?: number;
-                /** @description Nomi yoki kodi bo'yicha */
-                search?: string;
-                /** @description Nofaol xizmat va toifalar ham */
-                includeInactive?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceItemDto"][];
-                };
-            };
-        };
-    };
-    CatalogController_createService: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateServiceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceItemDto"];
-                };
-            };
-        };
-    };
-    CatalogController_updateService: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateServiceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ServiceItemDto"];
-                };
-            };
-        };
-    };
     PatientsController_findAll: {
         parameters: {
             query?: {
@@ -1754,146 +2336,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PatientDto"];
-                };
-            };
-        };
-    };
-    AppointmentsController_findAll: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                doctorId?: number;
-                chairId?: number;
-                status?: "SCHEDULED" | "ARRIVED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"][];
-                };
-            };
-        };
-    };
-    AppointmentsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAppointmentDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"];
-                };
-            };
-        };
-    };
-    AppointmentsController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"];
-                };
-            };
-        };
-    };
-    AppointmentsController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAppointmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"];
-                };
-            };
-        };
-    };
-    AppointmentsController_changeStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeAppointmentStatusDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"];
-                };
-            };
-        };
-    };
-    PatientAppointmentsController_findAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentDto"][];
                 };
             };
         };

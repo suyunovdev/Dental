@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DentalChartModule } from './dental-chart/dental-chart.module.js';
+import { VisitsModule } from './visits/visits.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ScheduleModule } from './schedule/schedule.module.js';
 import { ChairsModule } from './chairs/chairs.module.js';
@@ -18,6 +19,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
     HealthModule,
     AuthModule,
     DentalChartModule,
+    VisitsModule,
     UsersModule,
     ScheduleModule,
     ChairsModule,
