@@ -74,6 +74,9 @@ export default function ServiceModal({
       onOk={() => form.submit()}
       onCancel={onClose}
       confirmLoading={saving}
+      centered
+      style={{ maxWidth: 'calc(100vw - 32px)' }}
+      styles={{ body: { maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' } }}
       destroyOnHidden
       afterOpenChange={(visible) => {
         if (!visible) return;

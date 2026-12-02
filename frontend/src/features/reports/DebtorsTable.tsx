@@ -50,7 +50,7 @@ export function DebtorsTable() {
         loading={q.isFetching}
         dataSource={q.data?.items ?? []}
         locale={{ emptyText: "Qarzdor bemor yo'q" }}
-        scroll={{ x: 720 }}
+        scroll={{ x: 'max-content' }}
         pagination={{
           current: page,
           pageSize,

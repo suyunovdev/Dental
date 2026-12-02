@@ -219,7 +219,7 @@ export default function DashboardPage() {
                 pagination={false}
                 dataSource={byDoctor}
                 locale={{ emptyText: "Qabul yo'q" }}
-                scroll={{ x: 600 }}
+                scroll={{ x: 'max-content' }}
                 columns={[
                   {
                     title: 'Shifokor',

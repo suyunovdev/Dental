@@ -40,6 +40,7 @@ export function VisitsTab({ patientId }: { patientId: number }) {
                     size="small"
                     pagination={false}
                     dataSource={v.services}
+                    scroll={{ x: 'max-content' }}
                     locale={{ emptyText: "Xizmat yo'q" }}
                     columns={[
                       { title: 'Xizmat', dataIndex: 'serviceName' },

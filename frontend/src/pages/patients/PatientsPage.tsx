@@ -35,6 +35,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { formatPhone, getAge } from '../../lib/format';
 import type { Role } from '../../lib/labels';
 import { useTableParams } from '../../lib/useTableParams';
+import { useTablet } from '../../lib/useTablet';
 import { PatientFormModal } from './PatientFormModal';
 
 const { Text } = Typography;
@@ -59,6 +60,9 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
   onOpenPatientCard,
 }) => {
   const { token } = theme.useToken();
+  const isTablet = useTablet();
+  const actionSize = isTablet ? 'large' : 'small';
+  const controlSize = isTablet ? 'large' : 'middle';
   const { page, pageSize, search, setPage, setPageSize, setSearch } = useTableParams({
     defaultPage: 1,
     defaultPageSize: 20,
@@ -248,7 +252,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       render: (_, record: Patient) => (
         <Space onClick={(e) => e.stopPropagation()}>
           <Button
-            size="small"
+            size={actionSize}
             type="link"
             onClick={() => handleRowClick(record)}
           >
@@ -257,7 +261,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
 
           {canEditPatient && (
             <Button
-              size="small"
+              size={actionSize}
               type="text"
               onClick={(e) => handleEdit(record, e)}
             >
@@ -272,7 +276,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                 description={`${record.fullName} faol bemorlar ro'yxatiga qaytariladi.`}
                 okText="Arxivdan chiqarish"
                 danger={false}
-                size="small"
+                size={actionSize}
                 type="text"
                 icon={<FolderOutlined />}
                 onConfirm={() => handleUnarchive(record)}
@@ -285,7 +289,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                 description={`${record.fullName} asosiy qidiruvdan yashiriladi.`}
                 okText="Arxivlash"
                 danger
-                size="small"
+                size={actionSize}
                 type="text"
                 icon={<InboxOutlined />}
                 onConfirm={() => handleArchive(record)}
@@ -300,7 +304,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
   ];
 
   return (
-    <div style={{ padding: '24px', maxWidth: 1400, margin: '0 auto' }}>
+    <div style={{ padding: isTablet ? '12px' : '24px', maxWidth: 1400, margin: '0 auto' }}>
       {/* Sarlavha va asosiy amal */}
       <PageHeader
         title="Bemorlar"
@@ -312,6 +316,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         extra={
           canCreatePatient ? (
             <Button
+              size={controlSize}
               type="primary"
               icon={<PlusOutlined />}
               onClick={handleCreate}
@@ -335,6 +340,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         >
           <div style={{ flex: '1 1 320px', maxWidth: 480 }}>
             <Input
+              size={controlSize}
               prefix={<SearchOutlined style={{ color: '#9CA3AF' }} />}
               placeholder="Bemor F.I.O yoki telefon raqami bo'yicha qidirish..."
               allowClear
@@ -343,7 +349,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             />
           </div>
 
-          <Space size={16}>
+          <Space size={16} wrap>
             {isAdmin && (
               <Checkbox
                 checked={includeArchived}
@@ -354,6 +360,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             )}
 
             <Button
+              size={controlSize}
               icon={<ReloadOutlined />}
               onClick={() => refetch()}
               loading={isLoading}
@@ -406,6 +413,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             columns={columns}
             dataSource={patients}
             loading={isLoading}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: page,
               pageSize,
