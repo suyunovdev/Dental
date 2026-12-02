@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 
 export interface TableParams {
   page: number;
@@ -13,8 +14,61 @@ export interface UseTableParamsOptions {
 }
 
 /**
+ * URLSearchParams dan jadval parametrlarini xavfsiz o'qiydi
+ */
+export function parseTableSearchParams(
+  searchParams: URLSearchParams,
+  options?: UseTableParamsOptions,
+): TableParams {
+  const defaultPage = options?.defaultPage ?? 1;
+  const defaultPageSize = options?.defaultPageSize ?? 20;
+  const defaultSearch = options?.defaultSearch ?? '';
+
+  const page = parseInt(searchParams.get('page') || '', 10);
+  const pageSize = parseInt(searchParams.get('pageSize') || '', 10);
+  const search = searchParams.get('search') || '';
+
+  return {
+    page: !Number.isNaN(page) && page > 0 ? page : defaultPage,
+    pageSize: !Number.isNaN(pageSize) && pageSize > 0 ? Math.min(pageSize, 100) : defaultPageSize,
+    search: search || defaultSearch,
+  };
+}
+
+/**
+ * Yangi jadval parametrlarini mavjud URLSearchParams nusxasiga yozadi (boshqa query parametrlarni saqlagan holda)
+ */
+export function buildTableSearchParams(
+  prev: URLSearchParams,
+  nextParams: TableParams,
+  defaultPageSize = 20,
+): URLSearchParams {
+  const next = new URLSearchParams(prev);
+
+  if (nextParams.page > 1) {
+    next.set('page', String(nextParams.page));
+  } else {
+    next.delete('page');
+  }
+
+  if (nextParams.pageSize !== defaultPageSize) {
+    next.set('pageSize', String(nextParams.pageSize));
+  } else {
+    next.delete('pageSize');
+  }
+
+  if (nextParams.search.trim()) {
+    next.set('search', nextParams.search.trim());
+  } else {
+    next.delete('search');
+  }
+
+  return next;
+}
+
+/**
  * Jadval parametrlari (sahifalash va qidiruv)ni boshqaruvchi hook
- * Arxitektura talabi: sahifa raqami va qidiruv so'zi URL query string'da saqlanadi
+ * Arxitektura talabi: sahifa raqami va qidiruv so'zi React Router URL query string'da saqlanadi
  * (bemorlar yoki xizmatlar ro'yxatida "Orqaga" bosilganda holat yo'qolmaydi)
  */
 export function useTableParams(options?: UseTableParamsOptions) {
@@ -22,82 +76,56 @@ export function useTableParams(options?: UseTableParamsOptions) {
   const defaultPageSize = options?.defaultPageSize ?? 20;
   const defaultSearch = options?.defaultSearch ?? '';
 
-  // URL dan parametrlarni o'qish (agar brauzer muhiti bo'lsa)
-  const getUrlParams = (): TableParams => {
-    if (typeof window === 'undefined') {
-      return { page: defaultPage, pageSize: defaultPageSize, search: defaultSearch };
-    }
-    const params = new URLSearchParams(window.location.search);
-    const page = parseInt(params.get('page') || '', 10);
-    const pageSize = parseInt(params.get('pageSize') || '', 10);
-    const search = params.get('search') || '';
+  const [searchParams, setSearchParams] = useSearchParams();
 
-    return {
-      page: !isNaN(page) && page > 0 ? page : defaultPage,
-      pageSize: !isNaN(pageSize) && pageSize > 0 ? Math.min(pageSize, 100) : defaultPageSize,
-      search: search || defaultSearch,
-    };
-  };
+  const params = useMemo(
+    () => parseTableSearchParams(searchParams, { defaultPage, defaultPageSize, defaultSearch }),
+    [searchParams, defaultPage, defaultPageSize, defaultSearch],
+  );
 
-  const [params, setParamsState] = useState<TableParams>(getUrlParams);
+  const updateParams = useCallback(
+    (updater: (current: TableParams) => TableParams) => {
+      setSearchParams(
+        (prev) => {
+          const current = parseTableSearchParams(prev, {
+            defaultPage,
+            defaultPageSize,
+            defaultSearch,
+          });
+          return buildTableSearchParams(prev, updater(current), defaultPageSize);
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams, defaultPage, defaultPageSize, defaultSearch],
+  );
 
-  // URL ni xavfsiz yangilash
-  const syncWithUrl = useCallback((newParams: TableParams) => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
+  const setPage = useCallback(
+    (page: number) => {
+      updateParams((prev) => ({ ...prev, page }));
+    },
+    [updateParams],
+  );
 
-    if (newParams.page > 1) {
-      url.searchParams.set('page', String(newParams.page));
-    } else {
-      url.searchParams.delete('page');
-    }
-
-    if (newParams.pageSize !== defaultPageSize) {
-      url.searchParams.set('pageSize', String(newParams.pageSize));
-    } else {
-      url.searchParams.delete('pageSize');
-    }
-
-    if (newParams.search.trim()) {
-      url.searchParams.set('search', newParams.search.trim());
-    } else {
-      url.searchParams.delete('search');
-    }
-
-    window.history.replaceState({}, '', url.toString());
-  }, [defaultPageSize]);
-
-  const setPage = useCallback((page: number) => {
-    setParamsState((prev) => {
-      const next = { ...prev, page };
-      syncWithUrl(next);
-      return next;
-    });
-  }, [syncWithUrl]);
-
-  const setPageSize = useCallback((pageSize: number) => {
-    setParamsState((prev) => {
+  const setPageSize = useCallback(
+    (pageSize: number) => {
       // Sahifa hajmi o'zgarganda birinchi sahifaga qaytish standart amaliyot
-      const next = { ...prev, page: 1, pageSize };
-      syncWithUrl(next);
-      return next;
-    });
-  }, [syncWithUrl]);
+      updateParams((prev) => ({ ...prev, page: 1, pageSize }));
+    },
+    [updateParams],
+  );
 
-  const setSearch = useCallback((search: string) => {
-    setParamsState((prev) => {
+  const setSearch = useCallback(
+    (search: string) => {
       // Qidiruv o'zgarganda birinchi sahifaga qaytish kerak
-      const next = { ...prev, page: 1, search };
-      syncWithUrl(next);
-      return next;
-    });
-  }, [syncWithUrl]);
+      updateParams((prev) => ({ ...prev, page: 1, search }));
+    },
+    [updateParams],
+  );
 
   const reset = useCallback(() => {
-    const next = { page: defaultPage, pageSize: defaultPageSize, search: defaultSearch };
-    setParamsState(next);
-    syncWithUrl(next);
-  }, [defaultPage, defaultPageSize, defaultSearch, syncWithUrl]);
+    updateParams(() => ({ page: defaultPage, pageSize: defaultPageSize, search: defaultSearch }));
+  }, [defaultPage, defaultPageSize, defaultSearch, updateParams]);
 
   return {
     params,

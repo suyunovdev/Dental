@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { extractLocalPhoneDigits } from '../components/PhoneInput';
 import {
+  extractLocalPhoneDigits,
   formatDate,
   formatDateTime,
   formatMoney,
