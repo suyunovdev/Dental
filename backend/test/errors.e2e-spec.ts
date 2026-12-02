@@ -1,14 +1,16 @@
-process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = 'postgresql://f2:f2@localhost:5432/f2';
-process.env.JWT_ACCESS_SECRET = 'test-secret-at-least-32-characters-long';
-process.env.CLINIC_NAME = 'Test Stom Clinic';
-process.env.CLINIC_PHONE = '+998901234567';
+process.env.NODE_ENV ??= 'test';
+process.env.DATABASE_URL ??= 'postgresql://f2:f2@localhost:5432/f2';
+process.env.JWT_ACCESS_SECRET ??= 'test-secret-at-least-32-characters-long';
+process.env.CLINIC_NAME ??= 'Test Stom Clinic';
+process.env.CLINIC_PHONE ??= '+998901234567';
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  Body,
   Controller,
   Get,
+  Post,
   HttpStatus,
   INestApplication,
   UnauthorizedException,
@@ -17,14 +19,32 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import request from 'supertest';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { Public } from '../src/common/decorators/public.decorator.js';
 import { AppModule } from '../src/app.module.js';
 import { AppException, ErrorCode } from '../src/common/errors.js';
 import { GlobalExceptionFilter } from '../src/common/filters/global-exception.filter.js';
 import { validationExceptionFactory } from '../src/common/filters/validation-exception.factory.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 
+class TestDto {
+  @IsString()
+  @IsNotEmpty()
+  firstName!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  lastName!: string;
+}
+
+@Public()
 @Controller('test-errors')
 class TestErrorsController {
+  @Post('400')
+  post400(@Body() dto: TestDto) {
+    return dto;
+  }
+
   @Get('401')
   get401() {
     throw new UnauthorizedException();
@@ -73,6 +93,8 @@ describe('Global Exception Filter (e2e)', () => {
       $connect: vi.fn().mockResolvedValue(undefined),
       $disconnect: vi.fn().mockResolvedValue(undefined),
       $queryRaw: vi.fn().mockResolvedValue([{ '?column?': 1 }]),
+      user: { findUnique: vi.fn().mockResolvedValue(null) },
+      auditLog: { create: vi.fn().mockResolvedValue({}) },
       pool: { end: vi.fn().mockResolvedValue(undefined) },
     };
 
@@ -115,8 +137,8 @@ describe('Global Exception Filter (e2e)', () => {
 
   it('400 VALIDATION_ERROR: DTO xatolari o\'zbekcha va yagona shaklda qaytishi kerak', async () => {
     const response = await request(app.getHttpServer())
-      .post('/api/patients')
-      .send({ firstName: '' }) // firstName bo'sh, lastName va phone yo'q
+      .post('/api/test-errors/400')
+      .send({ firstName: '' }) // firstName bo'sh, lastName yo'q
       .expect(400);
 
     assertErrorFormat(response.body, 400, ErrorCode.VALIDATION_ERROR);
@@ -153,6 +175,19 @@ describe('Global Exception Filter (e2e)', () => {
     assertErrorFormat(response.body, 422, ErrorCode.OUTSIDE_WORKING_HOURS);
     expect(response.body.details).toEqual({ workingHours: '09:00-18:00' });
   });
+
+  it("429 TOO_MANY_REQUESTS: login limitidan keyin o'zbekcha va yagona shaklda", async () => {
+    const server = app.getHttpServer();
+    for (let i = 0; i < 5; i++) {
+      await request(server).post('/api/auth/login').send({ username: 'yoq', password: 'xato-parol' }).expect(401);
+    }
+    const response = await request(server)
+      .post('/api/auth/login')
+      .send({ username: 'yoq', password: 'xato-parol' })
+      .expect(429);
+    assertErrorFormat(response.body, 429, ErrorCode.TOO_MANY_REQUESTS);
+    expect(response.body.message).not.toMatch(/Throttler/);
+  }, 15000);
 
   it('500 INTERNAL_ERROR: stack trace yashirilgan holda yagona formatda qaytishi kerak', async () => {
     const response = await request(app.getHttpServer()).get('/api/test-errors/500').expect(500);

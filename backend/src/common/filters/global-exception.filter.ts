@@ -86,7 +86,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           details = resObj.details;
         }
       } else if (typeof res === 'string') {
-        message = res;
+        // ThrottlerException kabi inglizcha matnlar o'rniga o'zbekcha standart matn
+        message =
+          statusCode === HttpStatus.TOO_MANY_REQUESTS ? this.getDefaultStatusMessage(statusCode) : res;
         code = this.mapStatusToErrorCode(statusCode);
       }
     } else {

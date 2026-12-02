@@ -59,7 +59,6 @@ async function bootstrap() {
       .setVersion('1.0')
       .addBearerAuth()
       .addTag('health', 'Tizim va ma\'lumotlar bazasi holati')
-      .addTag('patients', 'Bemorlar boshqaruvi')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);
