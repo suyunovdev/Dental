@@ -169,6 +169,15 @@ export class AuthService {
       });
     }
 
+    if (existingToken.user.mustChangePassword) {
+      this.clearRefreshCookie(res);
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Avval parolni almashtiring',
+      });
+    }
+
     // Yangi token va rotatsiya tranzaksiyada
     const newRawToken = crypto.randomBytes(32).toString('base64url');
     const newTokenHash = this.hashToken(newRawToken);
