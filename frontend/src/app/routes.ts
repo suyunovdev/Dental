@@ -35,7 +35,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-31',
   },
   { path: '/queue', title: 'Bugungi navbat', roles: ['ADMIN', 'RECEPTIONIST'], task: 'T-33' },
-  { path: '/patients', title: 'Bemorlar', roles: [], task: 'T-22' },
+  {
+    path: '/patients',
+    title: 'Bemorlar',
+    roles: [],
+    task: 'T-22',
+    page: () => import('@/pages/patients/PatientsRoute'),
+  },
   { path: '/patients/:id', title: 'Bemor kartasi', roles: [], task: 'T-42' },
   { path: '/doctor', title: 'Shifokor ish stoli', roles: ['DOCTOR'], task: 'T-43' },
   { path: '/visits/:id', title: 'Tashrif', roles: ['DOCTOR', 'ADMIN'], task: 'T-43' },
@@ -44,5 +50,11 @@ export const pageRoutes: PageRoute[] = [
   { path: '/staff', title: 'Xodimlar', roles: ['ADMIN'], task: 'T-24' },
   { path: '/settings/chairs', title: 'Kreslolar', roles: ['ADMIN'], task: 'T-24' },
   { path: '/catalog', title: 'Xizmatlar va narxlar', roles: [], task: 'T-23' },
-  { path: '/dev/components', title: 'Komponentlar vitrini', roles: null, task: 'T-13' },
+  {
+    path: '/dev/components',
+    title: 'Komponentlar vitrini',
+    roles: null,
+    task: 'T-13',
+    page: () => import('@/pages/dev/ComponentsShowcase'),
+  },
 ];
