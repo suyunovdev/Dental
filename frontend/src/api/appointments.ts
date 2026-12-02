@@ -34,6 +34,15 @@ export function useAppointments(range: AppointmentRange | null, refetchInterval 
   });
 }
 
+/** Bemorning barcha qabullari (T-42, "Qabullar" tab) */
+export function usePatientAppointments(patientId: number, enabled = true) {
+  return useQuery({
+    queryKey: [...appointmentKeys.all, 'patient', patientId] as const,
+    queryFn: async () => (await api.get<Appointment[]>(`/patients/${patientId}/appointments`)).data,
+    enabled: enabled && patientId > 0,
+  });
+}
+
 export function useCreateAppointment() {
   const queryClient = useQueryClient();
   return useMutation({

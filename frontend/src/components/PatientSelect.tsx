@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Divider, Select, Typography } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getPatients } from '../api/patients';
+import { getPatient, getPatients } from '../api/patients';
 import { formatPhone } from '../lib/format';
 
 const { Text } = Typography;
@@ -29,7 +29,6 @@ export interface PatientSelectProps {
   options?: PatientOption[];
 }
 
-// T-22 API tayyor bo'lguncha ishlatiladigan soxta (mock) ma'lumotlar
 /**
  * Bemorni qidiruvli tanlash komponenti
  * 300 ms kechikish (debounce) bilan qidiradi.
@@ -72,6 +71,14 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
   });
   // Tanlangan bemor ro'yxat o'zgarsa ham nomi bilan ko'rinib tursin
   const [selectedOption, setSelectedOption] = useState<PatientOption | null>(null);
+  // Oldindan berilgan qiymat (masalan, bemor kartasidan "Qabulga yozish") — nomi uchun bemorni o'zi olinadi
+  const presetId = !externalOptions && value && value !== selectedOption?.id ? value : 0;
+  const preset = useQuery({
+    queryKey: ['patients', presetId],
+    queryFn: () => getPatient(presetId),
+    enabled: presetId > 0,
+    staleTime: 60_000,
+  });
 
   const options = useMemo<PatientOption[]>(() => {
     if (externalOptions) return externalOptions;
@@ -83,8 +90,15 @@ export const PatientSelect: React.FC<PatientSelectProps> = ({
     }));
     if (selectedOption && !items.some((p) => p.id === selectedOption.id))
       items.unshift(selectedOption);
+    if (preset.data && !items.some((p) => p.id === preset.data.id))
+      items.unshift({
+        id: preset.data.id,
+        fullName: preset.data.fullName,
+        phone: preset.data.phone,
+        birthYear: preset.data.birthDate ? preset.data.birthDate.slice(0, 4) : null,
+      });
     return items;
-  }, [externalOptions, remote.data, selectedOption]);
+  }, [externalOptions, remote.data, selectedOption, preset.data]);
 
   const filteredOptions = useMemo(() => {
     if (!externalOptions || !debouncedSearch.trim()) return options;

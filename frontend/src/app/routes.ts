@@ -49,7 +49,13 @@ export const pageRoutes: PageRoute[] = [
     task: 'T-22',
     page: () => import('@/pages/patients/PatientsRoute'),
   },
-  { path: '/patients/:id', title: 'Bemor kartasi', roles: [], task: 'T-42' },
+  {
+    path: '/patients/:id',
+    title: 'Bemor kartasi',
+    roles: [],
+    task: 'T-42',
+    page: () => import('@/pages/patients/PatientCardPage'),
+  },
   {
     path: '/doctor',
     title: 'Shifokor ish stoli',
