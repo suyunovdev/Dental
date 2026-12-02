@@ -57,11 +57,3 @@ export function activeMenuKey(pathname: string): string | undefined {
     .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
     .sort((a, b) => b.length - a.length)[0];
 }
-
-// T-13 (lib/labels.ts, ROLE_MAP) main'ga tushgach, shu yerdan olinadi.
-export const ROLE_LABEL: Record<Role, string> = {
-  ADMIN: 'Administrator (Rahbar)',
-  RECEPTIONIST: 'Registrator',
-  DOCTOR: 'Shifokor',
-  CASHIER: 'Kassir',
-};
