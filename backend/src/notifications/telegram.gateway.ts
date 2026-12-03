@@ -10,10 +10,17 @@ export type ContactLinkResult = 'LINKED' | 'WRONG_CONTACT' | 'INVALID_PHONE' | '
 export class TelegramGateway implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TelegramGateway.name);
   private readonly bot: Bot | null;
+  private readonly token: string | null;
 
   constructor(private readonly prisma: PrismaService, config: ConfigService) {
     const token = config.get<string>('TELEGRAM_BOT_TOKEN')?.trim();
+    this.token = token || null;
     this.bot = token ? new Bot(token) : null;
+  }
+
+  private safeError(error: unknown): string {
+    const message = String(error);
+    return this.token ? message.replaceAll(this.token, '[REDACTED]') : message;
   }
 
   get enabled(): boolean { return this.bot !== null; }
@@ -37,9 +44,9 @@ export class TelegramGateway implements OnModuleInit, OnModuleDestroy {
       };
       await ctx.reply(replies[result], { reply_markup: { remove_keyboard: true } });
     });
-    this.bot.catch((error) => this.logger.error(`Telegram handler xatosi: ${String(error.error)}`));
+    this.bot.catch((error) => this.logger.error(`Telegram handler xatosi: ${this.safeError(error.error)}`));
     void this.bot.start().catch((error: unknown) => {
-      this.logger.error(`Telegram polling xatosi: ${String(error)}`);
+      this.logger.error(`Telegram polling xatosi: ${this.safeError(error)}`);
     });
   }
 
@@ -60,6 +67,11 @@ export class TelegramGateway implements OnModuleInit, OnModuleDestroy {
 
   async sendMessage(chatId: string, text: string): Promise<void> {
     if (!this.bot) throw new Error('Telegram bot sozlanmagan');
-    await this.bot.api.sendMessage(chatId, text);
+    try {
+      await this.bot.api.sendMessage(chatId, text);
+    } catch (error) {
+      // Yuqori qatlam xatoni loglaydi; original xatoda bot tokenli URL bo'lishi mumkin.
+      throw new Error(this.safeError(error));
+    }
   }
 }
