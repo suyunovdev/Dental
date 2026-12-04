@@ -11,7 +11,7 @@ import type { UpdateAppointmentDto } from './dto/update-appointment.dto.js';
 import type { ChangeAppointmentStatusDto } from './dto/change-appointment-status.dto.js';
 import { assertAppointmentTime, assertDateRange, assertWithinWorkingHours, tashkentDay } from './appointment-time.js';
 import { assertStatusTransition } from './status-transitions.js';
-import { assertNoAppointmentConflict, conflictException, exclusionConflictKind, findAppointmentConflict } from './appointment-conflict.js';
+import { assertNoAppointmentConflict, conflictException, exclusionConflictKind, findAppointmentConflict, isDatabaseDeadlock } from './appointment-conflict.js';
 
 const appointmentInclude = {
   patient: true, doctor: true, chair: true, visit: { select: { id: true } },
@@ -173,15 +173,23 @@ export class AppointmentsService {
 
   private async withConflictMapping<T>(doctorId: number, chairId: number | null,
     startAt: Date, endAt: Date, excludeId: number | undefined, work: () => Promise<T>): Promise<T> {
-    try {
-      return await work();
-    } catch (error) {
-      const kind = exclusionConflictKind(error);
-      if (!kind) throw error;
-      const found = await findAppointmentConflict(this.prisma as unknown as Prisma.TransactionClient,
-        doctorId, chairId, startAt, endAt, excludeId);
-      throw conflictException(kind, found?.kind === kind ? found.row : undefined);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await work();
+      } catch (error) {
+        const kind = exclusionConflictKind(error);
+        if (kind) {
+          const found = await findAppointmentConflict(this.prisma as unknown as Prisma.TransactionClient,
+            doctorId, chairId, startAt, endAt, excludeId);
+          throw conflictException(kind, found?.kind === kind ? found.row : undefined);
+        }
+        // Ikki exclusion constraint parallel INSERTda 40P01 berishi mumkin.
+        // Butun tranzaksiyani qayta boshlaganda yutgan yozuv ko'rinadi va 409 qaytadi.
+        if (attempt === 0 && isDatabaseDeadlock(error)) continue;
+        throw error;
+      }
     }
+    throw new Error('Qabul tranzaksiyasi tugamadi');
   }
 
   async markInProgress(id: number, tx: Prisma.TransactionClient): Promise<void> {
