@@ -101,16 +101,16 @@ try {
   const aReady = Promise.withResolvers();
   const bReady = Promise.withResolvers();
   const left = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${lockA})`;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockA})`;
     aReady.resolve();
     await bReady.promise;
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${lockB})`;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockB})`;
   });
   const right = prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${lockB})`;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockB})`;
     bReady.resolve();
     await aReady.promise;
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(${lockA})`;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockA})`;
   });
   const deadlock = await Promise.allSettled([left, right]);
   const failed = deadlock.filter((result) => result.status === 'rejected');
