@@ -35,4 +35,19 @@ describe('TelegramGateway kontaktni ulash', () => {
     updateMany.mockResolvedValueOnce({ count: 0 });
     expect(await gateway.linkContact(7, 7, '+998901234567', 123)).toBe('NOT_FOUND');
   });
+
+  it('Telegram yuborish xatosi tokenni yuqori qatlamga chiqarmaydi', async () => {
+    const token = 'test-token-123';
+    const withToken = new TelegramGateway(
+      { patient: { updateMany } } as unknown as PrismaService,
+      { get: () => token } as unknown as ConfigService,
+    );
+    const bot = (withToken as unknown as { bot: { api: { sendMessage: (chat: string, text: string) => Promise<unknown> } } }).bot;
+    vi.spyOn(bot.api, 'sendMessage').mockRejectedValueOnce(
+      new Error(`request to https://api.telegram.org/bot${token}/sendMessage failed`),
+    );
+    const error = await withToken.sendMessage('123', 'test').catch((cause: unknown) => cause);
+    expect(String(error)).toContain('[REDACTED]');
+    expect(String(error)).not.toContain(token);
+  });
 });
