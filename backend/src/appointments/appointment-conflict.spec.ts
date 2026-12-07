@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ConflictException } from '@nestjs/common';
 import { AppointmentStatus, type Prisma } from '../generated/prisma/client.js';
 import {
-  assertNoAppointmentConflict, exclusionConflictKind, windowsOverlap,
+  assertNoAppointmentConflict, exclusionConflictKind, isDatabaseDeadlock, windowsOverlap,
 } from './appointment-conflict.js';
 
 describe('qabul vaqt to‘qnashuvi', () => {
@@ -44,5 +44,10 @@ describe('qabul vaqt to‘qnashuvi', () => {
     expect(exclusionConflictKind({ cause: { kind: 'postgres', code: '23P01', message: 'appointment_chair_no_overlap' } }))
       .toBe('chair');
     expect(exclusionConflictKind({ code: '23505', message: 'appointment_doctor_no_overlap' })).toBeNull();
+  });
+
+  it('40P01 deadlock Prisma adapter cause ichidan aniqlanadi', () => {
+    expect(isDatabaseDeadlock({ code: 'P2010', meta: { cause: { code: '40P01' } } })).toBe(true);
+    expect(isDatabaseDeadlock({ code: '23P01' })).toBe(false);
   });
 });
