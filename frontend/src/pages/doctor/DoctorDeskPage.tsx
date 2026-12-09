@@ -1,18 +1,19 @@
 import { useMemo } from 'react';
-import { App, Button, Card, Empty, Flex, List, Skeleton, Tag, Typography } from 'antd';
+import { App, Button, Card, Empty, Flex, List, Skeleton, Typography } from 'antd';
 import { useNavigate } from 'react-router';
 import dayjs from '@/lib/dayjs';
 import { getErrorMessage } from '@/api/client';
 import { appointmentErrorMessage, useAppointments, type Appointment } from '@/api/appointments';
 import { useStartVisit } from '@/api/visits';
 import { useAuth } from '@/auth/useAuth';
-import { ErrorState, PageHeader } from '@/components';
-import { APPOINTMENT_STATUS_MAP } from '@/lib/labels';
+import { ErrorState, PageHeader, StatusTag } from '@/components';
+import { useTone } from '@/lib/useTone';
 
 const time = (iso: string) => dayjs(iso).format('HH:mm');
 
 /** /doctor (T-43): bugungi qabullar, "Keldi" tepada, "Qabulni boshlash" */
 export default function DoctorDeskPage() {
+  const tone = useTone();
   const { user } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
@@ -84,7 +85,11 @@ export default function DoctorDeskPage() {
       ) : (
         <Flex vertical gap={16}>
           <Card
-            title={<span style={{ color: '#B45309' }}>Keldi (kutmoqda) · {waiting.length}</span>}
+            title={
+              <span style={{ color: tone.text('#B45309') }}>
+                Keldi (kutmoqda) · {waiting.length}
+              </span>
+            }
             size="small"
           >
             {waiting.length ? (
@@ -93,7 +98,7 @@ export default function DoctorDeskPage() {
                   <Card
                     key={a.id}
                     size="small"
-                    style={{ minWidth: 240, borderLeft: '4px solid #B45309' }}
+                    style={{ minWidth: 240, borderLeft: `4px solid ${tone.line('#B45309')}` }}
                   >
                     <Typography.Text strong>{a.patient.fullName}</Typography.Text>
                     <div>
@@ -124,9 +129,7 @@ export default function DoctorDeskPage() {
                             {time(a.startAt)}–{time(a.endAt)}
                           </Typography.Text>
                           <Typography.Text strong>{a.patient.fullName}</Typography.Text>
-                          <Tag color={APPOINTMENT_STATUS_MAP[a.status].color}>
-                            {APPOINTMENT_STATUS_MAP[a.status].label}
-                          </Tag>
+                          <StatusTag type="appointment" value={a.status} />
                         </Flex>
                       }
                       description={[a.chair?.name, a.note].filter(Boolean).join(' · ') || undefined}
