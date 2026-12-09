@@ -247,3 +247,13 @@ Har bir rang **to'q aksent** (`User.color`) ko'rinishida **oq matn (`#FFFFFF`)**
 - Figma'da `01 Asoslar (tokenlar)` sahifasida yuqoridagi **Color Styles** (`Brand`, `Semantic`, `Neutral`, `AppointmentStatus`, `ToothStatus`, `Doctors`) va **Text Styles** (`Inter` 12 / 14 / 16 / 20 / 24 / 30) yaratiladi.
 - Figma fayli **Anyone with the link → can view** ruxsati bilan ulashiladi va havola PR tavsifiga yoziladi.
 - **Tayyor sharti:** Nurmuhammad shu faylga qarab `frontend/src/app/theme.ts` va `frontend/src/lib/labels.ts` ranglarini hech bir qo'shimcha savolsiz yangilay oladi.
+
+---
+
+## 6. Qorong'i rejim
+
+- Yuqoridagi jadvallar **yorug'** rejim uchun va yagona manba bo'lib qoladi. Qorong'i juftlar qo'lda yozilmaydi: `frontend/src/lib/tone.ts` ularni shu ranglardan kontrast bo'yicha hisoblaydi (matn ≥ 4.5:1, chiziq va grafik ≥ 3:1). Yangi status qo'shilsa, faqat `labels.ts` ga yorug' rangi yoziladi.
+- Umumiy fon, matn va tugma ranglari: `frontend/src/app/theme.ts`, `getDarkClinicTheme`.
+- **Komponentda hex yozilmaydi.** Fon, matn, chegara uchun `var(--ant-color-...)`; status uchun `<StatusTag>`; rangli matn yoki chiziq uchun `useTone()` (`tone.text`, `tone.line`, `tone.status`); grafik uchun `useChartTheme()`.
+- Chek (`receipt.ts`) bundan mustasno: u doim oq qog'ozda qora.
+- PR ochishdan oldin sahifani ikkala rejimda ko'ring (header'dagi quyosh / oy tugmasi).

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography } from 'antd';
 import { formatMoney } from '../lib/format';
+import { useTone } from '../lib/useTone';
 
 const { Text } = Typography;
 
@@ -27,13 +28,16 @@ export const MoneyText: React.FC<MoneyTextProps> = ({
   className,
   style,
 }) => {
+  const tone = useTone();
   const formatted = formatMoney(amount);
 
   let textColor: string | undefined;
   if (colorize) {
-    if (amount > 0) textColor = '#15803D'; // Yashil (WCAG AA compliant)
-    else if (amount < 0) textColor = '#B91C1C'; // Qizil (qarz / refund)
-    else textColor = '#4B5563'; // Neytral
+    if (amount > 0)
+      textColor = tone.text('#15803D'); // Yashil (WCAG AA compliant)
+    else if (amount < 0)
+      textColor = tone.text('#B91C1C'); // Qizil (qarz / refund)
+    else textColor = tone.text('#4B5563'); // Neytral
   }
 
   return (

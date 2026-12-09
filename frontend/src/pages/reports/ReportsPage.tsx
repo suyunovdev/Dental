@@ -25,7 +25,8 @@ import {
 import { useAuth } from '@/auth/useAuth';
 import { EmptyState, ErrorState, MoneyText, PageHeader } from '@/components';
 import { DebtorsTable } from '@/features/reports/DebtorsTable';
-import { METHOD_COLORS, fullMoney, shortMoney } from '@/features/reports/money';
+import { fullMoney, shortMoney } from '@/features/reports/money';
+import { useChartTheme } from '@/features/reports/useChartTheme';
 
 type Range = [Dayjs, Dayjs];
 const day = (d: Dayjs) => d.format('YYYY-MM-DD');
@@ -115,6 +116,7 @@ function ExcelButton({ url, params }: { url: string; params: Record<string, unkn
 }
 
 function DailyTab({ range, picker }: { range: Range; picker: React.ReactNode }) {
+  const chart = useChartTheme();
   const from = day(range[0]);
   const to = day(range[1]);
   const q = useDailyRevenue(from, to);
@@ -137,20 +139,29 @@ function DailyTab({ range, picker }: { range: Range; picker: React.ReactNode }) 
           <div style={{ width: '100%', height: 260 }}>
             <ResponsiveContainer>
               <BarChart data={rows}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                 <XAxis
                   dataKey="date"
                   tickFormatter={(d: string) => dayjs(d).format('DD.MM')}
                   fontSize={12}
+                  tick={chart.tick}
+                  stroke={chart.axis}
                 />
-                <YAxis tickFormatter={shortMoney} fontSize={12} width={64} />
+                <YAxis
+                  tickFormatter={shortMoney}
+                  fontSize={12}
+                  tick={chart.tick}
+                  stroke={chart.axis}
+                  width={64}
+                />
                 <Tooltip
+                  {...chart.tooltip}
                   formatter={(v, name) => [fullMoney(Number(v)), String(name)]}
                   labelFormatter={(d) => dayjs(String(d)).format('D MMMM, dddd')}
                 />
-                <Bar dataKey="cash" name="Naqd" stackId="a" fill={METHOD_COLORS.cash} />
-                <Bar dataKey="card" name="Karta" stackId="a" fill={METHOD_COLORS.card} />
-                <Bar dataKey="transfer" name="O'tkazma" stackId="a" fill={METHOD_COLORS.transfer} />
+                <Bar dataKey="cash" name="Naqd" stackId="a" fill={chart.methods.cash} />
+                <Bar dataKey="card" name="Karta" stackId="a" fill={chart.methods.card} />
+                <Bar dataKey="transfer" name="O'tkazma" stackId="a" fill={chart.methods.transfer} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -234,7 +245,7 @@ function DailyTab({ range, picker }: { range: Range; picker: React.ReactNode }) 
 const hint = (title: string, text: string) => (
   <AntTooltip title={text}>
     <span>
-      {title} <QuestionCircleOutlined style={{ color: '#6B7280' }} />
+      {title} <QuestionCircleOutlined style={{ color: 'var(--ant-color-text-tertiary)' }} />
     </span>
   </AntTooltip>
 );

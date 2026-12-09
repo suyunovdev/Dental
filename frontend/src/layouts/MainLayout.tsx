@@ -12,6 +12,7 @@ import { activeMenuKey, menuFor } from '@/app/menu';
 import { ROLE_MAP } from '@/lib/labels';
 import { useAuth } from '@/auth/useAuth';
 import HealthBadge from '@/components/HealthBadge';
+import { Logo, ThemeSwitch } from '@/components';
 import { isClinicTimezone } from '@/lib/timezone';
 import type { RouteHandle } from '@/pages/PlaceholderPage';
 
@@ -45,10 +46,24 @@ export default function MainLayout() {
         style={{ borderRight: '1px solid var(--ant-color-border-secondary)' }}
       >
         <Flex vertical style={{ height: '100%' }}>
-          <Link to="/" style={{ display: 'block', padding: '14px 24px', height: HEADER_HEIGHT }}>
-            <Typography.Text strong style={{ fontSize: 18, color: 'var(--ant-color-primary)' }}>
-              {isCollapsed ? 'D' : 'Dental'}
-            </Typography.Text>
+          <Link
+            to="/"
+            aria-label="Dental, bosh sahifa"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+              gap: 10,
+              paddingInline: isCollapsed ? 0 : 20,
+              height: HEADER_HEIGHT,
+            }}
+          >
+            <Logo size={32} />
+            {!isCollapsed && (
+              <Typography.Text strong style={{ fontSize: 18, color: 'var(--ant-color-primary)' }}>
+                Dental
+              </Typography.Text>
+            )}
           </Link>
           <Menu
             mode="inline"
@@ -93,35 +108,38 @@ export default function MainLayout() {
               </Typography.Text>
             </Flex>
 
-            {user && (
-              <Dropdown
-                trigger={['click']}
-                menu={{
-                  items: [
-                    { key: 'password', icon: <KeyOutlined />, label: 'Parolni almashtirish' },
-                    { type: 'divider' },
-                    { key: 'logout', icon: <LogoutOutlined />, label: 'Chiqish', danger: true },
-                  ],
-                  onClick: ({ key }) => {
-                    if (key === 'password') navigate('/change-password');
-                    if (key === 'logout') void logout();
-                  },
-                }}
-              >
-                <Button type="text" style={{ height: 'auto', paddingBlock: 4 }}>
-                  <Flex align="center" gap={8}>
-                    <Typography.Text>{user.fullName}</Typography.Text>
-                    {screens.md &&
-                      user.roles.map((role) => (
-                        <Tag key={role} style={{ marginInlineEnd: 0 }}>
-                          {ROLE_MAP[role].label}
-                        </Tag>
-                      ))}
-                    <DownOutlined style={{ fontSize: 10 }} />
-                  </Flex>
-                </Button>
-              </Dropdown>
-            )}
+            <Flex align="center" gap={4} style={{ flex: 'none' }}>
+              <ThemeSwitch />
+              {user && (
+                <Dropdown
+                  trigger={['click']}
+                  menu={{
+                    items: [
+                      { key: 'password', icon: <KeyOutlined />, label: 'Parolni almashtirish' },
+                      { type: 'divider' },
+                      { key: 'logout', icon: <LogoutOutlined />, label: 'Chiqish', danger: true },
+                    ],
+                    onClick: ({ key }) => {
+                      if (key === 'password') navigate('/change-password');
+                      if (key === 'logout') void logout();
+                    },
+                  }}
+                >
+                  <Button type="text" style={{ height: 'auto', paddingBlock: 4 }}>
+                    <Flex align="center" gap={8}>
+                      <Typography.Text>{user.fullName}</Typography.Text>
+                      {screens.md &&
+                        user.roles.map((role) => (
+                          <Tag key={role} style={{ marginInlineEnd: 0 }}>
+                            {ROLE_MAP[role].label}
+                          </Tag>
+                        ))}
+                      <DownOutlined style={{ fontSize: 10 }} />
+                    </Flex>
+                  </Button>
+                </Dropdown>
+              )}
+            </Flex>
           </Flex>
         </Layout.Header>
 

@@ -9,7 +9,6 @@ import {
   Input,
   Modal,
   Space,
-  Tag,
   Typography,
 } from 'antd';
 import { Link } from 'react-router';
@@ -21,6 +20,7 @@ import {
   type AppointmentStatus,
 } from '@/api/appointments';
 import { formatPhone } from '@/lib/format';
+import { StatusTag } from '@/components';
 import { APPOINTMENT_STATUS_MAP } from '@/lib/labels';
 
 interface Props {
@@ -63,9 +63,7 @@ export default function AppointmentDrawer({ appointment: a, canManage, onClose }
         <Flex vertical gap={16}>
           {error && <Alert type="error" showIcon title={error} />}
           <Space>
-            <Tag color={APPOINTMENT_STATUS_MAP[a.status].color}>
-              {APPOINTMENT_STATUS_MAP[a.status].label}
-            </Tag>
+            <StatusTag type="appointment" value={a.status} />
             {a.cancelReason && (
               <Typography.Text type="secondary">Sabab: {a.cancelReason}</Typography.Text>
             )}

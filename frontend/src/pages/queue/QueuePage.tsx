@@ -31,6 +31,7 @@ import { useDoctors } from '@/api/users';
 import { ErrorState, PageHeader } from '@/components';
 import { formatPhone } from '@/lib/format';
 import { useTablet } from '@/lib/useTablet';
+import { useTone } from '@/lib/useTone';
 import AppointmentModal, { type AppointmentDraft } from '@/pages/calendar/AppointmentModal';
 
 interface Column {
@@ -49,12 +50,16 @@ const COLUMNS: Column[] = [
   { key: 'missed', title: 'Kelmadi / Bekor', statuses: ['NO_SHOW', 'CANCELLED'], color: '#4B5563' },
 ];
 
+/** Kechikayotgan qabul kartasi */
+const LATE = { textColor: '#B91C1C', bgColor: '#FEF2F2', borderColor: '#FCA5A5' };
+
 const time = (iso: string) => dayjs(iso).format('HH:mm');
 
 /** /queue (T-33): bugungi navbat — bir bosishda status, 30 soniyada yangilanadi */
 export default function QueuePage() {
   const { message } = App.useApp();
   const isTablet = useTablet();
+  const tone = useTone();
   const actionSize = isTablet ? 'large' : 'small';
   const controlSize = isTablet ? 'large' : 'middle';
   const [doctorId, setDoctorId] = useState<number | undefined>();
@@ -102,6 +107,7 @@ export default function QueuePage() {
     setReason('');
   };
 
+  const lateTone = tone.status(LATE);
   const card = (a: Appointment) => {
     const late = a.status === 'SCHEDULED' && dayjs(a.startAt).isBefore(now);
     const lateMin = late ? now.diff(dayjs(a.startAt), 'minute') : 0;
@@ -112,8 +118,11 @@ export default function QueuePage() {
         key={a.id}
         size="small"
         style={{
-          borderLeft: `4px solid ${a.doctor.color ?? '#0369A1'}`,
-          ...(late && { borderColor: '#FCA5A5', background: '#FEF2F2' }),
+          borderLeft: `4px solid ${tone.line(a.doctor.color ?? '#0369A1')}`,
+          ...(late && {
+            borderColor: lateTone.borderColor,
+            background: lateTone.background,
+          }),
         }}
         styles={{ body: { padding: 10 } }}
       >
@@ -140,7 +149,7 @@ export default function QueuePage() {
           </div>
         </div>
         <Space size={6} style={{ marginTop: 4 }} wrap>
-          <Badge color={a.doctor.color ?? '#0369A1'} text={a.doctor.fullName} />
+          <Badge color={tone.line(a.doctor.color ?? '#0369A1')} text={a.doctor.fullName} />
           {a.chair && <Typography.Text type="secondary">· {a.chair.name}</Typography.Text>}
         </Space>
         {a.status === 'CANCELLED' && a.cancelReason && (
@@ -231,7 +240,7 @@ export default function QueuePage() {
                 size="small"
                 title={
                   <Space>
-                    <span style={{ color: c.color }}>{c.title}</span>
+                    <span style={{ color: tone.text(c.color) }}>{c.title}</span>
                     <Tag>{c.items.length}</Tag>
                   </Space>
                 }
