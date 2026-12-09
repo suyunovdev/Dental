@@ -1,4 +1,4 @@
-import { Body, Controller, ForbiddenException, Get, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Role } from '../generated/prisma/client.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -54,6 +54,7 @@ export class AppointmentsController {
   }
 
   @Post(':id/status')
+  @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ type: AppointmentDto })
   changeStatus(@Param('id', ParseIntPipe) id: number, @Body() dto: ChangeAppointmentStatusDto,
     @CurrentUser() user: CurrentUserPayload): Promise<AppointmentDto> {
