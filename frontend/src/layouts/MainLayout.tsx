@@ -17,7 +17,6 @@ import type { RouteHandle } from '@/pages/PlaceholderPage';
 
 const SIDER_WIDTH = 240;
 const HEADER_HEIGHT = 56;
-const IS_STAGING = import.meta.env.VITE_APP_ENV === 'staging';
 const WRONG_TIMEZONE = !isClinicTimezone();
 
 /** docs/dizayn/ekranlar.md, 2-bo'lim: chap menyu (rolga qarab), header, kontent. */
@@ -89,7 +88,6 @@ export default function MainLayout() {
                 icon={isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
                 onClick={() => setCollapsed(!isCollapsed)}
               />
-              {IS_STAGING && <Tag color="gold">STAGING — soxta ma'lumot</Tag>}
               <Typography.Text strong ellipsis style={{ fontSize: 16 }}>
                 {handle?.title}
               </Typography.Text>
