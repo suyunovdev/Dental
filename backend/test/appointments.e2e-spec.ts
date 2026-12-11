@@ -363,7 +363,7 @@ describe('Qabul moduli API (T-35, e2e)', () => {
       .post(`/api/appointments/${created.body.id}/status`)
       .set('Authorization', token)
       .send({ status: AppointmentStatus.CANCELLED, reason: 'Bemor kelolmaydi' })
-      .expect(201);
+      .expect(200);
 
     await request(app.getHttpServer())
       .post('/api/appointments')
@@ -399,7 +399,7 @@ describe('Qabul moduli API (T-35, e2e)', () => {
         .post(`/api/appointments/${created.body.id}/status`)
         .set('Authorization', token)
         .send({ status: AppointmentStatus.ARRIVED })
-        .expect(201);
+        .expect(200);
       expect(arrived.body.status).toBe(AppointmentStatus.ARRIVED);
       expect(arrived.body.arrivedAt).toBeTruthy();
 
@@ -407,7 +407,7 @@ describe('Qabul moduli API (T-35, e2e)', () => {
         .post(`/api/appointments/${created.body.id}/status`)
         .set('Authorization', token)
         .send({ status: AppointmentStatus.SCHEDULED })
-        .expect(201);
+        .expect(200);
       expect(reverted.body.arrivedAt).toBeNull();
 
       // /status orqali IN_PROGRESS ga ruxsat yo'q
