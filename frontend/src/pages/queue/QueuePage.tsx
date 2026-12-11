@@ -18,7 +18,7 @@ import {
 } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { Link } from 'react-router';
-import dayjs from '@/lib/dayjs';
+import dayjs, { CLINIC_TZ } from '@/lib/dayjs';
 import { getErrorMessage } from '@/api/client';
 import {
   appointmentErrorMessage,
@@ -53,7 +53,7 @@ const COLUMNS: Column[] = [
 /** Kechikayotgan qabul kartasi */
 const LATE = { textColor: '#B91C1C', bgColor: '#FEF2F2', borderColor: '#FCA5A5' };
 
-const time = (iso: string) => dayjs(iso).format('HH:mm');
+const time = (iso: string) => dayjs(iso).tz(CLINIC_TZ).format('HH:mm');
 
 /** /queue (T-33): bugungi navbat — bir bosishda status, 30 soniyada yangilanadi */
 export default function QueuePage() {
@@ -76,8 +76,8 @@ export default function QueuePage() {
 
   const range = useMemo(
     () => ({
-      from: dayjs().startOf('day').toISOString(),
-      to: dayjs().endOf('day').toISOString(),
+      from: dayjs().tz(CLINIC_TZ).startOf('day').toISOString(),
+      to: dayjs().tz(CLINIC_TZ).endOf('day').toISOString(),
       doctorId,
     }),
     [doctorId],

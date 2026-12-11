@@ -1,5 +1,5 @@
 import { Table, Typography } from 'antd';
-import dayjs from '@/lib/dayjs';
+import dayjs, { CLINIC_TZ } from '@/lib/dayjs';
 import { usePatientAppointments, type Appointment } from '@/api/appointments';
 import { StatusTag } from '@/components';
 import { TabState } from './TabState';
@@ -22,7 +22,7 @@ export function AppointmentsTab({ patientId }: { patientId: number }) {
               dataIndex: 'startAt',
               render: (v: string, a) => (
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {dayjs(v).format('DD.MM.YYYY HH:mm')}–{dayjs(a.endAt).format('HH:mm')}
+                  {dayjs(v).tz(CLINIC_TZ).format('DD.MM.YYYY HH:mm')}–{dayjs(a.endAt).tz(CLINIC_TZ).format('HH:mm')}
                 </span>
               ),
             },
