@@ -31,3 +31,4 @@ Thumbs.db
 uploads/
 backend/uploads/
 *.log
+import-errors.csv
