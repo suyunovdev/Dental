@@ -4,6 +4,7 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AuditModule } from './audit/audit.module.js';
 import { DentalChartModule } from './dental-chart/dental-chart.module.js';
 import { VisitsModule } from './visits/visits.module.js';
 import { TreatmentPlansModule } from './treatment-plans/treatment-plans.module.js';
@@ -25,6 +26,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     PrismaModule,
     HealthModule,
     AuthModule,
+    AuditModule,
     DentalChartModule,
     VisitsModule,
     TreatmentPlansModule,
