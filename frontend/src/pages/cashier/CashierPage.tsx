@@ -35,6 +35,7 @@ import { RefundModal } from '@/features/payments/RefundModal';
 import { DebtorsTable } from '@/features/reports/DebtorsTable';
 import { printReceipt } from '@/features/payments/receipt';
 import { PAYMENT_METHOD_MAP } from '@/lib/labels';
+import { useTone } from '@/lib/useTone';
 
 /** /cashier (T-50): to'lanmaganlar va kassa jurnali. Qaytarish — faqat ADMIN */
 export default function CashierPage() {
@@ -150,6 +151,7 @@ function UnpaidTab({ onPay }: { onPay: (visitId: number) => void }) {
 }
 
 function PaymentsTab() {
+  const tone = useTone();
   const { message } = App.useApp();
   const { user } = useAuth();
   const isAdmin = !!user?.roles.includes('ADMIN');
@@ -248,8 +250,8 @@ function PaymentsTab() {
         {stat('Naqd', t?.cash)}
         {stat('Karta', t?.card)}
         {stat("O'tkazma", t?.transfer)}
-        {stat('Qaytarilgan', t?.refunds, t?.refunds ? '#B91C1C' : undefined)}
-        {stat('Sof tushum', t?.net, '#15803D')}
+        {stat('Qaytarilgan', t?.refunds, t?.refunds ? tone.text('#B91C1C') : undefined)}
+        {stat('Sof tushum', t?.net, tone.text('#15803D'))}
       </Row>
       <Table<Payment>
         rowKey="id"

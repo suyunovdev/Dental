@@ -6,11 +6,13 @@ import { getErrorMessage } from '@/api/client';
 import { usePatientBalance } from '@/api/payments';
 import { useAuth } from '@/auth/useAuth';
 import { ErrorState, MoneyText } from '@/components';
+import { useTone } from '@/lib/useTone';
 import { PayModal } from './PayModal';
 
 /** Bemor balansi (T-50, 6-band): bemor kartasidagi "Balans" tabi. To'lov tugmasi — CASHIER, ADMIN */
 export function PatientBalance({ patientId }: { patientId: number }) {
   const { user } = useAuth();
+  const tone = useTone();
   const canPay = !!user?.roles.some((r) => r === 'CASHIER' || r === 'ADMIN');
   const balance = usePatientBalance(patientId);
   const [payFor, setPayFor] = useState<number | null>(null);
@@ -46,7 +48,7 @@ export function PatientBalance({ patientId }: { patientId: number }) {
               value={b.debt}
               suffix="so'm"
               groupSeparator=" "
-              valueStyle={{ color: b.debt > 0 ? '#B91C1C' : '#15803D', fontWeight: 600 }}
+              valueStyle={{ color: tone.text(b.debt > 0 ? '#B91C1C' : '#15803D'), fontWeight: 600 }}
             />
           </Card>
         </Col>

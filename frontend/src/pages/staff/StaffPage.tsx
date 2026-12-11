@@ -26,9 +26,10 @@ import {
   type User,
 } from '@/api/users';
 import { useAuth } from '@/auth/useAuth';
-import { EmptyState, ErrorState, PageHeader } from '@/components';
+import { EmptyState, ErrorState, PageHeader, StatusTag } from '@/components';
 import { formatPhone } from '@/lib/format';
 import { ROLE_MAP } from '@/lib/labels';
+import { useTone } from '@/lib/useTone';
 import ScheduleDrawer from './ScheduleDrawer';
 import StaffDrawer from './StaffDrawer';
 import TempPasswordModal from './TempPasswordModal';
@@ -39,6 +40,7 @@ const ROLES = Object.keys(ROLE_MAP) as Role[];
 export default function StaffPage() {
   const { user: me } = useAuth();
   const { message } = App.useApp();
+  const tone = useTone();
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
   const search = params.get('search') ?? '';
@@ -112,7 +114,7 @@ export default function StaffPage() {
                 width: 10,
                 height: 10,
                 borderRadius: '50%',
-                background: u.color,
+                background: tone.line(u.color),
                 display: 'inline-block',
               }}
             />
@@ -134,13 +136,7 @@ export default function StaffPage() {
       render: (roles: Role[]) => (
         <Flex gap={4} wrap>
           {roles.map((r) => (
-            <Tag
-              key={r}
-              color={ROLE_MAP[r].bgColor}
-              style={{ color: ROLE_MAP[r].textColor, borderColor: ROLE_MAP[r].borderColor }}
-            >
-              {ROLE_MAP[r].label}
-            </Tag>
+            <StatusTag key={r} type="role" value={r} />
           ))}
         </Flex>
       ),

@@ -5,6 +5,7 @@ import withDragAndDropModule, {
 } from 'react-big-calendar/lib/addons/dragAndDrop';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+import './calendar-dark.css';
 import { Alert, App, Button, Card, Flex, Select, Spin, Switch, Typography } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from '@/lib/dayjs';
@@ -20,7 +21,7 @@ import { useChairs } from '@/api/schedule';
 import { useDoctors } from '@/api/users';
 import { useAuth } from '@/auth/useAuth';
 import { ErrorState } from '@/components';
-import { DOCTOR_PALETTE } from '@/lib/labels';
+import { useTone } from '@/lib/useTone';
 import AppointmentDrawer from './AppointmentDrawer';
 import AppointmentModal, { type AppointmentDraft } from './AppointmentModal';
 
@@ -57,7 +58,6 @@ const DnDCalendar = withDragAndDrop<CalEvent, Resource>(Calendar);
 // 1970-yilda Toshkent UTC+6 bo'lgan: bugungi sana bilan beriladi (soat farqi chalkashmasin)
 const MIN = dayjs().hour(8).minute(0).second(0).millisecond(0).toDate();
 const MAX = dayjs().hour(20).minute(0).second(0).millisecond(0).toDate();
-const OFF_HOURS = '#F3F4F6';
 const MOVABLE = new Set(['SCHEDULED', 'ARRIVED']);
 
 const messages = {
@@ -82,11 +82,6 @@ const formats = {
     `${dayjs(start).format('D MMM')} – ${dayjs(end).format('D MMM YYYY')}`,
 };
 
-/** Shifokor rangi uchun och fon: Sanjarning palitrasidan, bo'lmasa shaffof variant */
-const cardBg = (color: string | null) =>
-  DOCTOR_PALETTE.find((c) => c.color.toLowerCase() === color?.toLowerCase())?.cardBg ??
-  (color ? `${color}22` : '#E0F2FE');
-
 /** ISO weekday: 1 = dushanba ... 7 = yakshanba */
 const isoWeekday = (d: Date) => ((d.getDay() + 6) % 7) + 1;
 
@@ -106,6 +101,7 @@ function EventBox({ event }: { event: CalEvent }) {
 export default function CalendarPage() {
   const { message } = App.useApp();
   const { user } = useAuth();
+  const tone = useTone();
   const isDoctorOnly =
     !!user &&
     user.roles.includes('DOCTOR') &&
@@ -171,29 +167,37 @@ export default function CalendarPage() {
     [appointments.data, showCancelled, view, resources],
   );
 
-  const eventPropGetter = useCallback((e: CalEvent) => {
-    const a = e.appointment;
-    const color = a.doctor.color ?? '#0369A1';
-    const style: React.CSSProperties = {
-      background: cardBg(color),
-      color: '#111827',
-      borderLeft: `4px solid ${color}`,
-      borderRadius: 6,
-      fontSize: 12,
-    };
-    if (a.status === 'ARRIVED') style.boxShadow = `inset 0 0 0 2px ${color}`;
-    if (a.status === 'IN_PROGRESS') Object.assign(style, { background: color, color: '#FFFFFF' });
-    if (a.status === 'COMPLETED') style.opacity = 0.55;
-    if (a.status === 'NO_SHOW')
-      Object.assign(style, { background: '#E5E7EB', borderLeftColor: '#9CA3AF', color: '#4B5563' });
-    if (a.status === 'CANCELLED')
-      Object.assign(style, {
-        background: '#F9FAFB',
-        color: '#9CA3AF',
-        textDecoration: 'line-through',
-      });
-    return { style };
-  }, []);
+  const eventPropGetter = useCallback(
+    (e: CalEvent) => {
+      const a = e.appointment;
+      const color = a.doctor.color ?? '#0369A1';
+      const line = tone.line(color);
+      const style: React.CSSProperties = {
+        ...tone.doctorCard(color),
+        borderLeft: `4px solid ${line}`,
+        borderRadius: 6,
+        fontSize: 12,
+      };
+      if (a.status === 'ARRIVED') style.boxShadow = `inset 0 0 0 2px ${line}`;
+      if (a.status === 'IN_PROGRESS') Object.assign(style, { background: color, color: '#FFFFFF' });
+      if (a.status === 'COMPLETED') style.opacity = 0.55;
+      if (a.status === 'NO_SHOW')
+        Object.assign(
+          style,
+          tone.dark
+            ? { background: '#2B383D', borderLeftColor: '#64757A', color: '#B8C4C5' }
+            : { background: '#E5E7EB', borderLeftColor: '#9CA3AF', color: '#4B5563' },
+        );
+      if (a.status === 'CANCELLED')
+        Object.assign(style, {
+          background: 'var(--ant-color-fill-alter)',
+          color: 'var(--ant-color-text-tertiary)',
+          textDecoration: 'line-through',
+        });
+      return { style };
+    },
+    [tone],
+  );
 
   const slotPropGetter = useCallback(
     (d: Date, resourceId?: number | string) => {
@@ -206,9 +210,9 @@ export default function CalendarPage() {
         t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : 0;
       const working =
         day?.isWorking && minute >= toMin(day.startTime) && minute < toMin(day.endTime);
-      return working ? {} : { style: { backgroundColor: OFF_HOURS } };
+      return working ? {} : { style: { backgroundColor: tone.dark ? '#0D1517' : '#F3F4F6' } };
     },
-    [schedules, weekDoctor],
+    [schedules, weekDoctor, tone],
   );
 
   const onMove = useCallback(
