@@ -20,6 +20,8 @@
 
 ## 2. Qabul moduli keyslari (`docs/qa/keyslar/appointments.md`)
 
+> Staging'da qo'lda bajariladigan 4 ta keys (`006`, `009`, `010`, `015`) uchun batafsil qadamlar: [`staging-ui-t35.md`](./staging-ui-t35.md).
+
 | Keys ID | Sarlavha | Ustuvorlik | Natija | Izoh |
 | --- | --- | :---: | :---: | --- |
 | `TC-APT-001` | Yangi qabulga yozish (ijobiy) | Kritik | ✅ O'tdi | `appointments.e2e-spec.ts` |
