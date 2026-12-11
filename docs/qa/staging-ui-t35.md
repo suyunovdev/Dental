@@ -3,7 +3,8 @@
 > **Task:** T-35 · **Sana:** 11.12.2026 · **Mas'ul:** Diyorbek (QA/DevOps)
 > **Muhit:** Staging — `https://dental.84-46-252-77.sslip.io`
 > **Deploy commit:** `c457146` (`main`, PR #58 merge + pruning) · **Health:** `/api/health` → `{"status":"ok","db":"ok"}`
-> **Holat:** ⏳ Qo'lda bajariladi (brauzerda). Bajarilgach `docs/qa/regress-h3.md` jadvali yangilanadi.
+> **Holat:** ◑ API qismi bajarildi (`docs/qa/t35-api-check.mjs`, 11.12.2026 — 10/10 PASS). Brauzerdagi drag & drop, 3 ta UI joy va sekundomer o'lchovi qo'lda qoldi.
+> Bajarilgach `docs/qa/regress-h3.md` jadvali yangilanadi.
 
 ## 0. Umumiy tayyorgarlik (barcha keyslar uchun)
 
@@ -141,11 +142,26 @@
 
 | Keys | Ustuvorlik | Natija | Dalil |
 | ---- | :--------: | :----: | ----- |
-| TC-APT-006 | Kritik | ⬜ | |
-| TC-APT-009 | Yuqori | ⬜ | |
-| TC-APT-010 | Kritik | ⬜ | |
-| TC-APT-015 | Yuqori | ⬜ | |
+| TC-APT-006 | Kritik | ✅ O'tdi (API) | `t35-api-check.mjs`: 201/409 `APPOINTMENT_DOCTOR_CONFLICT`, bazada 1 ta qabul |
+| TC-APT-009 | Yuqori | ✅ O'tdi (API) | band vaqtga ko'chirish → 409, vaqt o'zgarmadi; bo'sh vaqtga → 200; `08:30` → 422 |
+| TC-APT-010 | Kritik | ◑ API o'tdi, UI qo'lda | `11:30 (UTC+5)` → `...T06:30:00.000Z`, Toshkentda yana `11:30`; kunlik ro'yxat tartibda |
+| TC-APT-015 | Yuqori | ◑ API ≤564 ms, UI qo'lda | 5 ta qabul ketma-ket: 240, 159, 237, 564, 307 ms (o'rtacha 301 ms, server tomoni) |
 
 Topilgan xatolar (bo'lsa): **Issue № ____** — `__________________________`
 
-> Bajarilgach: `docs/qa/regress-h3.md` 2-bo'limidagi 4 ta `⏳` qatorni natija bilan yangilash va PR'ga izoh yozish.
+## 6. Avtomatik API tekshiruvi (11.12.2026)
+
+```
+node docs/qa/t35-api-check.mjs     # STAGING_URL ni env bilan almashtirsa bo'ladi
+```
+
+**Natija:** `10/10 PASS`. Skript nima qiladi:
+
+- oldingi urinishdan qolgan `T-35` test qabullarini bekor qiladi;
+- 10 kun ichidan **bo'sh vaqtlari yetadigan** ish kunini o'zi topadi (band vaqtlarni chetlab o'tadi);
+- kirish (login) 429 cheklovida 20 s kutib qayta urinadi;
+- oxirida o'zi yaratgan qabullarni `CANCELLED` qiladi.
+
+**Qo'lda qoladigan qism:** brauzerda drag & drop (2–3, 6–8-qadamlar), uchta UI joyda `10:00` ko'rinishi (TC-APT-010, 1–3 va 5–7-qadamlar) va 5 marta sekundomer bilan o'lchash (TC-APT-015).
+
+> Bajarilgach: `docs/qa/regress-h3.md` 2-bo'limidagi 4 ta qatorni natija bilan yangilash va PR'ga izoh yozish.
