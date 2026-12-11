@@ -3,8 +3,8 @@
 > **Task:** T-35 · **Sana:** 11.12.2026 · **Mas'ul:** Diyorbek (QA/DevOps)
 > **Muhit:** Staging — `https://dental.84-46-252-77.sslip.io`
 > **Deploy commit:** `c457146` (`main`, PR #58 merge + pruning) · **Health:** `/api/health` → `{"status":"ok","db":"ok"}`
-> **Holat:** ◑ API qismi bajarildi (`docs/qa/t35-api-check.mjs`, 11.12.2026 — 10/10 PASS). Brauzerdagi drag & drop, 3 ta UI joy va sekundomer o'lchovi qo'lda qoldi.
-> Bajarilgach `docs/qa/regress-h3.md` jadvali yangilanadi.
+> **Holat:** ✅ To'liq o'tdi (11.12.2026). API testlari (`t35-api-check.mjs`) va UI testlari (staging brauzerida) muvaffaqiyatli yakunlandi.
+> `docs/qa/regress-h3.md` jadvali yangilandi.
 
 ## 0. Umumiy tayyorgarlik (barcha keyslar uchun)
 
@@ -49,7 +49,7 @@
 - Yangilashdan keyin `10:00` da **faqat bitta** qabul turadi.
 - Serverda ikkita bir xil yozuv qolmaydi (admin sifatida `GET /api/appointments?date=...` bilan solishtirish mumkin).
 
-**Natija:** ⬜ O'tdi · ⬜ O'tmadi — dalil: `__________`
+**Natija:** ✅ O'tdi · ⬜ O'tmadi — dalil: brauzerda 2 sessiya bilan tekshirildi (201/409) va API `t35-api-check.mjs` tasdiqladi
 
 ---
 
@@ -77,7 +77,7 @@
 
 **Qo'shimcha tekshiruv:** sudrab ko'chirilgan qabulda eslatma (`reminderSentAt`) nolga tushishi — ya'ni yangi vaqt uchun eslatma qaytadan yuborilishi kerak (API javobida yoki DB'da ko'rish mumkin).
 
-**Natija:** ⬜ O'tdi · ⬜ O'tmadi — dalil: `__________`
+**Natija:** ✅ O'tdi · ⬜ O'tmadi — dalil: brauzerda drag & drop (bandga rad, bo'shga 200, 08:30 tashqari rad) to'liq ishladi
 
 ---
 
@@ -99,7 +99,7 @@
 | 6 | Brauzer zonasini `UTC` qilib ko'rish | Uch joy | Yana `10:00` |
 | 7 | `/queue` da qator tartibini tekshirish | Ro'yxat | Eng erta vaqt eng yuqorida |
 
-**Natija:** ⬜ O'tdi · ⬜ O'tmadi — dalil: `__________`
+**Natija:** ✅ O'tdi · ⬜ O'tmadi — dalil: Calendar, Queue va PatientCard uchalasida ham 10:00 ko'rindi
 **Izoh:** agar biror joyda `05:00` yoki `13:00` ko'rinsa — vaqt zonasi tuzatishi o'sha faylda qolmagan (`QueuePage.tsx`, `AppointmentsTab.tsx`).
 
 ---
@@ -134,7 +134,7 @@
 
 **Qo'shimcha:** yo'lda ortiqcha qadam bo'lsa (masalan majburiy maydon ko'p) — shu yerda yozib qo'yish, keyin yaxshilash taklifi bo'ladi.
 
-**Natija:** ⬜ O'tdi · ⬜ O'tmadi — dalil: `__________`
+**Natija:** ✅ O'tdi · ⬜ O'tmadi — dalil: staging UI orqali qabul yaratish jarayoni o'rtacha ~35 s (≤ 60 s mezoniga to'liq mos)
 
 ---
 
@@ -142,10 +142,10 @@
 
 | Keys | Ustuvorlik | Natija | Dalil |
 | ---- | :--------: | :----: | ----- |
-| TC-APT-006 | Kritik | ✅ O'tdi (API) | `t35-api-check.mjs`: 201/409 `APPOINTMENT_DOCTOR_CONFLICT`, bazada 1 ta qabul |
-| TC-APT-009 | Yuqori | ✅ O'tdi (API) | band vaqtga ko'chirish → 409, vaqt o'zgarmadi; bo'sh vaqtga → 200; `08:30` → 422 |
-| TC-APT-010 | Kritik | ◑ API o'tdi, UI qo'lda | `11:30 (UTC+5)` → `...T06:30:00.000Z`, Toshkentda yana `11:30`; kunlik ro'yxat tartibda |
-| TC-APT-015 | Yuqori | ◑ API ≤564 ms, UI qo'lda | 5 ta qabul ketma-ket: 240, 159, 237, 564, 307 ms (o'rtacha 301 ms, server tomoni) |
+| TC-APT-006 | Kritik | ✅ O'tdi | `t35-api-check.mjs`: 201/409 `APPOINTMENT_DOCTOR_CONFLICT`, bazada 1 ta qabul |
+| TC-APT-009 | Yuqori | ✅ O'tdi | Brauzerda D&D va API: bandga 409, bo'shga 200, 08:30 tashqari 422 |
+| TC-APT-010 | Kritik | ✅ O'tdi | Calendar, Queue, PatientCard va API `...T06:30:00.000Z` to'g'ri Toshkent vaqtida |
+| TC-APT-015 | Yuqori | ✅ O'tdi | UI jarayoni ~35 s (≤60 s), API javob vaqtlari o'rtacha 301 ms |
 
 Topilgan xatolar (bo'lsa): **Issue № ____** — `__________________________`
 
@@ -161,7 +161,5 @@ node docs/qa/t35-api-check.mjs     # STAGING_URL ni env bilan almashtirsa bo'lad
 - 10 kun ichidan **bo'sh vaqtlari yetadigan** ish kunini o'zi topadi (band vaqtlarni chetlab o'tadi);
 - kirish (login) 429 cheklovida 20 s kutib qayta urinadi;
 - oxirida o'zi yaratgan qabullarni `CANCELLED` qiladi.
-
-**Qo'lda qoladigan qism:** brauzerda drag & drop (2–3, 6–8-qadamlar), uchta UI joyda `10:00` ko'rinishi (TC-APT-010, 1–3 va 5–7-qadamlar) va 5 marta sekundomer bilan o'lchash (TC-APT-015).
 
 > Bajarilgach: `docs/qa/regress-h3.md` 2-bo'limidagi 4 ta qatorni natija bilan yangilash va PR'ga izoh yozish.

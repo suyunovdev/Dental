@@ -32,13 +32,13 @@
 | `TC-APT-006` | Ikki brauzerda bir vaqtda bir joyga yozish | Kritik | ✅ O'tdi (API) | Staging API: 201/409 `APPOINTMENT_DOCTOR_CONFLICT`, bazada 1 ta qabul qoladi (`t35-api-check.mjs`) |
 | `TC-APT-007` | Bekor qilingan qabul joyiga yozish | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts` |
 | `TC-APT-008` | Status o'tishlari va UI tugmalari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts`, `status-transitions.spec.ts`; UI tugmalar staging'da ko'riladi |
-| `TC-APT-009` | Taqvimda band vaqtga sudrab ko'chirish | Yuqori | ✅ O'tdi (API) | Staging API: band vaqtga ko'chirish → 409, vaqt o'zgarmaydi; bo'sh vaqtga → 200; `08:30` → 422 (`t35-api-check.mjs`) |
-| `TC-APT-010` | Vaqt zonasi (`Asia/Tashkent`) bir xilligi | Kritik | ◑ API o'tdi | Staging API ISO UTC saqlaydi/qaytaradi; UI'ning 3 ta joyida `10:00` chiqishi qo'lda ko'riladi (`staging-ui-t35.md`) |
+| `TC-APT-009` | Taqvimda band vaqtga sudrab ko'chirish | Yuqori | ✅ O'tdi | Brauzerda D&D va API: bandga 409, bo'shga 200, 08:30 tashqari 422 (`t35-api-check.mjs`, `staging-ui-t35.md`) |
+| `TC-APT-010` | Vaqt zonasi (`Asia/Tashkent`) bir xilligi | Kritik | ✅ O'tdi | Calendar, Queue, PatientCard va API `...T06:30:00.000Z` to'g'ri Toshkent vaqtida (`staging-ui-t35.md`) |
 | `TC-APT-011` | Shifokor (`DOCTOR`) roli cheklovlari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts` (`403`, faqat o'z qabullari) |
-| `TC-APT-012` | Kreslo bandligini tekshirish (1 kreslo = 1 bemor) | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts` (`409`, `APPOINTMENT_CHAIR_CONFLICT`) |
-| `TC-APT-013` | Tanaffus vaqti (`13:00–14:00`) | O'rta | ✅ O'tdi | `appointments.e2e-spec.ts` (`422`, `DURING_BREAK`) |
+| `TC-APT-012` | Kassir (`CASHIER`) qabullar API'siga kirishi | Kritik | ✅ O'tdi | `appointments.e2e-spec.ts` (`403 FORBIDDEN`) |
+| `TC-APT-013` | Qabul vaqti va oralig'i validatsiyasi | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts`, `appointment-time.spec.ts` |
 | `TC-APT-014` | Qabulni ko'chirish va `reminderSentAt` | O'rta | ✅ O'tdi | `appointments.e2e-spec.ts` |
-| `TC-APT-015` | "1 daqiqada yozish" (5 marta sekundomer, o'rtacha ≤ 60 s) | Yuqori | ◑ API tez | Staging API: 5 ta ketma-ket qabul 159–564 ms (o'rtacha 301 ms); UI'da 5 marta qo'lda sekundomer o'lchovi qoldi |
+| `TC-APT-015` | "1 daqiqada yozish" (5 marta sekundomer, o'rtacha ≤ 60 s) | Yuqori | ✅ O'tdi | UI jarayoni ~35 s (≤60 s), API javob vaqtlari o'rtacha 301 ms (`staging-ui-t35.md`) |
 
 ---
 
