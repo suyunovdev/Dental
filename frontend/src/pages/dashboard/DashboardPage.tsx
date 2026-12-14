@@ -29,8 +29,10 @@ import { getErrorMessage } from '@/api/client';
 import { useAppointments, type Appointment } from '@/api/appointments';
 import { useDailyRevenue, useSummary } from '@/api/reports';
 import { ErrorState, PageHeader } from '@/components';
-import { METHOD_COLORS, fullMoney, shortMoney } from '@/features/reports/money';
+import { fullMoney, shortMoney } from '@/features/reports/money';
+import { useChartTheme } from '@/features/reports/useChartTheme';
 import { APPOINTMENT_STATUS_MAP } from '@/lib/labels';
+import { useTone } from '@/lib/useTone';
 
 const day = (d: Dayjs) => d.format('YYYY-MM-DD');
 const STATUSES = [
@@ -44,6 +46,8 @@ const STATUSES = [
 
 /** /dashboard (T-51, 1-band): rahbar kunlik tushumni bir qarashda ko'radi */
 export default function DashboardPage() {
+  const tone = useTone();
+  const chart = useChartTheme();
   const [date, setDate] = useState<Dayjs>(() => dayjs());
   const summary = useSummary(day(date));
   const chartFrom = day(date.subtract(29, 'day'));
@@ -136,7 +140,7 @@ export default function DashboardPage() {
                   suffix="so'm"
                   groupSeparator=" "
                   loading={summary.isPending}
-                  valueStyle={{ color: s?.totalDebt ? '#B91C1C' : undefined }}
+                  valueStyle={{ color: s?.totalDebt ? tone.text('#B91C1C') : undefined }}
                 />
               </Card>
             </Col>
@@ -150,8 +154,11 @@ export default function DashboardPage() {
                 {STATUSES.map((k) => (
                   <Tag
                     key={k}
-                    color={APPOINTMENT_STATUS_MAP[k].color}
-                    style={{ fontSize: 14, padding: '4px 10px' }}
+                    style={{
+                      fontSize: 14,
+                      padding: '4px 10px',
+                      ...tone.status(APPOINTMENT_STATUS_MAP[k]),
+                    }}
                   >
                     {APPOINTMENT_STATUS_MAP[k].label}: <b>{s?.appointments[k] ?? 0}</b>
                   </Tag>
@@ -174,25 +181,34 @@ export default function DashboardPage() {
               <div style={{ width: '100%', height: 300 }}>
                 <ResponsiveContainer>
                   <BarChart data={revenue.data} margin={{ left: 8, right: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chart.grid} />
                     <XAxis
                       dataKey="date"
                       tickFormatter={(d: string) => dayjs(d).format('DD.MM')}
                       fontSize={12}
+                      tick={chart.tick}
+                      stroke={chart.axis}
                     />
-                    <YAxis tickFormatter={shortMoney} fontSize={12} width={64} />
+                    <YAxis
+                      tickFormatter={shortMoney}
+                      fontSize={12}
+                      tick={chart.tick}
+                      stroke={chart.axis}
+                      width={64}
+                    />
                     <Tooltip
+                      {...chart.tooltip}
                       formatter={(v, name) => [fullMoney(Number(v)), String(name)]}
                       labelFormatter={(d) => dayjs(String(d)).format('D MMMM, dddd')}
                     />
                     <Legend />
-                    <Bar dataKey="cash" name="Naqd" stackId="a" fill={METHOD_COLORS.cash} />
-                    <Bar dataKey="card" name="Karta" stackId="a" fill={METHOD_COLORS.card} />
+                    <Bar dataKey="cash" name="Naqd" stackId="a" fill={chart.methods.cash} />
+                    <Bar dataKey="card" name="Karta" stackId="a" fill={chart.methods.card} />
                     <Bar
                       dataKey="transfer"
                       name="O'tkazma"
                       stackId="a"
-                      fill={METHOD_COLORS.transfer}
+                      fill={chart.methods.transfer}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -224,7 +240,10 @@ export default function DashboardPage() {
                   {
                     title: 'Shifokor',
                     render: (_: unknown, r) => (
-                      <Badge color={r.doctor.color ?? '#0369A1'} text={r.doctor.fullName} />
+                      <Badge
+                        color={tone.line(r.doctor.color ?? '#0369A1')}
+                        text={r.doctor.fullName}
+                      />
                     ),
                   },
                   {

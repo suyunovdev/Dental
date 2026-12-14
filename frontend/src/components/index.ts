@@ -8,3 +8,5 @@ export * from './EmptyState';
 export * from './ErrorState';
 export * from './ConfirmButton';
 export * from './PatientSelect';
+export * from './Logo';
+export * from './ThemeSwitch';

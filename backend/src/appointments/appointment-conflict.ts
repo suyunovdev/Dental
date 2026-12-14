@@ -56,7 +56,7 @@ export async function assertNoAppointmentConflict(
 }
 
 // Prisma 7 pg adapteri 23P01 ni nested meta/cause sifatida o‘rashi mumkin.
-export function exclusionConflictKind(error: unknown): ConflictKind | null {
+function errorFragments(error: unknown): string {
   const fragments: string[] = [];
   const seen = new Set<object>();
   function walk(value: unknown, depth: number): void {
@@ -70,6 +70,15 @@ export function exclusionConflictKind(error: unknown): ConflictKind | null {
   }
   walk(error, 0);
   const all = fragments.join(' ');
+  return all;
+}
+
+export function isDatabaseDeadlock(error: unknown): boolean {
+  return errorFragments(error).includes('40P01');
+}
+
+export function exclusionConflictKind(error: unknown): ConflictKind | null {
+  const all = errorFragments(error);
   if (!all.includes('23P01')) return null;
   if (all.includes('appointment_doctor_no_overlap')) return 'doctor';
   if (all.includes('appointment_chair_no_overlap')) return 'chair';

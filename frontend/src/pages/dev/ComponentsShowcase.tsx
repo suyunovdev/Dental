@@ -27,7 +27,7 @@ export const ComponentsShowcase: React.FC = () => {
   const nowIso = new Date().toISOString();
 
   return (
-    <div style={{ padding: '24px', backgroundColor: '#f8fafc', minHeight: '100vh' }}>
+    <div style={{ padding: '24px', backgroundColor: 'var(--ant-color-bg-layout)', minHeight: '100vh' }}>
       <PageHeader
         title="Loyiha komponentlari vitrini"
         description="F-2 Dental loyihasi uchun umumiy komponentlar va ularning 4 holati"

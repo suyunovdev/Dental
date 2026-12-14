@@ -1,7 +1,7 @@
-import { Table, Tag, Typography } from 'antd';
-import dayjs from '@/lib/dayjs';
+import { Table, Typography } from 'antd';
+import dayjs, { CLINIC_TZ } from '@/lib/dayjs';
 import { usePatientAppointments, type Appointment } from '@/api/appointments';
-import { APPOINTMENT_STATUS_MAP } from '@/lib/labels';
+import { StatusTag } from '@/components';
 import { TabState } from './TabState';
 
 export function AppointmentsTab({ patientId }: { patientId: number }) {
@@ -22,7 +22,7 @@ export function AppointmentsTab({ patientId }: { patientId: number }) {
               dataIndex: 'startAt',
               render: (v: string, a) => (
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {dayjs(v).format('DD.MM.YYYY HH:mm')}–{dayjs(a.endAt).format('HH:mm')}
+                  {dayjs(v).tz(CLINIC_TZ).format('DD.MM.YYYY HH:mm')}–{dayjs(a.endAt).tz(CLINIC_TZ).format('HH:mm')}
                 </span>
               ),
             },
@@ -33,9 +33,7 @@ export function AppointmentsTab({ patientId }: { patientId: number }) {
               dataIndex: 'status',
               render: (s: Appointment['status'], a) => (
                 <>
-                  <Tag color={APPOINTMENT_STATUS_MAP[s].color}>
-                    {APPOINTMENT_STATUS_MAP[s].label}
-                  </Tag>
+                  <StatusTag type="appointment" value={s} />
                   {a.cancelReason && (
                     <Typography.Text type="secondary">{a.cancelReason}</Typography.Text>
                   )}

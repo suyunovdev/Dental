@@ -215,7 +215,11 @@ export function FilesTab({ patientId, canDelete }: { patientId: number; canDelet
                       <Button
                         onClick={() => openPdf(f)}
                         style={{ width: 160, height: 120 }}
-                        icon={<FilePdfOutlined style={{ fontSize: 32, color: '#B91C1C' }} />}
+                        icon={
+                          <FilePdfOutlined
+                            style={{ fontSize: 32, color: 'var(--ant-color-error)' }}
+                          />
+                        }
                         aria-label={`${f.originalName} ni ochish`}
                       />
                       {meta(f)}
