@@ -31,10 +31,10 @@
 | `TC-APT-005` | Ish vaqtidan tashqari (`08:30`, `17:45–18:15`, dam olish kuni) | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts`, `appointment-time.spec.ts` |
 | `TC-APT-006` | Ikki brauzerda bir vaqtda bir joyga yozish | Kritik | ✅ O'tdi (API) | Staging API: 201/409 `APPOINTMENT_DOCTOR_CONFLICT`, bazada 1 ta qabul qoladi (`t35-api-check.mjs`) |
 | `TC-APT-007` | Bekor qilingan qabul joyiga yozish | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts` |
-| `TC-APT-008` | Status o'tishlari va UI tugmalari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts`, `status-transitions.spec.ts`; UI tugmalar staging'da ko'riladi |
+| `TC-APT-008` | Status o'tishlari va UI tugmalari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts`, `status-transitions.spec.ts`; UI qismi staging'da ko'rilmoqda — 14.12, Diyorbek (2.1-band) |
 | `TC-APT-009` | Taqvimda band vaqtga sudrab ko'chirish | Yuqori | ✅ O'tdi | Brauzerda D&D va API: bandga 409, bo'shga 200, 08:30 tashqari 422 (`t35-api-check.mjs`, `staging-ui-t35.md`) |
 | `TC-APT-010` | Vaqt zonasi (`Asia/Tashkent`) bir xilligi | Kritik | ✅ O'tdi | Calendar, Queue, PatientCard va API `...T06:30:00.000Z` to'g'ri Toshkent vaqtida (`staging-ui-t35.md`) |
-| `TC-APT-011` | Shifokor (`DOCTOR`) roli cheklovlari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts` (`403`, faqat o'z qabullari) |
+| `TC-APT-011` | Shifokor (`DOCTOR`) roli cheklovlari | Kritik | ✅ O'tdi (API) | `appointments.e2e-spec.ts` (`403`, faqat o'z qabullari); brauzer qismi 14.12 — Diyorbek (2.1-band) |
 | `TC-APT-012` | Kassir (`CASHIER`) qabullar API'siga kirishi | Kritik | ✅ O'tdi | `appointments.e2e-spec.ts` (`403 FORBIDDEN`) |
 | `TC-APT-013` | Qabul vaqti va oralig'i validatsiyasi | Yuqori | ✅ O'tdi | `appointments.e2e-spec.ts`, `appointment-time.spec.ts` |
 | `TC-APT-014` | Qabulni ko'chirish va `reminderSentAt` | O'rta | ✅ O'tdi | `appointments.e2e-spec.ts` |
@@ -52,6 +52,26 @@
 | Xizmatlar (`catalog.md`) | `catalog.service.spec.ts` (6), `catalog.e2e-spec.ts` (3) | ✅ O'tdi |
 | Ish jadvali va kreslolar | `schedule.service.spec.ts` (11), `schedule-chairs.e2e-spec.ts` (4) | ✅ O'tdi |
 | Xatolar formati (`api.md` 2-bo'lim) | `errors.e2e-spec.ts` (8) | ✅ O'tdi |
+
+---
+
+### 2.1. Brauzer tekshiruvi — `TC-APT-008` va `TC-APT-011` (14.12, staging, ~10 daq)
+
+Staging: `https://dental.84-46-252-77.sslip.io` · Parollar: 14.12 dagi yangi staging parollari (chatga yozilmaydi).
+
+**TC-APT-008 — status o'tishlari va UI tugmalari** (rol: `RECEPTIONIST`, bugungi `SCHEDULED` qabul)
+- [ ] Navbat yoki Drawer'da "Keldi" bosish → qabul `ARRIVED` bo'ladi.
+- [ ] "Qaytarish" bosish → qabul yana `SCHEDULED` bo'ladi, UI darhol yangilanadi.
+- [ ] Sababsiz bekor qilishga urinish → `422 INVALID_STATUS_TRANSITION` va tushunarli xabar.
+- [ ] Sabab bilan bekor qilish → `CANCELLED` bo'ladi (joyga boshqa qabul yozish mumkin).
+- [ ] `CANCELLED` / `COMPLETED` qabulda action tugmalari ko'rinmaydi; API `/status` orqali `IN_PROGRESS` ga urinish → `422`.
+
+**TC-APT-011 — `DOCTOR` roli cheklovlari** (rol: `DOCTOR`, 2 ta shifokorning qabullari bor)
+- [ ] `GET /api/appointments` va `/calendar` da faqat o'z qabullari ko'rinadi.
+- [ ] Boshqa shifokor qabulini `GET /api/appointments/:id` bilan ochish → `403 FORBIDDEN`.
+- [ ] Yaratish (`POST`), tahrirlash (`PATCH`), `/status` va taqvimda sudrash → `403 FORBIDDEN`; UI'da bu imkoniyat/tugmalar yo'q.
+
+Natija: ⏳ kutilmoqda — Diyorbek to'ldiradi (o'tdi / o'tmadi + izoh).
 
 ---
 
