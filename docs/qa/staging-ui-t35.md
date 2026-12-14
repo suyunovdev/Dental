@@ -151,9 +151,16 @@ Topilgan xatolar (bo'lsa): **Issue № ____** — `__________________________`
 
 ## 6. Avtomatik API tekshiruvi (11.12.2026)
 
+```powershell
+# Parollar repo'ga yozilmaydi: faqat env o'zgaruvchilardan o'qiladi.
+# (qiymatni Ilyos ustoz shaxsan beradi)
+$env:STAGING_RECEPTIONIST_PASSWORD='<receptionist paroli>'
+$env:STAGING_ADMIN_PASSWORD='<admin paroli>'
+$env:STAGING_URL='https://dental.84-46-252-77.sslip.io'   # ixtiyoriy
+node docs/qa/t35-api-check.mjs
 ```
-node docs/qa/t35-api-check.mjs     # STAGING_URL ni env bilan almashtirsa bo'ladi
-```
+
+Parollar berilmasa skript darhol to'xtaydi va xabar chiqaradi.
 
 **Natija:** `10/10 PASS`. Skript nima qiladi:
 

@@ -1,8 +1,17 @@
 // T-35 staging API tekshiruvi: TC-APT-006 / 009 / 010 / 015
-// Ishlatish: node docs/qa/t35-api-check.mjs
+// Ishlatish (PowerShell):
+//   $env:STAGING_RECEPTIONIST_PASSWORD='...'; $env:STAGING_ADMIN_PASSWORD='...'; node docs/qa/t35-api-check.mjs
+// Parollar hech qachon faylga yozilmaydi: faqat env o'zgaruvchilardan o'qiladi.
 const BASE = process.env.STAGING_URL || 'https://dental.84-46-252-77.sslip.io';
 const API = `${BASE}/api`;
-const PWD = { receptionist: 'lGeU2TUKpHONZ9', admin: 'Dl6SGQSQH3cz22' };
+const PWD = {
+  receptionist: process.env.STAGING_RECEPTIONIST_PASSWORD,
+  admin: process.env.STAGING_ADMIN_PASSWORD,
+};
+if (!PWD.receptionist || !PWD.admin) {
+  console.error('STAGING_RECEPTIONIST_PASSWORD va STAGING_ADMIN_PASSWORD berilmagan');
+  process.exit(1);
+}
 
 const results = [];
 const log = (id, ok, text, extra) => {
