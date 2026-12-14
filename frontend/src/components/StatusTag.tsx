@@ -10,16 +10,8 @@ import {
   PAYMENT_METHOD_MAP,
   ROLE_MAP,
 } from '../lib/labels';
-import type {
-  AppointmentStatus,
-  ToothStatus,
-  VisitStatus,
-  PlanStatus,
-  PlanItemStatus,
-  PaymentType,
-  PaymentMethod,
-  Role,
-} from '../lib/labels';
+import type { StatusMeta } from '../lib/labels';
+import { useTone } from '../lib/useTone';
 
 export type StatusType =
   | 'appointment'
@@ -39,6 +31,19 @@ export interface StatusTagProps {
   style?: React.CSSProperties;
 }
 
+const MAPS: Record<StatusType, Record<string, StatusMeta & { code?: string }>> = {
+  appointment: APPOINTMENT_STATUS_MAP,
+  tooth: TOOTH_STATUS_MAP,
+  visit: VISIT_STATUS_MAP,
+  plan: PLAN_STATUS_MAP,
+  planItem: PLAN_ITEM_STATUS_MAP,
+  paymentType: PAYMENT_TYPE_MAP,
+  paymentMethod: PAYMENT_METHOD_MAP,
+  role: ROLE_MAP,
+};
+
+const UNKNOWN = { textColor: '#4B5563', bgColor: '#F3F4F6', borderColor: '#D1D5DB' };
+
 /**
  * Loyihadagi barcha status va turlarni yagona ko'rinishda ko'rsatuvchi Tag komponenti
  * Ranglar va o'zbekcha nomlar Sanjarning tokenlari (docs/dizayn/tokenlar.md) va labels.ts dan olinadi
@@ -50,102 +55,20 @@ export const StatusTag: React.FC<StatusTagProps> = ({
   className,
   style,
 }) => {
-  let label: string = value;
-  let textColor: string = '#4B5563';
-  let bgColor: string = '#F3F4F6';
-  let borderColor: string = '#D1D5DB';
-
-  switch (type) {
-    case 'appointment': {
-      const meta = APPOINTMENT_STATUS_MAP[value as AppointmentStatus];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'tooth': {
-      const meta = TOOTH_STATUS_MAP[value as ToothStatus];
-      if (meta) {
-        label = showCode && meta.code !== '—' ? `${meta.code} · ${meta.label}` : meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'visit': {
-      const meta = VISIT_STATUS_MAP[value as VisitStatus];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'plan': {
-      const meta = PLAN_STATUS_MAP[value as PlanStatus];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'planItem': {
-      const meta = PLAN_ITEM_STATUS_MAP[value as PlanItemStatus];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'paymentType': {
-      const meta = PAYMENT_TYPE_MAP[value as PaymentType];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'paymentMethod': {
-      const meta = PAYMENT_METHOD_MAP[value as PaymentMethod];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-    case 'role': {
-      const meta = ROLE_MAP[value as Role];
-      if (meta) {
-        label = meta.label;
-        textColor = meta.textColor || meta.color;
-        bgColor = meta.bgColor;
-        borderColor = meta.borderColor;
-      }
-      break;
-    }
-  }
+  const tone = useTone();
+  const meta = MAPS[type][value];
+  const colors = tone.status(meta ?? UNKNOWN);
+  const withCode = showCode && meta?.code && meta.code !== '—';
+  const label = meta ? (withCode ? `${meta.code} · ${meta.label}` : meta.label) : value;
 
   return (
     <Tag
       className={className}
       style={{
         borderRadius: 4,
-        color: textColor,
-        backgroundColor: bgColor,
-        borderColor: borderColor,
+        color: colors.color,
+        backgroundColor: colors.background,
+        borderColor: colors.borderColor,
         fontWeight: 500,
         ...style,
       }}

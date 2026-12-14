@@ -1,4 +1,5 @@
-import type { ThemeConfig } from 'antd';
+import { theme as antdTheme, type MappingAlgorithm, type ThemeConfig } from 'antd';
+import { DARK_SURFACE } from '@/lib/tone';
 
 /**
  * Dental platformasi (F-2) — Ant Design 6 temasi va Sanjarning dizayn tokenlari
@@ -95,4 +96,75 @@ export const getClinicTheme = (isTablet = false): ThemeConfig => ({
   },
 });
 
-export const theme: ThemeConfig = getClinicTheme();
+/**
+ * darkAlgorithm asosiy va semantik ranglarni yana to'qlashtiradi (#2CB5A5 → #289D8F), natijada
+ * matn kontrasti yetmay qoladi. Shuning uchun tanlangan qiymatlar algoritmdan keyin qaytariladi.
+ */
+const keepSeedColors: MappingAlgorithm = (seed, map) => ({
+  ...map!,
+  colorPrimary: seed.colorPrimary,
+  colorPrimaryText: seed.colorPrimary,
+  colorSuccess: seed.colorSuccess,
+  colorSuccessText: seed.colorSuccess,
+  colorWarning: seed.colorWarning,
+  colorWarningText: seed.colorWarning,
+  colorError: seed.colorError,
+  colorErrorText: seed.colorError,
+  colorInfo: seed.colorInfo,
+  colorInfoText: seed.colorInfo,
+  colorLink: seed.colorInfo,
+});
+
+/**
+ * Qorong'i rejim. Yorug' temaning o'lcham, shrift va radiuslari o'zgarmaydi, faqat ranglar almashadi.
+ * Asosiy rang ochroq zumrad: u to'q fonda matn (havola, faol menyu) sifatida ham o'qilishi kerak,
+ * shuning uchun asosiy tugmada oq emas, to'q yozuv turadi.
+ */
+export const getDarkClinicTheme = (isTablet = false): ThemeConfig => {
+  const light = getClinicTheme(isTablet);
+  const elevated = '#1A2529';
+  const border = '#34444A';
+  const borderSoft = '#243236';
+  const selectedBg = '#12302E';
+  const onAccent = '#04211E';
+
+  return {
+    algorithm: [antdTheme.darkAlgorithm, keepSeedColors],
+    token: {
+      ...light.token,
+      colorPrimary: '#2CB5A5',
+      colorPrimaryHover: '#4CCBBC',
+      colorPrimaryActive: '#23978A',
+      colorPrimaryBg: selectedBg,
+      colorSuccess: '#4ADE80',
+      colorSuccessBg: '#12291C',
+      colorWarning: '#FBBF24',
+      colorWarningBg: '#2C2410',
+      colorError: '#F87171',
+      colorErrorBg: '#301A1C',
+      colorInfo: '#38BDF8',
+      colorInfoBg: '#11293A',
+
+      colorText: '#E6EDEC',
+      colorTextSecondary: '#A9B7B8',
+      colorTextTertiary: '#8C9C9E',
+      colorTextDisabled: '#64757A',
+      colorTextPlaceholder: '#8C9C9E',
+      colorBorder: border,
+      colorBorderSecondary: borderSoft,
+      colorBgLayout: '#0B1214',
+      colorBgContainer: DARK_SURFACE,
+      colorBgElevated: elevated,
+      colorBgSpotlight: '#2F3F45',
+      colorFillAlter: '#172226',
+    },
+    components: {
+      ...light.components,
+      Layout: { siderBg: DARK_SURFACE, headerBg: DARK_SURFACE, bodyBg: '#0B1214' },
+      Menu: { itemSelectedBg: selectedBg, itemSelectedColor: '#4CCBBC' },
+      Table: { headerBg: '#172226', headerColor: '#A9B7B8', borderColor: borderSoft },
+      Modal: { ...light.components?.Modal, headerBg: elevated },
+      Button: { ...light.components?.Button, primaryColor: onAccent, dangerColor: '#2B0A0A' },
+    },
+  };
+};

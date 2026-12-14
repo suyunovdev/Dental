@@ -36,9 +36,13 @@ import { formatPhone, getAge } from '../../lib/format';
 import type { Role } from '../../lib/labels';
 import { useTableParams } from '../../lib/useTableParams';
 import { useTablet } from '../../lib/useTablet';
+import { useTone } from '../../lib/useTone';
 import { PatientFormModal } from './PatientFormModal';
 
 const { Text } = Typography;
+
+/** Allergiya belgisi (tokenlar.md: xato / diqqat ranglari) */
+const ALLERGY = { textColor: '#B91C1C', bgColor: '#FEF2F2', borderColor: '#FCA5A5' };
 
 export interface PatientsPageProps {
   currentUserRole: Role; // Majburiy prop (xavfsizlik va aniq rollar boshqaruvi uchun)
@@ -61,6 +65,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
 }) => {
   const { token } = theme.useToken();
   const isTablet = useTablet();
+  const tone = useTone();
   const actionSize = isTablet ? 'large' : 'small';
   const controlSize = isTablet ? 'large' : 'middle';
   const { page, pageSize, search, setPage, setPageSize, setSearch } = useTableParams({
@@ -78,7 +83,10 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
   // Rollar bo'yicha ruxsatlar (api.md 4.4)
   const isAdmin = currentUserRole === 'ADMIN';
   const canCreatePatient = currentUserRole === 'ADMIN' || currentUserRole === 'RECEPTIONIST';
-  const canEditPatient = currentUserRole === 'ADMIN' || currentUserRole === 'RECEPTIONIST' || currentUserRole === 'DOCTOR';
+  const canEditPatient =
+    currentUserRole === 'ADMIN' ||
+    currentUserRole === 'RECEPTIONIST' ||
+    currentUserRole === 'DOCTOR';
 
   // 300 ms debounce qidiruv
   useEffect(() => {
@@ -182,9 +190,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             <Tooltip title={`Allergiya: ${record.allergies}`}>
               <Tag
                 style={{
-                  color: '#B91C1C',
-                  backgroundColor: '#FEF2F2',
-                  borderColor: '#FCA5A5',
+                  ...tone.status(ALLERGY),
                   borderRadius: 4,
                   fontSize: 11,
                   display: 'inline-flex',
@@ -251,26 +257,18 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       align: 'right',
       render: (_, record: Patient) => (
         <Space onClick={(e) => e.stopPropagation()}>
-          <Button
-            size={actionSize}
-            type="link"
-            onClick={() => handleRowClick(record)}
-          >
+          <Button size={actionSize} type="link" onClick={() => handleRowClick(record)}>
             Ochish
           </Button>
 
           {canEditPatient && (
-            <Button
-              size={actionSize}
-              type="text"
-              onClick={(e) => handleEdit(record, e)}
-            >
+            <Button size={actionSize} type="text" onClick={(e) => handleEdit(record, e)}>
               Tahrirlash
             </Button>
           )}
 
-          {isAdmin && (
-            record.isArchived ? (
+          {isAdmin &&
+            (record.isArchived ? (
               <ConfirmButton
                 title="Bemor arxivdan chiqarilsinmi?"
                 description={`${record.fullName} faol bemorlar ro'yxatiga qaytariladi.`}
@@ -296,8 +294,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
               >
                 Arxiv
               </ConfirmButton>
-            )
-          )}
+            ))}
         </Space>
       ),
     },
@@ -309,10 +306,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       <PageHeader
         title="Bemorlar"
         description="Klinika bemorlari ro'yxati, qidiruv va kartani boshqarish"
-        breadcrumbs={[
-          { title: 'Asosiy', href: '/' },
-          { title: 'Bemorlar' },
-        ]}
+        breadcrumbs={[{ title: 'Asosiy', href: '/' }, { title: 'Bemorlar' }]}
         extra={
           canCreatePatient ? (
             <Button
@@ -341,7 +335,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
           <div style={{ flex: '1 1 320px', maxWidth: 480 }}>
             <Input
               size={controlSize}
-              prefix={<SearchOutlined style={{ color: '#9CA3AF' }} />}
+              prefix={<SearchOutlined style={{ color: 'var(--ant-color-text-tertiary)' }} />}
               placeholder="Bemor F.I.O yoki telefon raqami bo'yicha qidirish..."
               allowClear
               value={searchInput}
@@ -376,7 +370,11 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         <Card style={{ borderRadius: 8 }}>
           <ErrorState
             title="Bemorlar ro'yxatini yuklab bo'lmadi"
-            message={error instanceof Error ? error.message : "Bemorlar ro'yxatini yuklashda kutilmagan xatolik yuz berdi"}
+            message={
+              error instanceof Error
+                ? error.message
+                : "Bemorlar ro'yxatini yuklashda kutilmagan xatolik yuz berdi"
+            }
             onRetry={() => refetch()}
           />
         </Card>
@@ -395,11 +393,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             }
             action={
               canCreatePatient ? (
-                <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={handleCreate}
-                >
+                <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
                   Yangi bemor qo'shish
                 </Button>
               ) : undefined

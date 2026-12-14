@@ -1,0 +1,81 @@
+/* react-big-calendar o'z CSS'ida oq fon va och chiziqlarni qattiq yozgan. Yorug' rejimga tegilmaydi. */
+[data-theme='dark'] .rbc-calendar {
+  --rbc-line: #2b3a3f;
+  --rbc-line-soft: #1d292d;
+  color: var(--ant-color-text);
+}
+
+[data-theme='dark'] .rbc-time-view,
+[data-theme='dark'] .rbc-time-view .rbc-allday-cell,
+[data-theme='dark'] .rbc-header,
+[data-theme='dark'] .rbc-header + .rbc-header,
+[data-theme='dark'] .rbc-day-bg + .rbc-day-bg,
+[data-theme='dark'] .rbc-timeslot-group,
+[data-theme='dark'] .rbc-time-header.rbc-overflowing,
+[data-theme='dark'] .rbc-time-header-content,
+[data-theme='dark'] .rbc-time-header-content > .rbc-row.rbc-row-resource,
+[data-theme='dark'] .rbc-time-content,
+[data-theme='dark'] .rbc-time-content > * + * > *,
+[data-theme='dark'] .rbc-time-column .rbc-timeslot-group {
+  border-color: var(--rbc-line);
+}
+
+[data-theme='dark'] .rbc-day-slot .rbc-time-slot {
+  border-color: var(--rbc-line-soft);
+}
+
+[data-theme='dark'] .rbc-time-header-gutter,
+[data-theme='dark'] .rbc-time-gutter {
+  background-color: var(--ant-color-bg-container);
+}
+
+/* Kutubxona bu ustun chegaralarini oq qilib yozadi */
+[data-theme='dark'] .rbc-time-header-gutter,
+[data-theme='dark'] .rbc-time-gutter,
+[data-theme='dark'] .rbc-time-content > .rbc-time-gutter {
+  border-color: var(--rbc-line);
+}
+
+[data-theme='dark'] .rbc-today {
+  background-color: #12262a;
+}
+
+[data-theme='dark'] .rbc-header > a,
+[data-theme='dark'] .rbc-label {
+  color: var(--ant-color-text-secondary);
+}
+
+[data-theme='dark'] .rbc-toolbar button {
+  color: var(--ant-color-text);
+  border-color: var(--ant-color-border);
+}
+
+[data-theme='dark'] .rbc-toolbar button:hover,
+[data-theme='dark'] .rbc-toolbar button:focus {
+  color: var(--ant-color-text);
+  background-color: #223136;
+  border-color: var(--ant-color-border);
+}
+
+[data-theme='dark'] .rbc-toolbar button:active,
+[data-theme='dark'] .rbc-toolbar button.rbc-active,
+[data-theme='dark'] .rbc-toolbar button.rbc-active:hover,
+[data-theme='dark'] .rbc-toolbar button.rbc-active:focus {
+  color: #4ccbbc;
+  background-color: #12302e;
+  border-color: #2cb5a5;
+  box-shadow: none;
+}
+
+[data-theme='dark'] .rbc-current-time-indicator {
+  background-color: #f87171;
+}
+
+[data-theme='dark'] .rbc-slot-selection {
+  background-color: rgba(44, 181, 165, 0.35);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .rbc-addons-dnd .rbc-addons-dnd-resize-ns-icon {
+  border-color: currentcolor;
+}

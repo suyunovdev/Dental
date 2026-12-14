@@ -1,0 +1,29 @@
+# Test-keyslar: Qabul moduli (`appointments`)
+
+Manba: [docs/arxitektura.md](../../arxitektura.md) (7.1, 9-bo'limlar), [docs/api.md](../../api.md) (4.3, 4.6-bo'limlar), [docs/tz/diyorbek-qa-devops.md](../../tz/diyorbek-qa-devops.md) (T-35).
+
+| ID | Sarlavha | Rol | Oldingi shart | Qadamlar | Kutilgan natija | Ustuvorlik |
+| --- | --- | --- | --- | --- | --- | --- |
+| `TC-APT-001` | Yangi qabulga yozish (ijobiy) | `RECEPTIONIST` | Faol bemor, shifokor (ish jadvali 09:00–18:00) va kreslo mavjud | 1. `/calendar` (yoki `POST /api/appointments`) da ertangi ish vaqtiga (masalan, 10:00–10:30) bemor, shifokor va kreslo tanlab saqlash | `201 Created`, `status: SCHEDULED`, qabul taqvimda va bemor kartasida ko'rinadi | Kritik |
+| `TC-APT-002` | Chegaralar tegib turgan qabullar | `RECEPTIONIST` | Shifokorda 10:00–10:30 qabul bor | 1. Xuddi shu shifokor va kresloga 10:30–11:00 oralig'iga yangi qabul yozish | `201 Created`, chegaralar ustma-ust tushmagani uchun ruxsat etiladi | Yuqori |
+| `TC-APT-003` | Bir shifokorga bir vaqtda ikkinchi qabul | `RECEPTIONIST` | Shifokorda 10:00–10:30 qabul bor | 1. Xuddi shu shifokorga 10:15–10:45 oralig'iga boshqa bemorni yozish | `409 CONFLICT` (`APPOINTMENT_DOCTOR_CONFLICT`), xabar: `"Shifokor bu vaqtda band"`, `details.conflictWith` qaytadi | Kritik |
+| `TC-APT-004` | Bir kreslo, ikki shifokor, bir vaqt | `RECEPTIONIST` | Shifokor-1 da `Kreslo 1` da 10:00–10:30 qabul bor | 1. Shifokor-2 ga xuddi shu 10:00–10:30 vaqtga `Kreslo 1` ni tanlab qabul yozish | `409 CONFLICT` (`APPOINTMENT_CHAIR_CONFLICT`), xabar: `"Kreslo bu vaqtda band"` | Kritik |
+| `TC-APT-005` | Ish vaqtidan tashqari va dam olish kuni | `RECEPTIONIST` | Shifokor jadvali Dush–Jum 09:00–18:00, Yakshanba dam | 1. 08:30–09:00 ga yozish<br>2. 17:45–18:15 ga yozish<br>3. Yakshanba kuniga yozish | Barchasida `422 OUTSIDE_WORKING_HOURS` ("Shifokorning ish vaqtidan tashqari") | Yuqori |
+| `TC-APT-006` | Ikki brauzerda bir vaqtda bir joyga yozish | `RECEPTIONIST` × 2 | Bo'sh 11:00–11:30 vaqt | 1. Ikki brauzerda (yoki parallel `Promise.all` so'rovi bilan) aynan bir xil shifokor/vaqtga bir soniyada yuborish | Bitta so'rov `201 Created` o'tadi, ikkinchisiga `409` to'qnashuv sababi chiqadi (DB `23P01` himoyasi) | Kritik |
+| `TC-APT-007` | Bekor qilingan qabul joyiga yozish | `RECEPTIONIST` | 10:00–10:30 qabul `CANCELLED` (yoki `NO_SHOW`) qilingan | 1. Xuddi shu shifokor va kresloga 10:00–10:30 ga yangi qabul yozish | `201 Created`, bekor qilingan qabul joyi bo'shagan hisoblanadi | Yuqori |
+| `TC-APT-008` | Status o'tishlari va UI tugmalari | `RECEPTIONIST` | Bugungi `SCHEDULED` qabul | 1. Navbat/Drawer da "Keldi" bosish (`ARRIVED`)<br>2. "Qaytarish" (`SCHEDULED`)<br>3. Sababsiz bekor qilishga urinish<br>4. Sabab bilan bekor qilish (`CANCELLED`)<br>5. `CANCELLED` / `COMPLETED` qabulda tugmalar yo'qligini va API `/status` da `IN_PROGRESS` ga urinishni tekshirish | Ruxsat etilgan o'tishlar bir bosishda ishlaydi; sababsiz `CANCELLED` va taqiqlangan o'tishlar `422 INVALID_STATUS_TRANSITION`; yakuniy statuslarda action tugmalari yo'q | Kritik |
+| `TC-APT-009` | Taqvimda band vaqtga sudrab ko'chirish | `RECEPTIONIST` | 10:00–10:30 va 11:00–11:30 qabullar bor | 1. `/calendar` da 10:00 qabulni sudrab 11:00 ustiga (yoki ish vaqtidan tashqariga) tashlash | Xato xabari (`"Shifokor bu vaqtda band..."`) chiqadi va kartochka asl 10:00 joyiga qaytadi | Yuqori |
+| `TC-APT-010` | Vaqt zonasi (`Asia/Tashkent`) bir xilligi | `RECEPTIONIST` | Qabul Toshkent vaqti bilan `10:00` (`05:00Z`) ga yozilgan | 1. Qabul vaqtini `/calendar`, `/queue` va `/patients/:id` (Qabullar tabi) da solishtirish | Hamma joyda bir xil `10:00` ko'rinadi | Kritik |
+| `TC-APT-011` | Shifokor (`DOCTOR`) roli cheklovlari | `DOCTOR` | 2 ta shifokorning qabullari bor | 1. `GET /api/appointments` va `/calendar` da qabullarni ko'rish<br>2. Boshqa shifokorning qabulini `GET /api/appointments/:id` bilan ochish<br>3. `POST`, `PATCH`, `/status` va taqvimda sudrashga urinish | Faqat o'z qabullari ko'rinadi; boshqa shifokorniki `403 FORBIDDEN`; yaratish, ko'chirish va sudrash imkoniyati/ruxsati yo'q (`403 FORBIDDEN`) | Kritik |
+| `TC-APT-012` | Kassir (`CASHIER`) qabullar API'siga kirishi | `CASHIER` | `cashier` sifatida kirgan | 1. `GET /api/appointments`, `POST /api/appointments`, `GET /api/patients/1/appointments` ga murojaat qilish | Barchasi `403 FORBIDDEN` qaytaradi | Kritik |
+| `TC-APT-013` | Qabul vaqti va oralig'i validatsiyasi | `RECEPTIONIST` | Tizimga kirgan | 1. 5 daq, 12 daq, 245 daq davomiylik yuborish<br>2. Kecha va 91 kundan keyingi sanaga yozish<br>3. `GET /api/appointments` da 32 kunlik oraliq so'rash | 1–2: `422 INVALID_APPOINTMENT_TIME`; 3: `400 INVALID_DATE_RANGE` | Yuqori |
+| `TC-APT-014` | Qabulni ko'chirish (`PATCH`) va `reminderSentAt` | `RECEPTIONIST` | Ertangi kunga `SCHEDULED` qabul (`reminderSentAt` to'lgan) | 1. `PATCH /api/appointments/:id` bilan qabulni indinga ko'chirish<br>2. `COMPLETED` qabulni `PATCH` qilishga urinish | 1: `200 OK`, `reminderSentAt = null` ga tozalanadi<br>2: `422 INVALID_STATUS_TRANSITION` | O'rta |
+| `TC-APT-015` | "1 daqiqada yozish" tezlik me'yori | `RECEPTIONIST` | Staging yoki lokal UI ochiq | 1. `/calendar` va `/queue` dan yangi qabul yozishni sekundomer bilan 5 marta o'lchash | Har bir urinishda o'rtacha vaqt `≤ 60` soniya | Yuqori |
+
+## Test natijalari
+
+| Keys | Sana | Muhit | Commit | Natija |
+| --- | --- | --- | --- | --- |
+| `TC-APT-001..005`, `007..008`, `011..014` | 04.12.2026 | e2e + unit (lokal) | `feature/T-35-qabul-testlari` | ✅ O'tdi — `appointments.e2e-spec.ts` (7 e2e) va `appointments/*.spec.ts` (34 unit) |
+| `TC-APT-006`, `007` (DB `23P01`) | — | staging / PostgreSQL | — | ⏳ Staging'da `appointment-conflict.integration.mjs` va 2 brauzer bilan tekshiriladi |
+| `TC-APT-009`, `010`, `015` (UI / 1 daq) | — | staging UI | — | ⏳ Staging brauzerda drag-drop, TZ va 5× sekundomer bilan tekshiriladi |

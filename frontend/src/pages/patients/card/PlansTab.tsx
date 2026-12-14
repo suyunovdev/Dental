@@ -13,7 +13,6 @@ import {
   Popconfirm,
   Select,
   Table,
-  Tag,
   Typography,
 } from 'antd';
 import { MoreOutlined, PlusOutlined } from '@ant-design/icons';
@@ -30,9 +29,8 @@ import {
   type TreatmentPlan,
 } from '@/api/plans';
 import { usePatientVisits } from '@/api/visits';
-import { MoneyText } from '@/components';
+import { MoneyText, StatusTag } from '@/components';
 import { ALL_TEETH } from '@/features/tooth-chart/fdi';
-import { PLAN_ITEM_STATUS_MAP, PLAN_STATUS_MAP } from '@/lib/labels';
 import { TabState } from './TabState';
 
 interface ItemForm {
@@ -134,9 +132,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
         title={
           <Flex gap={8} align="center" wrap>
             <span>{plan.title}</span>
-            <Tag color={PLAN_STATUS_MAP[plan.status].color}>
-              {PLAN_STATUS_MAP[plan.status].label}
-            </Tag>
+            <StatusTag type="plan" value={plan.status} />
             <Typography.Text type="secondary" style={{ fontWeight: 400 }}>
               {plan.doctor.fullName} · {dayjs(plan.createdAt).format('DD.MM.YYYY')}
             </Typography.Text>
@@ -241,11 +237,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
                     title: 'Holat',
                     dataIndex: 'status',
                     width: 120,
-                    render: (s: PlanItem['status']) => (
-                      <Tag color={PLAN_ITEM_STATUS_MAP[s].color}>
-                        {PLAN_ITEM_STATUS_MAP[s].label}
-                      </Tag>
-                    ),
+                    render: (s: PlanItem['status']) => <StatusTag type="planItem" value={s} />,
                   },
                   ...(editable
                     ? [

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Flex, Segmented, Tooltip, Typography } from 'antd';
 import type { ToothState } from '@/api/visits';
 import { TOOTH_STATUS_MAP } from '@/lib/labels';
+import { useTone } from '@/lib/useTone';
 import { PERMANENT_ROWS, PRIMARY_ROWS } from './fdi';
 
 interface Props {
@@ -15,12 +16,14 @@ interface Props {
 /** FDI tish formulasi: doimiy 11–48 / sut 51–85, 9 holat rang va kod bilan (T-41) */
 export default function ToothChart({ teeth, selected, onSelect, size = 40 }: Props) {
   const [dentition, setDentition] = useState<'permanent' | 'primary'>('permanent');
+  const tone = useTone();
   const byTooth = new Map(teeth.map((t) => [t.toothNumber, t]));
   const rows = dentition === 'permanent' ? PERMANENT_ROWS : PRIMARY_ROWS;
 
   const tooth = (n: number) => {
     const state = byTooth.get(n);
     const meta = TOOTH_STATUS_MAP[state?.status ?? 'HEALTHY'];
+    const colors = tone.status(meta);
     const active = selected === n;
     return (
       <Tooltip
@@ -38,16 +41,16 @@ export default function ToothChart({ teeth, selected, onSelect, size = 40 }: Pro
             width: size,
             height: size + 8,
             borderRadius: 8,
-            border: `${active ? 3 : 1}px solid ${active ? '#0F766E' : (meta.borderColor ?? '#D1D5DB')}`,
-            background: meta.bgColor,
-            color: meta.textColor,
+            border: `${active ? 3 : 1}px solid ${active ? 'var(--ant-color-primary)' : colors.borderColor}`,
+            background: colors.background,
+            color: colors.color,
             cursor: onSelect ? 'pointer' : 'default',
             padding: 0,
             lineHeight: 1.1,
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          <div style={{ fontSize: 11, opacity: 0.7 }}>{n}</div>
+          <div style={{ fontSize: 11, opacity: 0.85 }}>{n}</div>
           <div style={{ fontWeight: 700, fontSize: 13 }}>{meta.code}</div>
         </button>
       </Tooltip>
@@ -70,7 +73,13 @@ export default function ToothChart({ teeth, selected, onSelect, size = 40 }: Pro
           {rows.map((row, i) => (
             <Flex key={i} gap={4} justify="center">
               {row.slice(0, row.length / 2).map(tooth)}
-              <div style={{ width: 12, borderLeft: '2px dashed #D1D5DB', margin: '0 4px' }} />
+              <div
+                style={{
+                  width: 12,
+                  borderLeft: '2px dashed var(--ant-color-border)',
+                  margin: '0 4px',
+                }}
+              />
               {row.slice(row.length / 2).map(tooth)}
             </Flex>
           ))}
@@ -86,9 +95,9 @@ export default function ToothChart({ teeth, selected, onSelect, size = 40 }: Pro
                 padding: '0 4px',
                 marginRight: 4,
                 borderRadius: 4,
-                background: m.bgColor,
-                color: m.textColor,
-                border: `1px solid ${m.borderColor ?? '#D1D5DB'}`,
+                background: tone.status(m).background,
+                color: tone.status(m).color,
+                border: `1px solid ${tone.status(m).borderColor}`,
                 textAlign: 'center',
                 fontWeight: 700,
               }}

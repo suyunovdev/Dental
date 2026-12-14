@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { PrismaService } from '../dist/prisma/prisma.service.js';
 import { AppointmentsService } from '../dist/appointments/appointments.service.js';
-import { exclusionConflictKind } from '../dist/appointments/appointment-conflict.js';
+import { exclusionConflictKind, isDatabaseDeadlock } from '../dist/appointments/appointment-conflict.js';
 import { tashkentDay, tashkentWeekdayAndMinute } from '../dist/appointments/appointment-time.js';
 import { AppointmentStatus, Role } from '../dist/generated/prisma/client.js';
 import { NestFactory } from '@nestjs/core';
@@ -94,6 +94,36 @@ try {
     'PostgreSQL exclusion constraint parallel INSERT ni himoya qiladi');
   const dbFailure = databaseRace.find((result) => result.status === 'rejected');
   assert.equal(exclusionConflictKind(dbFailure.reason), 'doctor');
+
+  // Qarama-qarshi tartibda advisory lock olish PostgreSQL'da haqiqiy 40P01 beradi.
+  const lockA = 173001;
+  const lockB = 173002;
+  const aReady = Promise.withResolvers();
+  const bReady = Promise.withResolvers();
+  const left = prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockA})`;
+    aReady.resolve();
+    await bReady.promise;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockB})`;
+  });
+  const right = prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockB})`;
+    bReady.resolve();
+    await aReady.promise;
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(${lockA})`;
+  });
+  const deadlock = await Promise.allSettled([left, right]);
+  const failed = deadlock.filter((result) => result.status === 'rejected');
+  assert.equal(failed.length, 1, 'PostgreSQL deadlock bitta tranzaksiyani bekor qiladi');
+  assert.equal(isDatabaseDeadlock(failed[0].reason), true, 'Prisma ichidagi 40P01 aniqlanadi');
+  let attempts = 0;
+  const retried = await service.withConflictMapping(doctors[0].id, null, future, end,
+    undefined, async () => {
+      if (attempts++ === 0) throw failed[0].reason;
+      return 'recovered';
+    });
+  assert.equal(retried, 'recovered');
+  assert.equal(attempts, 2, 'yangi tranzaksiya bilan bir marta qayta urinadi');
 
   const today = tashkentDay(new Date());
   const todayStart = new Date(`${today}T05:00:00Z`);
