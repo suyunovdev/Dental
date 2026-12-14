@@ -150,6 +150,13 @@ async function main() {
   const pid1 = patients[0].id;
   const pid2 = patients[1]?.id ?? patients[0].id;
   const made = [];
+  // Xato bo'lsa ham yaratilgan qabullar bekor qilinadi (catch ichida chaqiriladi)
+  cleanupFn = async () => {
+    for (const apptId of made) {
+      await api('POST', `/appointments/${apptId}/status`, rec, { status: 'CANCELLED' }).catch(() => null);
+    }
+    console.log(`cleanup: ${made.length} ta test qabuli CANCELLED qilindi`);
+  };
 
   const create = (token, minute, opts = {}) => api('POST', '/appointments', token, {
     patientId: opts.patientId ?? pid1,
@@ -234,14 +241,18 @@ async function main() {
     `create vaqtlari: ${times.join(', ')} ms (maks ${Math.max(...times)} ms)`);
 
   // --- tozalash: test qabullarini bekor qilish ---
-  for (const apptId of made) {
-    await api('POST', `/appointments/${apptId}/status`, rec, { status: 'CANCELLED' }).catch(() => null);
-  }
-  console.log(`cleanup: ${made.length} ta test qabuli CANCELLED qilindi`);
+  await cleanupFn();
+  cleanupFn = null;
 
   const failed = results.filter((r) => !r.ok).length;
   console.log(`\nXULOSA: ${results.length - failed}/${results.length} PASS`);
   process.exitCode = failed ? 1 : 0;
 }
 
-main().catch((e) => { console.error('XATO:', e.message); process.exitCode = 1; });
+let cleanupFn = null;
+
+main().catch(async (e) => {
+  if (cleanupFn) { try { await cleanupFn(); } catch { /* ignore */ } cleanupFn = null; }
+  console.error('XATO:', e.message);
+  process.exitCode = 1;
+});
