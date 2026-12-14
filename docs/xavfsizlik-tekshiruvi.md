@@ -1,6 +1,6 @@
 # Xavfsizlik tekshiruvi hisoboti (T-58)
 
-**Tekshirilgan sana:** 2026-12-04
+**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-14, T-58 PR #53)
 **Asos:** [docs/arxitektura.md](arxitektura.md) (10-bo'lim) va [docs/tz/muhammadyusuf-backend-2.md](tz/muhammadyusuf-backend-2.md) (T-58).
 
 ---
@@ -33,7 +33,7 @@
 | Bemor, tashrif, tish holati, fayl, to'lov, xodim va katalog o'zgarishlari `AuditLog` ga yoziladi | ✅ | Barcha modullar `AuditService.log()` yoki tranzaksiya ichidagi `tx.auditLog.create()` dan foydalanadi |
 | `GET /api/audit-logs` (faqat `ADMIN`, sahifalangan, yangisi birinchi) | ✅ | T-58 da `AuditController` (`backend/src/audit/audit.controller.ts`) qo'shildi |
 | Loglarda parol, token, hash yashiriladi | ✅ | `AuditService` (`password\|hash\|token\|secret` → `[REDACTED]`) |
-| Telegram bot xatolarida bot tokeni yashiriladi | ⚠️ | `main` da tuzatilmoqda: **PR #48** (`fix/T-56-telegram-log-token`, CI 3/3 yashil, review/merge kutilmoqda) |
+| Telegram bot xatolarida bot tokeni yashiriladi | ✅ | **PR #48** (`fix/T-56-telegram-log-token`) merge qilindi (`8d7a24d`), xato matnidan token yashiriladi; e2e testlarda bot o'chirilgan (**PR #51**) |
 
 ## 4. Fayllar
 
@@ -50,9 +50,32 @@
 | `dangerouslySetInnerHTML` va `localStorage` da token yo'q | ✅ | `frontend/src/` bo'yicha tekshirildi (0 ta topildi) |
 | Repoda `.env`, parol yoki kalit yo'q (faqat `.env.example`) | ✅ | `git ls-files` tekshirildi: faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` |
 
-## 6. `npm audit --omit=dev` natijasi (2026-12-04)
+## 6. `npm audit --omit=dev` natijasi (2026-12-14 da yangilandi)
 
-`backend/` ichida `npm audit --omit=dev` ishga tushirildi — 6 ta zaiflik ko'rsatildi (barchasi tranzitiv bog'liqliklarda):
-- **`cross-spawn` (`7.0.0 - 7.0.6`, critical):** Windows'da batch fayl chaqirishga oid (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`). Production server Linux Docker konteynerida ishlaydi; `npm audit fix` bilan yangilash mumkin.
-- **`effect` (`<=3.22.0`, high, `@prisma/config` → `prisma` orqali):** ReDoS; `prisma` 7.x bilan keladi (`audit fix --force` `prisma@6` ga tushirib yuborishi mumkin, shuning uchun `prisma@7` saqlandi — tashqi foydalanuvchi regex'i bilan ishlatilmaydi).
-- **`uuid` (`<11.1.1`, moderate, `exceljs` orqali):** `exceljs@4.4.0` bog'liqligi; biz to'g'ridan-to'g'ri `node:crypto` `randomUUID()` ishlatamiz.
+**Birinchi tekshiruv (2026-12-04):** 6 ta zaiflik (barchasi tranzitiv bog'liqliklarda), 1 ta critical — `cross-spawn`.
+
+**Tuzatish (T-58, PR #53):** `backend/` ichida `npm audit fix` (majburiy `--force` siz) ishga tushirildi — `cross-spawn`
+`7.0.6` → `7.1.2` ga yangilandi, **critical zaiflik qolmadi**. `package-lock.json` shu PR tarkibida.
+
+**Hozirgi holat (`npm audit --omit=dev`):** 10 ta zaiflik — 0 critical, 5 high, 5 moderate. Qolganlarining sababi:
+
+| Paket | Daraja | Nima uchun tuzatilmadi |
+| --- | :---: | --- |
+| `effect` (`prisma`, `@prisma/config` orqali) | high | ReDoS faqat tashqi foydalanuvchi bergan regex bilan ishga tushadi; bizda `prisma` faqat migratsiya/generate uchun. `npm audit fix --force` uni `prisma@6` ga tushirardi — sxema buziladi, shuning uchun qoldirildi |
+| `unzipper`, `exceljs`, `archiver` | high / moderate | `exceljs@4.4.0` (T-49 hisobotlari uchun) ichidagi tranzitiv bog'liqliklar. Biz `exceljs` bilan faqat fayl **yozamiz**, tashqi ZIP ochmaymiz. Yechim: `exceljs` yangi versiyasi yoki boshqa kutubxona — Ilyos bilan kelishiladi |
+| `uuid`, `glob` | moderate | `exceljs` orqali keladi; biz `node:crypto` `randomUUID()` ishlatamiz |
+
+Qolgan 5 high: `prisma`, `@prisma/config`, `effect` (bitta sabab — ReDoS) va `exceljs`, `unzipper` (ZIP). Ikkala guruh ham
+foydalanuvchi kiritgan regex yoki ZIP bilan ishlamaydi. Bu band Ilyosga ma'lum qilinadi (T-58 qabul mezoni: "yoki sababi yozilgan").
+
+## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-14)
+
+- **Hech qachon commit qilinmagan sir fayllari:** `git log --all --diff-filter=A --name-only` bo'yicha barcha tarixda
+  qo'shilgan fayllar orasida faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` bor; haqiqiy `.env`,
+  `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari **yo'q**.
+- **Tarix matni bo'yicha skan:** `git log -p --all` butun tarixi quyidagi andozalar bo'yicha qidirildi:
+  GitHub tokenlari (`ghp_…`, `github_pat_…`), AWS kaliti (`AKIA…`), Telegram bot tokeni (`123456789:AA…`),
+  `-----BEGIN … PRIVATE KEY-----`. Natija: faqat `docs/` dagi misol matni (`STAGING_SSH_KEY` — "shunday ko'rinadi" degan yozuv),
+  haqiqiy sir **topilmadi**. (`gitleaks` o'rnatilmagan, shuning uchun qidiruv qo'lda, shu andozalar bilan qilindi.)
+- **GitHub Secret scanning ogohlantirishlari:** API limiti tugagani uchun (403) skript bilan tekshirib bo'lmadi —
+  repo **Security → Secret scanning** tabi brauzerda ochilib, ochiq ogohlantirish yo'qligi tasdiqlanishi kerak (band ochiq).
