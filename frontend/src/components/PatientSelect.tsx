@@ -33,7 +33,7 @@ export interface PatientSelectProps {
  * Bemorni qidiruvli tanlash komponenti
  * 300 ms kechikish (debounce) bilan qidiradi.
  * arxitektura.md 7.6 bo'yicha: telefon bo'yicha qidiruv kamida 3 ta raqam bo'lgandagina ishlaydi.
- * Variantlar "FIO · Telefon · Tug'ilgan yil" ko'rinishida chiqadi.
+ * Variantlar "F.I.Sh. · Telefon · Tug'ilgan yil" ko'rinishida chiqadi.
  * Pastida "+ Yangi bemor" tugmasi mavjud.
  */
 export const PatientSelect: React.FC<PatientSelectProps> = ({

@@ -53,7 +53,7 @@ export interface PatientsPageProps {
  * Bemorlar ro'yxati sahifasi (/patients)
  * Arxitektura va TZ (T-22) talablari:
  * 1. Qidiruv (300 ms kechikish bilan, URL'da saqlanadi)
- * 2. Jadval: №, FIO, telefon, yosh, amallar (Ochish, Tahrirlash)
+ * 2. Jadval: №, F.I.Sh., telefon, yosh, amallar (Ochish, Tahrirlash)
  * 3. Server sahifalash va qatorni bosish -> karta
  * 4. ADMIN: arxivlash, arxivdan qaytarish va "Arxivdagilar" filtri
  * 5. Rollar cheklovi: Faqat ADMIN va RECEPTIONIST yangi bemor qo'shadi; CASHIER tahrirlay olmaydi.
@@ -171,7 +171,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       ),
     },
     {
-      title: 'F.I.O',
+      title: 'F.I.Sh.',
       dataIndex: 'fullName',
       key: 'fullName',
       render: (fullName: string, record: Patient) => (
@@ -336,7 +336,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             <Input
               size={controlSize}
               prefix={<SearchOutlined style={{ color: 'var(--ant-color-text-tertiary)' }} />}
-              placeholder="Bemor F.I.O yoki telefon raqami bo'yicha qidirish..."
+              placeholder="Bemor F.I.Sh. yoki telefon raqami bo'yicha qidirish..."
               allowClear
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
