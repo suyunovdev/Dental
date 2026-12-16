@@ -237,7 +237,7 @@ function PayForm({ visitId, onClose }: { visitId: number; onClose: () => void })
             <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
           </Form.Item>
           <Flex justify="end" gap={8}>
-            <Button onClick={onClose}>Bekor qilish</Button>
+            <Button onClick={onClose}>Yopish</Button>
             <Button type="primary" htmlType="submit" loading={pay.isPending}>
               {value.toLocaleString('ru-RU')} so'm qabul qilish
             </Button>
@@ -308,7 +308,7 @@ function DiscountModal({
       open={open}
       title="Chegirma"
       okText="Saqlash"
-      cancelText="Bekor qilish"
+      cancelText="Yopish"
       onCancel={onClose}
       onOk={() => onSubmit(amount, reason.trim())}
       okButtonProps={{ disabled: invalid }}

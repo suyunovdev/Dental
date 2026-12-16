@@ -70,7 +70,7 @@ export default function ServiceModal({
       open={open}
       title={service ? 'Xizmatni tahrirlash' : 'Yangi xizmat'}
       okText="Saqlash"
-      cancelText="Bekor qilish"
+      cancelText="Yopish"
       onOk={() => form.submit()}
       onCancel={onClose}
       confirmLoading={saving}

@@ -118,7 +118,7 @@ export default function ChairsPage() {
         open={modal.open}
         title={modal.chair ? "Kreslo nomini o'zgartirish" : 'Yangi kreslo'}
         okText="Saqlash"
-        cancelText="Bekor qilish"
+        cancelText="Yopish"
         onOk={() => form.submit()}
         onCancel={() => setModal({ open: false, chair: null })}
         confirmLoading={saving}
