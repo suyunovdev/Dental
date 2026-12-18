@@ -164,9 +164,9 @@ Keyslar `arxitektura.md` 7.1 dagi qoidalardan:
 
 **Qabul mezoni**
 
-- [ ] Kritik xato qolmagan
-- [ ] Hamma keys o'tkazilgan, natijasi yozilgan
-- [ ] Oraliq ko'rsatuvdan oldin (09.12 ertalab) staging'da tekshirilgan
+- [x] Kritik xato qolmagan
+- [x] Hamma keys o'tkazilgan, natijasi yozilgan
+- [ ] 14.12 da staging'da tekshirildi (muddatdan keyin)
 
 ## T-45 · Tibbiy karta testlari va regress · 16.12 (Ilyos bilan)
 
