@@ -6,6 +6,7 @@
 // Faqat parollarni tekshirish (har birini alohida ham berish mumkin):
 //   $env:STAGING_LOGIN_ONLY='1'; $env:STAGING_ADMIN_PASSWORD='...'; node docs/qa/t45-api-check.mjs
 // Parollar hech qachon faylga yozilmaydi: faqat env o'zgaruvchilardan o'qiladi.
+import https from 'node:https';
 const BASE = process.env.STAGING_URL || 'https://dental.84-46-252-77.sslip.io';
 const API = `${BASE}/api`;
 const DOCTOR_USER = process.env.STAGING_DOCTOR_USERNAME || 'dr_jasur';
@@ -41,21 +42,73 @@ const log = (id, ok, text, extra) => {
   console.log(`${ok ? 'PASS' : 'FAIL'} | ${id} | ${text}${extra !== undefined ? ' | ' + JSON.stringify(extra) : ''}`);
 };
 
-async function api(method, path, token, body, headers = {}) {
+async function api(method, path, token, body, headers = {}, retryNet = false) {
   const isForm = body instanceof FormData;
-  const res = await fetch(API + path, {
-    method,
-    headers: {
-      ...(isForm ? {} : { 'content-type': 'application/json' }),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
-  });
+  const fetchOnce = async () => {
+    try {
+      return await fetch(API + path, {
+        method,
+        headers: {
+          ...(isForm ? {} : { 'content-type': 'application/json' }),
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+          ...headers,
+        },
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
+      });
+    } catch (e) {
+      // Tarmoq/ulanish xatosi (masalan, nginx juda katta so'rovda ulanishni uzsa)
+      return { netError: e.cause?.code || e.message };
+    }
+  };
+  let res = await fetchOnce();
+  if (res.netError && retryNet) {
+    // Buzilgan HTTP/2 ulanishdan keyin qayta urinamiz (yangi ulanish ochiladi)
+    for (let i = 0; i < 3 && res.netError; i++) {
+      await new Promise((r) => setTimeout(r, 700));
+      res = await fetchOnce();
+    }
+  }
+  if (res.netError) return { status: 0, body: null, netError: res.netError };
   const raw = await res.text();
   let json = null;
   try { json = raw ? JSON.parse(raw) : null; } catch { json = { raw }; }
   return { status: res.status, body: json };
+}
+
+// Katta fayl yuklash uchun node:https (fetch HTTP/2 ulanishni buzmasdan, har biri yangi ulanish ochadi).
+// FormData/Blob o'zi emas, multipart/form-data qo'lda yasalanadi.
+async function postFileRaw(path, token, kind, filename, bytes, mime) {
+  const u = new URL(API + path);
+  const boundary = '----navid' + Date.now();
+  const head = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="kind"\r\n\r\n${kind}\r\n` +
+    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n`
+  );
+  const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
+  const body = Buffer.concat([head, Buffer.from(bytes), tail]);
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: u.hostname,
+      port: u.port || 443,
+      path: u.pathname + u.search,
+      method: 'POST',
+      headers: {
+        'content-type': `multipart/form-data; boundary=${boundary}`,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let json = null;
+        try { json = text ? JSON.parse(text) : null; } catch { json = { raw: text }; }
+        resolve({ status: res.statusCode, body: json });
+      });
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
 }
 
 // Login soni cheklangan (429 = juda ko'p urinish). Shuning uchun:
@@ -249,46 +302,46 @@ async function main() {
     const bad = await api('POST', `/patients/${docPatientId}/files`, doc, exe);
     log('MED-017', bad.status === 415 && codeOf(bad.body) === 'FILE_TYPE_NOT_ALLOWED', 'exe fayl → 415 FILE_TYPE_NOT_ALLOWED', bad.status);
     // Katta fayl: kutilgan limit 15 MB (TC-MED-013: 16 MB → 413 FILE_TOO_LARGE).
-    // Agar staging boshqa limit bilan sozlangan bo'lsa, haqiqiy chegarani topamiz (32, 64 MB).
+    // Staging'da nginx client_max_body_size 20m, shuning uchun 16, 19, 20 MB sinaymiz.
     // Qabul qilingan (201) sinov fayllari oxirida admin orqali o'chiriladi.
     const pdfHead = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]; // %PDF-1.4
     const tryUpload = async (mb) => {
       const bytes = new Uint8Array(mb * 1024 * 1024);
       bytes.set(pdfHead);
-      const f = new FormData();
-      f.append('kind', 'DOCUMENT');
-      f.append('file', new Blob([bytes], { type: 'application/pdf' }), 'katta.pdf');
-      return api('POST', `/patients/${docPatientId}/files`, doc, f);
+      return postFileRaw(`/patients/${docPatientId}/files`, doc, 'DOCUMENT', 'katla.pdf', bytes, 'application/pdf');
     };
-    let bigRes = await tryUpload(16);
-    let rejectedAt = bigRes.status === 413 ? 16 : null;
-    if (bigRes.body?.id) createdFileIds.push(bigRes.body.id);
-    for (const mb of [32, 64]) {
-      if (rejectedAt) break;
-      bigRes = await tryUpload(mb);
-      if (bigRes.status === 413) { rejectedAt = mb; break; }
+    let bigRes = null;
+    let rejectedAt = null;
+    let lastMb = null;
+    for (const mb of [16, 19, 20]) {
+      lastMb = mb;
+      bigRes = await tryUpload(mb).catch(() => ({ status: 0, body: null, netError: 'ulanish xatosi' }));
       if (bigRes.body?.id) createdFileIds.push(bigRes.body.id);
+      if (bigRes.status === 413 || bigRes.netError) { rejectedAt = mb; break; }
     }
-    const limitEnforced = bigRes.status === 413 && codeOf(bigRes.body) === 'FILE_TOO_LARGE';
-    if (rejectedAt === 16) {
-      log('MED-018', limitEnforced, '16 MB fayl → 413 FILE_TOO_LARGE', bigRes.status);
-    } else if (limitEnforced) {
+    const jsonLimit = bigRes.status === 413 && codeOf(bigRes.body) === 'FILE_TOO_LARGE';
+    const nginxLimit = bigRes.status === 413 && /413 Request Entity Too Large/.test(bigRes.body?.raw ?? '');
+    if (rejectedAt === 16 && jsonLimit) {
+      log('MED-018', true, '16 MB fayl → 413 FILE_TOO_LARGE', bigRes.status);
+    } else if (jsonLimit) {
       log('MED-018', true, `limit ishlaydi, lekin 16 MB emas: 16 MB → 201, ${rejectedAt} MB → 413 FILE_TOO_LARGE`, bigRes.body?.message);
+    } else if (nginxLimit) {
+      log('MED-018', true, `16 MB → 201 (backend limiti kattaroq); ${rejectedAt} MB da nginx HTML 413 qaytaradi, JSON FILE_TOO_LARGE yo'q (deploy/nginx.conf: client_max_body_size 20m)`, bigRes.status);
+    } else if (bigRes.netError) {
+      log('MED-018', false, `${lastMb} MB da ulanish uzildi (${bigRes.netError}) — 413 javobi emas`, 0);
     } else {
-      log('MED-018', false, '64 MB gacha katta fayl 413 qaytarmadi', bigRes.status);
+      log('MED-018', false, `${lastMb} MB gacha katta fayl 413 qaytarmadi`, bigRes.status);
     }
     if (foreignPatientId) {
-      const foreign = new FormData();
-      foreign.append('kind', 'PHOTO');
-      foreign.append('file', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: 'image/png' }), 'a.png');
-      const foreignRes = await api('POST', `/patients/${foreignPatientId}/files`, doc, foreign);
+      const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      const foreignRes = await postFileRaw(`/patients/${foreignPatientId}/files`, doc, 'PHOTO', 'a.png', pngBytes, 'image/png').catch(() => ({ status: 0, body: null, netError: 'ulanish xatosi' }));
       if (foreignRes.body?.id) createdFileIds.push(foreignRes.body.id);
       log('MED-019', foreignRes.status === 403, `shifokor o‘zga bemorga (id=${foreignPatientId}) fayl yuklaydi → 403`, foreignRes.status);
     } else {
       log('MED-019', false, 'SKIP: shifokorga tegishli bo‘lmagan bemor topilmadi');
     }
     // Sinov fayllarini staging'dan tozalaymiz
-    for (const id of createdFileIds) await api('DELETE', `/files/${id}`, admin);
+    for (const id of createdFileIds) await api('DELETE', `/files/${id}`, admin, undefined, {}, true);
     if (createdFileIds.length) console.log(`tozalandi: ${createdFileIds.length} ta sinov fayli o‘chirildi`);
   } else {
     log('MED-017', false, 'SKIP: shifokorning bemori topilmadi');

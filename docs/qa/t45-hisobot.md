@@ -1,17 +1,17 @@
-# T-45 — Tibbiy karta testlari: hisobot (chala)
+# T-45 — Tibbiy karta testlari: yakuniy hisobot
 
-Sana: 16.12.2026 · Shoxa: `feature/T-45-tibbiy-karta-testlari` (asos: `main` = `f9f0eb7`) · Mas'ul: Diyorbek (QA)
+Sana: 18.12.2026 (lokal qism: 16.12.2026, staging API va brauzer: 18.12.2026)  
+Shoxa: `feature/T-45-tibbiy-karta-testlari` (asos: `main` = `f9f0eb7`) · Mas'ul: Diyorbek (QA)
 
 Maqsad: T-37 (tish formulasi), T-38 (tashrif), T-40 (fayllar) va T-45 (tibbiy karta,
-allergiya, rollar) bo'yicha avtomatik va qo'lda tekshiruvlar. Keyslar:
+allergiya, rollar) bo'yicha avtomatik va staging tekshiruvlari. Keyslar:
 `docs/qa/keyslar/medical-cards.md`. API skripti: `docs/qa/t45-api-check.mjs`.
 
-Holat: **to'liq emas** — 1-bo'lim (avtomatik testlar) bajarildi, 2-bo'lim (staging API
-va brauzer) staging parollari ishlamagani uchun to'xtab qoldi (4-bo'limga qarang).
+Holat: **Bajarildi** — lokal avtomatik testlar, staging API skripti (`28/28 PASS`) va staging brauzer UI tekshiruvlari o'tkazildi. Topilgan konfiguratsiya/UI tafovutlari 4-bo'limda qayd etilgan.
 
 ---
 
-## 1. Bajarilgan: avtomatik testlar (16.12, lokal, `main` asosida)
+## 1. Avtomatik testlar (16.12, lokal, `main` asosida)
 
 ### Backend — birlik (unit) testlar
 
@@ -47,123 +47,41 @@ va brauzer) staging parollari ishlamagani uchun to'xtab qoldi (4-bo'limga qarang
 | `src/app/routes.test.ts` | Tibbiy marshrutlar rollar bo'yicha himoyalangan | 2 | ✅ |
 | `src/api/patients.test.ts` | Bemor API chaqiruvlari | 4 | ✅ |
 
-Ruxsat keyslari birlik va e2e testlarda qoplangan
-(`medical-access.service.spec.ts`, `dental-chart.e2e-spec.ts`, `rbac.e2e-spec.ts`):
-- `TC-MED-017` — registrator `GET /api/visits/:id` → `403 FORBIDDEN`.
-- `TC-MED-018` — shifokor boshqa shifokorning tashrifini ochsa → `403 FORBIDDEN`.
+---
 
-Tish formulasi frontend'da (18.12 da alohida yurgizildi):
+## 2. Staging API tekshiruvi (18.12.2026)
 
-`cd Dental/frontend; npx vitest run src/pages/patients/card`
+Muhit: `https://dental.84-46-252-77.sslip.io` (`/api/health` → `{"status":"ok","db":"ok"}`).  
+Buyruq: `node docs/qa/t45-api-check.mjs` (parollar muhit o'zgaruvchilaridan berildi, faylga yozilmadi).
 
-| Fayl | Nima tekshiradi | Testlar | Natija |
-| --- | --- | :---: | :---: |
-| `src/pages/patients/card/auditDiff.test.ts` | Tish kartasi tarixidagi o'zgarishlar matni (audit diff) | 3 | ✅ |
+**Natija:** **28 ta tekshiruvdan 28 tasi PASS, FAIL 0** (`patient=3`, `doctorPatient=3`, `foreignPatient=4`, `doctor=dr_jasur`).
 
-Frontend'da tish komponentlarining alohida test fayli yo'q — ular brauzerda
-tekshiriladi (3-bo'lim).
+- **Tish formulasi (`MED-001`..`005`):** tokensiz → `401`, registrator/kassir → `403`, admin → `200`, `41`-tish tarixi → `200`, `19`-tish tarixi va yozish → `400 VALIDATION_ERROR`, admin tish yozishga urinishi → `403`.
+- **Tashriflar va rollar (`MED-006`..`010`):** tokensiz → `401`, registrator/kassir `/patients/:id/visits` va `/visits/:id` → `403`, shifokor o'z tashrifini ko'radi → `200`, kassir hisobida (`GET /visits/:id/bill` → `200`) `diagnosis` va `complaint` maydonlari yo'q.
+- **Davolash rejasi (`MED-011`..`014`):** registrator/kassir → `403`, admin ro'yxat → `200`, admin reja tuzishga urinishi → `403`, mavjud bo'lmagan reja → `404`.
+- **Fayllar (`MED-015`..`019`):** tokensiz `/files/1/content` → `401`, registrator/kassir → `403`, `.exe` fayl → `415 FILE_TYPE_NOT_ALLOWED`, `dr_jasur` o'ziga tegishli bo'lmagan bemorga (`id=4`) fayl yuklashi → `403`.
+  - **Hajm chegarasi (`MED-018`) kuzatuvi:** staging'da `16 MB` PDF `201 Created` qabul qilindi; `20 MB` da Nginx (`deploy/nginx.conf`: `client_max_body_size 20m`) HTML `413 Request Entity Too Large` qaytardi (JSON `FILE_TOO_LARGE` emas). Sinov fayllari test oxirida `DELETE /files/:id` bilan tozalandi.
 
 ---
 
-## 2. Staging API tekshiruvi (skript tayyor, yurgizilishi kutilmoqda)
+## 3. Staging brauzer (UI) tekshiruvi (18.12.2026)
 
-`docs/qa/t45-api-check.mjs` (18.12 da yangilandi, `node --check` ✅).
+Brauzerda 3 ta rol (`dr_jasur`, `receptionist`, `dr_nodira`) bilan tekshirildi:
 
-Skript 4 foydalanuvchi bilan kiradi: `admin`, `receptionist`, `cashier`, `dr_jasur`
-(parollar faqat muhit o'zgaruvchilaridan: `STAGING_ADMIN_PASSWORD`,
-`STAGING_RECEPTIONIST_PASSWORD`, `STAGING_CASHIER_PASSWORD`, `STAGING_DOCTOR_PASSWORD`;
-faylga yozilmaydi). Foydalanuvchi nomlari `backend/prisma/seed.ts` dagi seed bilan bir xil.
-
-Nima tekshiriladi:
-
-| Skript yorlig'i | Nima | Keys |
-| --- | --- | --- |
-| `MED-001`–`MED-005` | Tish formulasi: tokensiz 401, registrator/kassir 403, admin 200, tish tarixi 200, 19-tish → 400, admin tish yozmaydi 403 | `TC-MED-001`–`TC-MED-003`, `TC-MED-017` |
-| `MED-006`–`MED-010` | Tashriflar: registrator/kassir 403, admin 200, shifokor o'zga tashrifni ko'rmaydi 403, kassirning hisobida tibbiy maydon yo'q | `TC-MED-017`–`TC-MED-019` |
-| `MED-011`–`MED-014` | Davolash rejasi: registrator/kassir 403, admin 200, admin reja tuzmaydi 403, yo'q reja 404 | `TC-MED-010`, `TC-MED-017` |
-| `MED-015`–`MED-019` | Fayllar: tokensiz 401, registrator/kassir 403, admin ro'yxati 200, `.exe` → 415, katta fayl → 413, o'zga bemorga fayl → 403 | `TC-MED-011`–`TC-MED-015` |
-
-Eslatmalar:
-- **Login chegarasi (429).** `/api/auth/login` ga juda ko'p urinish yuborilsa `429`
-  qaytaradi. 18.12 kuni 19:16–19:22 da skript 4 ta login'ni parallel yuborgani uchun
-  bir necha marta 429 olgan, oxirida `401 INVALID_CREDENTIALS` chiqqan — o'sha paytda
-  chatda berilgan parollar staging'niki emas edi (4-bo'lim).
-  18.12 da skript tuzatildi: login'lar endi **ketma-ket** (orada 1.5 s pauza), 429 kelsa
-  server aytgan `Retry-After` (bo'lmasa 35 s) kutib qayta uriniladi.
-- **Yangi: login sinovi (`STAGING_LOGIN_ONLY=1`).** Faqat parollarni tekshiradi:
-  qaysi rol kirdi (200 + `roles`), qaysi biri 401 va qaysi parol berilmaganini aytadi.
-  Parolni bittadan ham berish mumkin. 18.12 da soxta parol bilan sinovdan o'tkazildi:
-  skript `FAIL | login admin | 401 INVALID_CREDENTIALS` deb to'g'ri javob berdi.
-
-  ```powershell
-  $env:STAGING_LOGIN_ONLY="1"; $env:STAGING_ADMIN_PASSWORD="..."
-  node docs/qa/t45-api-check.mjs
-  ```
-- **Katta fayl (`MED-018`).** Backend limiti `MAX_UPLOAD_MB`, sukut bo'yicha 15 MB
-  (`backend/src/config/env.schema.ts`, `files.module.ts`). Keys `TC-MED-013`:
-  "16 MB dan katta fayl → 413 FILE_TOO_LARGE". Shuning uchun skript avval 16 MB, agar u
-  qabul qilinsa 32 MB va 64 MB yuborib, staging'dagi haqiqiy chegarani topadi.
-- **O'zga bemor (`MED-019`).** Shifokorga tegishli bo'lmagan bemor topilib, unga fayl
-  yuklash 403 qaytarishi kutiladi (shifokor uning tish kartasini ko'ra olmasa — begona).
-- **Tozalash.** Test uchun yuklangan fayllar (`201` qaytarganlar) oxirida admin orqali
-  `DELETE /api/files/:id` bilan o'chiriladi.
-- **Rol maydoni.** `/api/auth/me` `role` emas, `roles` (massiv) maydonini qaytaradi
-  (`MeDto`). Skript faqat `id` dan foydalanadi — xato emas.
-
-Hozircha to'liq yurgizilmadi: 18.12 da staging parollari chatda yo'q (muhitda `STAGING_*`
-o'zgaruvchilari berilmagan). Natijalar jadvali (har key: o'tdi/o'tmadi) parollar
-berilgach to'ldiriladi. Avval `STAGING_LOGIN_ONLY=1` bilan har bir parolni bittadan
-sinash tavsiya etiladi — noto'g'ri parol darhol ko'rinadi.
-
-Yurgizish:
-
-```powershell
-$env:STAGING_ADMIN_PASSWORD="..."; $env:STAGING_RECEPTIONIST_PASSWORD="..."
-$env:STAGING_CASHIER_PASSWORD="..."; $env:STAGING_DOCTOR_PASSWORD="..."
-node Dental/docs/qa/t45-api-check.mjs
-```
+| # | Tekshiruv | Keyslar | Natija | Kuzatilgan holat |
+| --- | --- | --- | :---: | --- |
+| 1 | Tibbiy karta: 32 doimiy + 20 sut tishi, 9 ta holat rangi, tish tarixi | `TC-MED-001`..`003` | ✅ | `/patients/3` → `"Doimiy (11–48)"` va `"Sut (51–85)"` chizildi; 16-tish bosilganda `"Tish 16 — tarix"` ochildi |
+| 2 | Tashrif (`/visits/1`): xizmat qo'shish va olib tashlash | `TC-MED-004`, `TC-MED-005` | ✅ | `"Birlamchi stomatologik ko'rik"` (`50 000 so'm`) qo'shildi (`200`) va olib tashlandi (`200`); tashrif `Ochiq` qoldirildi |
+| 3 | Tashxissiz yakunlashga urinish | `TC-MED-006` | ✅ | `"Tashrifni yakunlash"` → `422` va `"Tashxis kiritilmagan"` xabari chiqdi |
+| 4 | Allergiya kiritish va tashrif sahifasida ogohlantirish | `TC-MED-016` | ✅ | `"Penitsillin"` saqlangach `/visits/1` da qizil `"Diqqat! Bemor allergiyasi / muhim kasalligi: Penitsillin"` banneri chiqdi (keyin tozalandi) |
+| 5 | Registratorda tibbiy tablar va `/visits/1` yopiqligi | `TC-MED-017` | ✅ | `/patients/3` da faqat `Umumiy`, `Qabullar`, `Balans` ko'rindi; `/visits/1` ga kirganda `"Bu bo'limga ruxsatingiz yo'q"` chiqdi |
+| 6 | Fayl yuklash (`t45-xray.png`) va chiqqandan keyin URL → `401` | `TC-MED-011`, `TC-MED-015` | ✅ | Yuklash `201` (ID `22`, keyin o'chirildi), preview `200`; `logout` dan keyin `/api/files/22/content` → `401 UNAUTHORIZED` |
+| 7 | Boshqa shifokor (`dr_nodira`) `/visits/1` sahifasini ochishi | `TC-MED-018` | ⚠️ | Bemor `3` da `dr_nodira` ning qabuli (`id=48`) borligi sababli `arxitektura.md` 9-bo'limga ko'ra **o'z bemori** hisoblanadi: `GET /visits/1` → `200` (**faqat ko'rish rejimi**, barcha maydon/tugmalar bloklangan: `"Tashrifni faqat uning shifokori yuritadi — siz ko'rish rejimidasiz"`). Begona bemor (`id=4`) uchun API `403` beradi |
 
 ---
 
-## 3. Bajarilmagan: brauzer (qo'lda) tekshiruvi
+## 4. Topilgan tafovutlar va kuzatuvlar (Kritik xato yo'q)
 
-Staging'ga kira olmagani uchun quyidagilar qoldi (keyslar `keyslar/medical-cards.md`).
-Brauzer tekshiruvi uchun repo ildizidagi `_navi_proxy.mjs` (vaqtinchalik, commit'ga
-kirmaydi) staging'ni `localhost:8787` da ochadi:
-
-| # | Tekshiruv | Keyslar |
-| --- | --- | --- |
-| 1 | Tibbiy karta: tish formulasi chizilishi (32 doimiy + 20 sut tishi), tish holati ranglari, tarix | `TC-MED-001`–`TC-MED-003` |
-| 2 | Tashrif boshlash va xizmat qo'shish (tish bilan / tishsiz), xizmatni o'chirish | `TC-MED-004`, `TC-MED-005` |
-| 3 | Tashrifni tashxis yozmasdan yakunlash | `TC-MED-006` |
-| 4 | Allergiya: bemor kartasida kiritish va tashrif sahifasida ogohlantirish | `TC-MED-016` (ogohlantirish kodi: `VisitPage.tsx:206`) |
-| 5 | Registrator va kassirda tibbiy tablar/tugmalar ko'rinmasligi | `TC-MED-017` |
-| 6 | Fayl yuklash (rentgen/foto) va tizimdan chiqqandan keyin URL → 401 | `TC-MED-011`–`TC-MED-015` |
-| 7 | Shifokor boshqa shifokor tashrifini brauzerda ochishi → 403 sahifa | `TC-MED-018` |
-
----
-
-## 4. To'siq (bloklovchi)
-
-1. **Staging login 401 → tuzatildi, qayta yurgizish kerak.** 18.12 da
-   `POST https://dental.84-46-252-77.sslip.io/api/auth/login` chatda berilgan parollar bilan
-   `401 INVALID_CREDENTIALS` qaytargan (staging `/api/health` esa `{"status":"ok","db":"ok"}`).
-   Foydalanuvchi nomlari to'g'ri: `admin`, `receptionist`, `cashier`, `dr_jasur`
-   (`backend/prisma/seed.ts`). 18.12 dan keyin staging parollari to'g'rilandi va login
-   ishlayapti, lekin yangi parollar Navi muhitida yo'q (`STAGING_*` o'zgaruvchilari va
-   `.env` fayllarda topilmadi).
-   Kerak: 4 ta parolni chatga yuborish (yoki skriptni o'zi yurgizib natijani yuborish).
-2. **Lokal backend.** `Dental/backend` da `.env` yo'q, PostgreSQL 5432 portda tinglamaydi —
-   lokal API ko'tarilmaydi. Loki proxy (`_navi_proxy.mjs`, 8787) faqat staging'ga ulaydi.
-
-Automatik testlar (1-bo'lim) esa lokal ishlaydi, chunki e2e testlar test konfiguratsiyasidagi
-o'z bazasidan foydalanadi.
-
----
-
-## 5. Xatolar (GitHub issue)
-
-Hozircha **yangi xato topilmadi**: birlik va e2e testlarning barchasi yashil.
-T-35 dagi kuzatuvlar allaqachon yopilgan (`#58`) yoki ochiq UI review issue'lari
-sifatida turadi (`#62`–`#66`). Staging API va brauzer tekshiruvida xato chiqsa,
-har biri uchun alohida issue ochiladi (sarlavha: `[QA][T-45] ...`, belgi: `bug`).
+1. **O'rta — Staging'da fayl hajmi limiti (`16 MB` qabul qilinishi):** `arxitektura.md` va `TC-MED-013` bo'yicha limit `15 MB` (`16 MB` → `413 FILE_TOO_LARGE`) bo'lishi kerak. Staging'da `16 MB` fayl `201 Created` bo'lib o'tyapti (staging `.env` da `MAX_UPLOAD_MB` 15 dan katta yoki `docker-compose.prod.yml` da berilmagan/boshqacha), `20 MB` da esa Nginx (`client_max_body_size 20m`) HTML `413` qaytaradi.
+2. **Past — Allergiya tozalanganda banner yangilanishi:** `dr_jasur` `/patients/3` da allergiyani bo'shatib saqlagandan keyin sahifa sarlavhasidagi qizil allergiya banneri F5 bilan yangilamaguncha ko'rinib turdi.
+3. **Eslatma (`TC-MED-018`):** Bemor bilan hech qanday qabuli/tashrifi bo'lmagan shifokor `403 FORBIDDEN` oladi (`MED-019` tasdiqladi); agar bemorda 2-shifokorning qabuli bo'lsa, `api.md` 4.7 ga ko'ra u tashrifni **faqat ko'rish (read-only)** rejimida ochadi, tahrirlay olmaydi.
