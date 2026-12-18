@@ -123,4 +123,43 @@ describe('AuditService', () => {
       pageSize: 20,
     });
   });
+
+  it('findAll() o\'qishda ham eski yozuvlardagi maxfiy maydonlarni (ichki obyektlar bilan) yashiradi', async () => {
+    const now = new Date('2026-12-04T10:00:00.000Z');
+    prisma.auditLog.findMany.mockResolvedValue([
+      {
+        id: 11,
+        actorId: 1,
+        actor: { id: 1, fullName: 'Adminbek' },
+        action: 'UPDATE',
+        entity: 'User',
+        entityId: 2,
+        summary: 'Eski yozuv',
+        before: { username: 'doc', passwordHash: 'legacy_hash', meta: { apiSecret: 's1' } },
+        after: { username: 'doc', items: [{ accessToken: 'jwt_tok' }] },
+        ip: '127.0.0.1',
+        createdAt: now,
+      },
+    ]);
+    prisma.auditLog.count.mockResolvedValue(1);
+
+    const query = new AuditLogQueryDto();
+    query.page = 1;
+    query.pageSize = 200; // Servis ichida ham 100 bilan cheklanishi kerak
+
+    const result = await service.findAll(query);
+
+    expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 100 }),
+    );
+    expect(result.items[0].before).toEqual({
+      username: 'doc',
+      passwordHash: '[REDACTED]',
+      meta: { apiSecret: '[REDACTED]' },
+    });
+    expect(result.items[0].after).toEqual({
+      username: 'doc',
+      items: [{ accessToken: '[REDACTED]' }],
+    });
+  });
 });

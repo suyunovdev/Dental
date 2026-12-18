@@ -114,13 +114,17 @@ export class AuditService {
       where.createdAt = createdAt;
     }
 
+    const page = Math.max(1, query.page || 1);
+    const take = Math.min(Math.max(1, query.take || 20), 100);
+    const skip = (page - 1) * take;
+
     const [rows, total] = await Promise.all([
       this.prisma.auditLog.findMany({
         where,
         include: { actor: { select: { id: true, fullName: true } } },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: query.skip,
-        take: query.take,
+        skip,
+        take,
       }),
       this.prisma.auditLog.count({ where }),
     ]);
@@ -132,8 +136,8 @@ export class AuditService {
       entity: row.entity,
       entityId: row.entityId,
       summary: row.summary,
-      before: row.before,
-      after: row.after,
+      before: row.before === null ? null : redactValue(row.before),
+      after: row.after === null ? null : redactValue(row.after),
       ip: row.ip,
       createdAt: row.createdAt.toISOString(),
     }));

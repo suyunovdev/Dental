@@ -284,6 +284,12 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
       .expect(200);
     expect(ok.body.total).toBe(1);
     expect(ok.body.items[0].actor).toEqual({ id: 1, fullName: 'Admin' });
+
+    const tooMany = await request(app.getHttpServer())
+      .get('/api/audit-logs?pageSize=101')
+      .set('Authorization', adminHeader)
+      .expect(400);
+    expect(tooMany.body.code).toBe('VALIDATION_ERROR');
   });
 
   const rbacMatrix: Array<{
