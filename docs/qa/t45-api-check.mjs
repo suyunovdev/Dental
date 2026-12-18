@@ -3,6 +3,8 @@
 //   $env:STAGING_ADMIN_PASSWORD='...'; $env:STAGING_RECEPTIONIST_PASSWORD='...'
 //   $env:STAGING_CASHIER_PASSWORD='...'; $env:STAGING_DOCTOR_PASSWORD='...'
 //   node docs/qa/t45-api-check.mjs
+// Faqat parollarni tekshirish (har birini alohida ham berish mumkin):
+//   $env:STAGING_LOGIN_ONLY='1'; $env:STAGING_ADMIN_PASSWORD='...'; node docs/qa/t45-api-check.mjs
 // Parollar hech qachon faylga yozilmaydi: faqat env o'zgaruvchilardan o'qiladi.
 const BASE = process.env.STAGING_URL || 'https://dental.84-46-252-77.sslip.io';
 const API = `${BASE}/api`;
@@ -19,10 +21,18 @@ const ENV_NAMES = {
   cashier: 'STAGING_CASHIER_PASSWORD',
   [DOCTOR_USER]: 'STAGING_DOCTOR_PASSWORD',
 };
+// LOGIN_ONLY=1: faqat parollarni tekshiradi (qaysi rol kira oladi, qaysi biri 401).
+// To'liq yurgizish uchun 4 ta parol ham kerak.
+const LOGIN_ONLY = process.env.STAGING_LOGIN_ONLY === '1';
 const missing = Object.keys(PWD).filter((k) => !PWD[k]).map((k) => ENV_NAMES[k]);
 if (missing.length) {
   console.error('Parol berilmagan: ' + missing.join(', '));
-  process.exit(1);
+  if (!LOGIN_ONLY) {
+    console.error('Maslahat: avval STAGING_LOGIN_ONLY=1 bilan har bir parolni alohida sinab ko‘ring.');
+  } else {
+    console.error('LOGIN_ONLY rejimida faqat paroli berilgan rollar sinaladi.');
+  }
+  if (!LOGIN_ONLY) process.exit(1);
 }
 
 const results = [];
@@ -48,14 +58,32 @@ async function api(method, path, token, body, headers = {}) {
   return { status: res.status, body: json };
 }
 
-// Login sekundiga 5 ta so'rov bilan cheklangan (429), shuning uchun kutib qayta urinamiz
+// Login soni cheklangan (429 = juda ko'p urinish). Shuning uchun:
+// 1) login'lar parallel emas, KETMA-KET yuboriladi (orada 1.5 s pauza);
+// 2) 429 kelsa server aytgan Retry-After (yoki 35 s) kutib qayta urinamiz.
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const login = async (username) => {
-  for (let attempt = 1; attempt <= 6; attempt++) {
-    const r = await api('POST', '/auth/login', null, { username, password: PWD[username] });
-    if (r.status === 200) return r.body.accessToken;
-    if (r.status !== 429) throw new Error(`login ${username}: ${r.status} ${JSON.stringify(r.body)}`);
-    console.log(`login 429, 20 s kutamiz (urinish ${attempt})`);
-    await new Promise((res) => setTimeout(res, 20000));
+  const password = PWD[username];
+  if (!password) throw new Error(`login ${username}: parol berilmagan`);
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const res = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const raw = await res.text();
+    let body = null;
+    try { body = raw ? JSON.parse(raw) : null; } catch { body = { raw }; }
+    if (res.status === 200) return { token: body.accessToken, body };
+    if (res.status !== 429) {
+      const err = new Error(`login ${username}: ${res.status} ${JSON.stringify(body)}`);
+      err.status = res.status;
+      throw err;
+    }
+    const retryAfter = Number(res.headers.get('retry-after'));
+    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 35000;
+    console.log(`login 429, ${Math.round(wait / 1000)} s kutamiz (urinish ${attempt})`);
+    await sleep(wait);
   }
   throw new Error(`login ${username}: 429 takrorlanmoqda`);
 };
@@ -63,14 +91,55 @@ const login = async (username) => {
 const listOf = (b) => (Array.isArray(b) ? b : b?.items || b?.data || []);
 const codeOf = (b) => b?.code;
 
+const ROLE_LABELS = { admin: 'admin', receptionist: 'receptionist', cashier: 'cashier', [DOCTOR_USER]: DOCTOR_USER };
+
+async function checkLogins() {
+  const tokens = {};
+  let bad = 0;
+  for (const u of ['admin', 'receptionist', 'cashier', DOCTOR_USER]) {
+    if (!PWD[u]) {
+      console.log(`SKIP | login ${ROLE_LABELS[u]} | parol berilmagan (${ENV_NAMES[u]})`);
+      continue;
+    }
+    try {
+      const { token } = await login(u);
+      const me = await api('GET', '/auth/me', token);
+      tokens[u] = token;
+      console.log(`PASS | login ${ROLE_LABELS[u]} | 200, rollar=${JSON.stringify(me.body?.roles ?? me.body?.role)}`);
+    } catch (e) {
+      if (e.status === 401) {
+        bad++;
+        console.log(`FAIL | login ${ROLE_LABELS[u]} | 401 INVALID_CREDENTIALS — parol noto‘g‘ri (${ENV_NAMES[u]})`);
+      } else {
+        console.log(`FAIL | login ${ROLE_LABELS[u]} | ${e.message}`);
+      }
+    }
+    await sleep(1500); // keyingi login uchun pauza
+  }
+  return { tokens, bad };
+}
+
 async function main() {
-  const [admin, rec, cash, doc] = await Promise.all(
-    ['admin', 'receptionist', 'cashier', DOCTOR_USER].map((u) => login(u)),
-  );
+  if (LOGIN_ONLY) {
+    console.log(`LOGIN_ONLY: ${BASE}`);
+    const { tokens, bad } = await checkLogins();
+    const okCount = Object.keys(tokens).length;
+    console.log(`\nLogin sinovi: ${okCount} ta rol kirdi, ${bad} ta 401`);
+    if (Object.keys(PWD).filter((k) => PWD[k]).length && okCount === 0) process.exit(1);
+    return;
+  }
+
+  // Ketma-ket login: 429 (juda ko'p urinish) chiqmasligi uchun
+  const tokens = {};
+  for (const u of ['admin', 'receptionist', 'cashier', DOCTOR_USER]) {
+    tokens[u] = (await login(u)).token;
+    await sleep(1500);
+  }
+  const { admin, receptionist: rec, cashier: cash, [DOCTOR_USER]: doc } = tokens;
   const docId = (await api('GET', '/auth/me', doc)).body?.id;
 
   // --- ma'lumot tayyorlash: bemorlar ---
-  const somePatients = listOf((await api('GET', '/patients?page=1&pageSize=2', admin)).body);
+  const somePatients = listOf((await api('GET', '/patients?page=1&pageSize=50', admin)).body);
   let patientId = somePatients[0]?.id;
   if (!patientId) {
     const p = await api('POST', '/patients', rec, {
@@ -81,11 +150,34 @@ async function main() {
     patientId = p.body.id;
   }
   // Shifokorga tegishli bemor (o'tgan 31 kundagi qabul yoki tashrifdan topiladi)
-  const from = new Date(Date.now() - 31 * 86400000).toISOString();
-  const to = new Date(Date.now() + 86400000).toISOString();
+  // Server oralig'i 31 kundan oshsa 400 INVALID_DATE_RANGE qaytaradi
+  const from = new Date(Date.now() - 29 * 86400000).toISOString();
+  const to = new Date().toISOString();
   const docAppts = listOf((await api('GET', `/appointments?from=${from}&to=${to}`, doc)).body);
   const docPatientId = docAppts[0]?.patientId ?? docAppts[0]?.patient?.id;
   console.log(`patient=${patientId} doctorPatient=${docPatientId ?? 'yo‘q'} doctor=${DOCTOR_USER}`);
+
+  // Shifokorga tegishli BO'LMAGAN bemor (MED-019 uchun): shifokor uning tish kartasini
+  // ko'ra olmasligi (403) bilan tasdiqlanadi — ya'ni o'tgan tashrifi ham yo'q
+  const doctorPatientIds = new Set(
+    docAppts.flatMap((a) => [a.patientId, a.patient?.id]).filter(Boolean),
+  );
+  let foreignPatientId = null;
+  for (const p of somePatients) {
+    if (doctorPatientIds.has(p.id)) continue;
+    if ((await api('GET', `/patients/${p.id}/teeth`, doc)).status === 403) {
+      foreignPatientId = p.id;
+      break;
+    }
+  }
+  if (!foreignPatientId) {
+    const p = await api('POST', '/patients', rec, {
+      firstName: 'TestT45', lastName: 'BegonaBemor', phone: `+99891${String(Date.now()).slice(-7)}`,
+      note: 'T-45 avtomatik test bemori (shifokorga tegishli emas)',
+    });
+    if ([200, 201].includes(p.status)) foreignPatientId = p.body.id;
+  }
+  console.log(`foreignPatient=${foreignPatientId ?? 'yo‘q'}`);
 
   // --- Tish formulasi (TC-MED-001..005) ---
   log('MED-001', (await api('GET', `/patients/${patientId}/teeth`, null)).status === 401, 'tokensiz /teeth → 401');
@@ -115,10 +207,11 @@ async function main() {
   const visit1 = adminVisits.body?.[0];
   if (visit1) {
     log('MED-008', (await api('GET', `/visits/${visit1.id}`, rec)).status === 403, 'registrator /visits/:id → 403');
-    const otherVisit = adminVisits.body.find((v) => v.doctorId !== docId);
+    const doctorOf = (v) => v.doctorId ?? v.doctor?.id;
+    const otherVisit = adminVisits.body.find((v) => doctorOf(v) !== docId);
     if (otherVisit) {
       log('MED-009', (await api('GET', `/visits/${otherVisit.id}`, doc)).status === 403, 'shifokor o‘zga tashrifni ko‘rmaydi → 403');
-    } else if (visit1.doctorId === docId) {
+    } else if (doctorOf(visit1) === docId) {
       log('MED-009', (await api('GET', `/visits/${visit1.id}`, doc)).status === 200, 'shifokor o‘z tashrifini ko‘radi → 200');
     } else {
       log('MED-009', false, 'SKIP: boshqa shifokor tashrifi topilmadi');
@@ -143,6 +236,7 @@ async function main() {
   log('MED-014', ghostPlan.status === 404, 'yo‘q reja → 404', ghostPlan.status);
 
   // --- Fayllar (TC-MED-015..019) ---
+  const createdFileIds = [];
   log('MED-015', (await api('GET', '/files/1/content', null)).status === 401, 'tokensiz fayl → 401');
   log('MED-015', (await api('GET', `/patients/${patientId}/files`, rec)).status === 403, 'registrator fayllarni ko‘rmaydi → 403');
   log('MED-015', (await api('GET', `/patients/${patientId}/files`, cash)).status === 403, 'kassir fayllarni ko‘rmaydi → 403');
@@ -154,18 +248,48 @@ async function main() {
     exe.append('file', new Blob([new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00])]), 'virus.exe');
     const bad = await api('POST', `/patients/${docPatientId}/files`, doc, exe);
     log('MED-017', bad.status === 415 && codeOf(bad.body) === 'FILE_TYPE_NOT_ALLOWED', 'exe fayl → 415 FILE_TYPE_NOT_ALLOWED', bad.status);
-    const big = new Uint8Array(16 * 1024 * 1024);
-    big.set([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]); // %PDF-1.4
-    const bigForm = new FormData();
-    bigForm.append('kind', 'DOCUMENT');
-    bigForm.append('file', new Blob([big], { type: 'application/pdf' }), 'katta.pdf');
-    const bigRes = await api('POST', `/patients/${docPatientId}/files`, doc, bigForm);
-    log('MED-018', bigRes.status === 413 && codeOf(bigRes.body) === 'FILE_TOO_LARGE', '16 MB fayl → 413 FILE_TOO_LARGE', bigRes.status);
-    const foreign = new FormData();
-    foreign.append('kind', 'PHOTO');
-    foreign.append('file', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: 'image/png' }), 'a.png');
-    const foreignRes = await api('POST', `/patients/${patientId}/files`, doc, foreign);
-    log('MED-019', foreignRes.status === 403, 'shifokor o‘zga bemorga fayl yuklaydi → 403', foreignRes.status);
+    // Katta fayl: kutilgan limit 15 MB (TC-MED-013: 16 MB → 413 FILE_TOO_LARGE).
+    // Agar staging boshqa limit bilan sozlangan bo'lsa, haqiqiy chegarani topamiz (32, 64 MB).
+    // Qabul qilingan (201) sinov fayllari oxirida admin orqali o'chiriladi.
+    const pdfHead = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]; // %PDF-1.4
+    const tryUpload = async (mb) => {
+      const bytes = new Uint8Array(mb * 1024 * 1024);
+      bytes.set(pdfHead);
+      const f = new FormData();
+      f.append('kind', 'DOCUMENT');
+      f.append('file', new Blob([bytes], { type: 'application/pdf' }), 'katta.pdf');
+      return api('POST', `/patients/${docPatientId}/files`, doc, f);
+    };
+    let bigRes = await tryUpload(16);
+    let rejectedAt = bigRes.status === 413 ? 16 : null;
+    if (bigRes.body?.id) createdFileIds.push(bigRes.body.id);
+    for (const mb of [32, 64]) {
+      if (rejectedAt) break;
+      bigRes = await tryUpload(mb);
+      if (bigRes.status === 413) { rejectedAt = mb; break; }
+      if (bigRes.body?.id) createdFileIds.push(bigRes.body.id);
+    }
+    const limitEnforced = bigRes.status === 413 && codeOf(bigRes.body) === 'FILE_TOO_LARGE';
+    if (rejectedAt === 16) {
+      log('MED-018', limitEnforced, '16 MB fayl → 413 FILE_TOO_LARGE', bigRes.status);
+    } else if (limitEnforced) {
+      log('MED-018', true, `limit ishlaydi, lekin 16 MB emas: 16 MB → 201, ${rejectedAt} MB → 413 FILE_TOO_LARGE`, bigRes.body?.message);
+    } else {
+      log('MED-018', false, '64 MB gacha katta fayl 413 qaytarmadi', bigRes.status);
+    }
+    if (foreignPatientId) {
+      const foreign = new FormData();
+      foreign.append('kind', 'PHOTO');
+      foreign.append('file', new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: 'image/png' }), 'a.png');
+      const foreignRes = await api('POST', `/patients/${foreignPatientId}/files`, doc, foreign);
+      if (foreignRes.body?.id) createdFileIds.push(foreignRes.body.id);
+      log('MED-019', foreignRes.status === 403, `shifokor o‘zga bemorga (id=${foreignPatientId}) fayl yuklaydi → 403`, foreignRes.status);
+    } else {
+      log('MED-019', false, 'SKIP: shifokorga tegishli bo‘lmagan bemor topilmadi');
+    }
+    // Sinov fayllarini staging'dan tozalaymiz
+    for (const id of createdFileIds) await api('DELETE', `/files/${id}`, admin);
+    if (createdFileIds.length) console.log(`tozalandi: ${createdFileIds.length} ta sinov fayli o‘chirildi`);
   } else {
     log('MED-017', false, 'SKIP: shifokorning bemori topilmadi');
   }

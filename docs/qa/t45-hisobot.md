@@ -52,24 +52,70 @@ Ruxsat keyslari birlik va e2e testlarda qoplangan
 - `TC-MED-017` — registrator `GET /api/visits/:id` → `403 FORBIDDEN`.
 - `TC-MED-018` — shifokor boshqa shifokorning tashrifini ochsa → `403 FORBIDDEN`.
 
-Tish formulasi frontend'da: `src/pages/patients/card/auditDiff.test.ts` va tish
-komponentlari testlari mavjud (alohida yurgizilmadi).
+Tish formulasi frontend'da (18.12 da alohida yurgizildi):
+
+`cd Dental/frontend; npx vitest run src/pages/patients/card`
+
+| Fayl | Nima tekshiradi | Testlar | Natija |
+| --- | --- | :---: | :---: |
+| `src/pages/patients/card/auditDiff.test.ts` | Tish kartasi tarixidagi o'zgarishlar matni (audit diff) | 3 | ✅ |
+
+Frontend'da tish komponentlarining alohida test fayli yo'q — ular brauzerda
+tekshiriladi (3-bo'lim).
 
 ---
 
-## 2. Bajarilmagan: staging API tekshiruvi
+## 2. Staging API tekshiruvi (skript tayyor, yurgizilishi kutilmoqda)
 
-`docs/qa/t45-api-check.mjs` yozildi (`node --check` ✅). Skript 4 rol bilan
-(`admin`, `receptionist`, `cashier`, shifokor — sukut bo'yicha `dr_jasur`) tizimga
-kiradi (parollar muhit o'zgaruvchilaridan olinadi, faylga yozilmaydi), `/auth/me`
-orqali shifokor ID'sini oladi va ruxsat cheklovlarini staging'da tekshiradi:
-`TC-MED-001`–`TC-MED-003`, `TC-MED-017`–`TC-MED-019` va fayl (`TC-MED-012`, `TC-MED-013`),
-davolash rejasi tekshiruvlari. (Skriptdagi `MED-001`... yorliqlari — tekshiruv
-tartib raqami, keys raqami emas.)
+`docs/qa/t45-api-check.mjs` (18.12 da yangilandi, `node --check` ✅).
 
-Hozircha yurgizilmadi: staging'da login `401 UNAUTHORIZED` qaytardi (4-bo'lim).
+Skript 4 foydalanuvchi bilan kiradi: `admin`, `receptionist`, `cashier`, `dr_jasur`
+(parollar faqat muhit o'zgaruvchilaridan: `STAGING_ADMIN_PASSWORD`,
+`STAGING_RECEPTIONIST_PASSWORD`, `STAGING_CASHIER_PASSWORD`, `STAGING_DOCTOR_PASSWORD`;
+faylga yozilmaydi). Foydalanuvchi nomlari `backend/prisma/seed.ts` dagi seed bilan bir xil.
 
-Yurgizish (parollar tayyor bo'lgach):
+Nima tekshiriladi:
+
+| Skript yorlig'i | Nima | Keys |
+| --- | --- | --- |
+| `MED-001`–`MED-005` | Tish formulasi: tokensiz 401, registrator/kassir 403, admin 200, tish tarixi 200, 19-tish → 400, admin tish yozmaydi 403 | `TC-MED-001`–`TC-MED-003`, `TC-MED-017` |
+| `MED-006`–`MED-010` | Tashriflar: registrator/kassir 403, admin 200, shifokor o'zga tashrifni ko'rmaydi 403, kassirning hisobida tibbiy maydon yo'q | `TC-MED-017`–`TC-MED-019` |
+| `MED-011`–`MED-014` | Davolash rejasi: registrator/kassir 403, admin 200, admin reja tuzmaydi 403, yo'q reja 404 | `TC-MED-010`, `TC-MED-017` |
+| `MED-015`–`MED-019` | Fayllar: tokensiz 401, registrator/kassir 403, admin ro'yxati 200, `.exe` → 415, katta fayl → 413, o'zga bemorga fayl → 403 | `TC-MED-011`–`TC-MED-015` |
+
+Eslatmalar:
+- **Login chegarasi (429).** `/api/auth/login` ga juda ko'p urinish yuborilsa `429`
+  qaytaradi. 18.12 kuni 19:16–19:22 da skript 4 ta login'ni parallel yuborgani uchun
+  bir necha marta 429 olgan, oxirida `401 INVALID_CREDENTIALS` chiqqan — o'sha paytda
+  chatda berilgan parollar staging'niki emas edi (4-bo'lim).
+  18.12 da skript tuzatildi: login'lar endi **ketma-ket** (orada 1.5 s pauza), 429 kelsa
+  server aytgan `Retry-After` (bo'lmasa 35 s) kutib qayta uriniladi.
+- **Yangi: login sinovi (`STAGING_LOGIN_ONLY=1`).** Faqat parollarni tekshiradi:
+  qaysi rol kirdi (200 + `roles`), qaysi biri 401 va qaysi parol berilmaganini aytadi.
+  Parolni bittadan ham berish mumkin. 18.12 da soxta parol bilan sinovdan o'tkazildi:
+  skript `FAIL | login admin | 401 INVALID_CREDENTIALS` deb to'g'ri javob berdi.
+
+  ```powershell
+  $env:STAGING_LOGIN_ONLY="1"; $env:STAGING_ADMIN_PASSWORD="..."
+  node docs/qa/t45-api-check.mjs
+  ```
+- **Katta fayl (`MED-018`).** Backend limiti `MAX_UPLOAD_MB`, sukut bo'yicha 15 MB
+  (`backend/src/config/env.schema.ts`, `files.module.ts`). Keys `TC-MED-013`:
+  "16 MB dan katta fayl → 413 FILE_TOO_LARGE". Shuning uchun skript avval 16 MB, agar u
+  qabul qilinsa 32 MB va 64 MB yuborib, staging'dagi haqiqiy chegarani topadi.
+- **O'zga bemor (`MED-019`).** Shifokorga tegishli bo'lmagan bemor topilib, unga fayl
+  yuklash 403 qaytarishi kutiladi (shifokor uning tish kartasini ko'ra olmasa — begona).
+- **Tozalash.** Test uchun yuklangan fayllar (`201` qaytarganlar) oxirida admin orqali
+  `DELETE /api/files/:id` bilan o'chiriladi.
+- **Rol maydoni.** `/api/auth/me` `role` emas, `roles` (massiv) maydonini qaytaradi
+  (`MeDto`). Skript faqat `id` dan foydalanadi — xato emas.
+
+Hozircha to'liq yurgizilmadi: 18.12 da staging parollari chatda yo'q (muhitda `STAGING_*`
+o'zgaruvchilari berilmagan). Natijalar jadvali (har key: o'tdi/o'tmadi) parollar
+berilgach to'ldiriladi. Avval `STAGING_LOGIN_ONLY=1` bilan har bir parolni bittadan
+sinash tavsiya etiladi — noto'g'ri parol darhol ko'rinadi.
+
+Yurgizish:
 
 ```powershell
 $env:STAGING_ADMIN_PASSWORD="..."; $env:STAGING_RECEPTIONIST_PASSWORD="..."
@@ -81,7 +127,9 @@ node Dental/docs/qa/t45-api-check.mjs
 
 ## 3. Bajarilmagan: brauzer (qo'lda) tekshiruvi
 
-Staging'ga kira olmagani uchun quyidagilar qoldi (keyslar `keyslar/medical-cards.md`):
+Staging'ga kira olmagani uchun quyidagilar qoldi (keyslar `keyslar/medical-cards.md`).
+Brauzer tekshiruvi uchun repo ildizidagi `_navi_proxy.mjs` (vaqtinchalik, commit'ga
+kirmaydi) staging'ni `localhost:8787` da ochadi:
 
 | # | Tekshiruv | Keyslar |
 | --- | --- | --- |
@@ -97,10 +145,14 @@ Staging'ga kira olmagani uchun quyidagilar qoldi (keyslar `keyslar/medical-cards
 
 ## 4. To'siq (bloklovchi)
 
-1. **Staging login 401.** `POST https://dental.84-46-252-77.sslip.io/api/auth/login`
-   (`admin` + chatda berilgan parol) → `401`. Staging `/api/health` → `{"status":"ok","db":"ok"}`.
-   Ya'ni staging ishlayapti, lekin berilgan parollar staging'niki emas (yoki o'zgargan).
-   Kerak: staging'ning amaldagi parollari (yoki yangi test foydalanuvchisi).
+1. **Staging login 401 → tuzatildi, qayta yurgizish kerak.** 18.12 da
+   `POST https://dental.84-46-252-77.sslip.io/api/auth/login` chatda berilgan parollar bilan
+   `401 INVALID_CREDENTIALS` qaytargan (staging `/api/health` esa `{"status":"ok","db":"ok"}`).
+   Foydalanuvchi nomlari to'g'ri: `admin`, `receptionist`, `cashier`, `dr_jasur`
+   (`backend/prisma/seed.ts`). 18.12 dan keyin staging parollari to'g'rilandi va login
+   ishlayapti, lekin yangi parollar Navi muhitida yo'q (`STAGING_*` o'zgaruvchilari va
+   `.env` fayllarda topilmadi).
+   Kerak: 4 ta parolni chatga yuborish (yoki skriptni o'zi yurgizib natijani yuborish).
 2. **Lokal backend.** `Dental/backend` da `.env` yo'q, PostgreSQL 5432 portda tinglamaydi —
    lokal API ko'tarilmaydi. Loki proxy (`_navi_proxy.mjs`, 8787) faqat staging'ga ulaydi.
 
