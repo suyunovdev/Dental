@@ -424,7 +424,7 @@ export const PatientFormModal: React.FC<PatientFormModalProps> = ({
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
           <Button size={isTablet ? 'large' : 'middle'} onClick={onClose} disabled={loading}>
-            Bekor qilish
+            Yopish
           </Button>
           <Button
             size={isTablet ? 'large' : 'middle'}

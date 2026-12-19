@@ -55,7 +55,7 @@ export default function ScheduleDrawer({ doctor, onClose }: Props) {
       destroyOnHidden
       footer={
         <Flex justify="end" gap={8}>
-          <Button onClick={close}>Bekor qilish</Button>
+          <Button onClick={close}>Yopish</Button>
           <Button
             type="primary"
             loading={save.isPending}
