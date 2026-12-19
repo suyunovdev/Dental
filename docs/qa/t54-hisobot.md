@@ -42,6 +42,24 @@ Skriptdagi 3 ta kutilmagan holat (backend hujjatiga moslashtirildi):
 3. Hisobot CSV emas, **xlsx** beradi (`format=xlsx`) — teskari tekshiruv shunga
    o'zgartirildi.
 
+## Avtomatik testlar (lokal, 19.12)
+
+| Buyruq | Natija |
+| --- | --- |
+| backend `npm run typecheck` | PASS (0 xato) |
+| backend `npm run lint` | PASS — 0 warning, 0 error (164 fayl) |
+| backend `npm test` | PASS — 26 fayl, 177 test |
+| backend `npm run build` | PASS |
+| frontend `npm run lint` | PASS |
+| frontend `npm run typecheck` | PASS |
+| frontend `npm test` | PASS — 13 fayl, 160 test |
+| frontend `npm run build` | PASS (ogohlantirish: asosiy chunk 1.18 MB > 500 kB) |
+
+**E2E (`npm run test:e2e`) lokalda ishlamadi:** bu kompyuterda PostgreSQL
+(`localhost:5432/f2`) va Docker yo'q. E2E'lar GitHub Actions `ci.yml` da
+PostgreSQL xizmati bilan ishlaydi — push qilingan
+`feature/T-54-toliq-regress` branch'idagi CI natijasi bilan tekshiriladi.
+
 ## Yangi topilma
 
 | # | Keys | Modul | Daraja | Tavsif | Holat |
