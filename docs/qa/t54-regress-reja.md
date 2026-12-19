@@ -69,7 +69,7 @@ Kuniga taxminan 2–3 soat; vaqt yetmasa birinchi navbatda `Kritik` keyslar baja
 | --- | --- | --- | --- | --- |
 | 1 | #70 | Fayl yuklash (Nginx 413 HTML) | O'rta | Ochiq (T-45 dan) |
 | 2 | #71 | Allergiya banneri F5 gacha qoladi | Past | Ochiq (T-45 dan) |
-| — | — | — | — | — |
+| 3 | TC-PAY-014 | Chegirma sababi bo'sh joy bo'lsa ham qabul qilinadi | Past | Ochiq (19.12, `t54-hisobot.md`) |
 
 ## 7. Yakuniy xulosa (23.12 da to'ldiriladi)
 
