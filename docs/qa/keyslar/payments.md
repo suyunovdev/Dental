@@ -38,6 +38,7 @@ Asosiy qoidalar: `total = subtotal − chegirma`; `to'langan = Σ PAYMENT − Σ
 | `TC-PAY-030` | Pul amallari audit jurnalida | `ADMIN` | To'lov, chegirma, qaytarish qilingan | 1. Bemor kartasi "Jurnal" tabi yoki `AuditLog`ni tekshirish | Har amal uchun kim, qachon, summa va oldin/keyin qiymat yozilgan | Yuqori |
 | `TC-PAY-031` | Kassir kassa sahifasida tibbiy ma'lumot ko'rmaydi | `CASHIER` | Tashrif yakunlangan | 1. `/cashier` da tashrifni ochish<br>2. `GET /api/visits/:id/bill` | Tashxis/shikoyat/izoh ko'rinmaydi, `bill` javobida tibbiy maydon yo'q | Yuqori |
 | `TC-PAY-032` | REGISTRATOR va SHIFOKOR kassa API'siga kira olmaydi | `RECEPTIONIST`, `DOCTOR` | Har rol bilan kirgan | 1. `GET /api/payments`, `POST /api/payments`, `GET /api/payments/unpaid-visits` | Barchasi `403 FORBIDDEN` | Kritik |
+| `TC-PAY-033` | Qaytarishdan keyin qolgan qarzni to'lash | `CASHIER` | Qisman to'langan tashrifda ADMIN qisman qaytarish qilgan (qarz yana paydo bo'lgan) | 1. `GET /api/visits/:id/bill` — qarzni ko'rish<br>2. `POST /api/payments` bilan shu qarzni to'lash | Qarz yana `0` ga tushadi, yangi `PAYMENT` yozuvi `201` bilan yaratiladi, tashrif kassa navbatidan chiqadi | Yuqori |
 
 ## Test natijalari
 
