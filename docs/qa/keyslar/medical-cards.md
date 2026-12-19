@@ -29,5 +29,5 @@ Manba: [docs/api.md](../../api.md) (4.7–4.10), [docs/arxitektura.md](../../arx
 | Keys | Sana | Muhit | Commit | Natija |
 | --- | --- | --- | --- | --- |
 | `TC-MED-002..006`, `008..010`, `012..014`, `017` | 16.12.2026 | unit + e2e (lokal) | `64af02d` | ✅ O'tdi — 42 unit + 36 e2e + 15 frontend test (`t45-hisobot.md` 1-bo'lim) |
-| `TC-MED-001..003`, `011`, `012`, `014`, `015`, `017`, `019` | 18.12.2026 | staging API | `f9f0eb7` | ✅ O'tdi — `t45-api-check.mjs`: `28/28 PASS` (`TC-MED-013` da 16 MB → 201, 20 MB → Nginx 413 kuzatuvi) |
+| `TC-MED-001..003`, `011`, `012`, `014`, `015`, `017`, `019` | 18.12.2026 | staging API | `f9f0eb7` | ✅ O'tdi — `t45-api-check.mjs`: `28/28 PASS` (staging limiti 20 MB: `16 MB` → `201` kutilganidek; `20 MB` → Nginx HTML 413 topilmasi) |
 | `TC-MED-001..006`, `011`, `015`..`018` | 18.12.2026 | staging brauzer | `f9f0eb7` | ✅ O'tdi — `dr_jasur`, `receptionist`, `dr_nodira` (o'z bemori read-only; begona bemor `id=4` API `403`) |

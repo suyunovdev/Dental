@@ -60,7 +60,7 @@ Buyruq: `node docs/qa/t45-api-check.mjs` (parollar muhit o'zgaruvchilaridan beri
 - **Tashriflar va rollar (`MED-006`..`010`):** tokensiz → `401`, registrator/kassir `/patients/:id/visits` va `/visits/:id` → `403`, shifokor o'z tashrifini ko'radi → `200`, kassir hisobida (`GET /visits/:id/bill` → `200`) `diagnosis` va `complaint` maydonlari yo'q.
 - **Davolash rejasi (`MED-011`..`014`):** registrator/kassir → `403`, admin ro'yxat → `200`, admin reja tuzishga urinishi → `403`, mavjud bo'lmagan reja → `404`.
 - **Fayllar (`MED-015`..`019`):** tokensiz `/files/1/content` → `401`, registrator/kassir → `403`, `.exe` fayl → `415 FILE_TYPE_NOT_ALLOWED`, `dr_jasur` o'ziga tegishli bo'lmagan bemorga (`id=4`) fayl yuklashi → `403`.
-  - **Hajm chegarasi (`MED-018`) kuzatuvi:** staging'da `16 MB` PDF `201 Created` qabul qilindi; `20 MB` da Nginx (`deploy/nginx.conf`: `client_max_body_size 20m`) HTML `413 Request Entity Too Large` qaytardi (JSON `FILE_TOO_LARGE` emas). Sinov fayllari test oxirida `DELETE /files/:id` bilan tozalandi.
+  - **Hajm chegarasi (`MED-018`) kuzatuvi:** staging limiti `20 MB` qilib sozlangan (`16 MB` PDF → `201 Created` kutilganidek). `20 MB` da esa Nginx (`deploy/nginx.conf`: `client_max_body_size 20m`) JSON `FILE_TOO_LARGE` o'rniga HTML `413 Request Entity Too Large` qaytaradi. Sinov fayllari test oxirida `DELETE /files/:id` bilan tozalandi.
 
 ---
 
@@ -82,6 +82,13 @@ Brauzerda 3 ta rol (`dr_jasur`, `receptionist`, `dr_nodira`) bilan tekshirildi:
 
 ## 4. Topilgan tafovutlar va kuzatuvlar (Kritik xato yo'q)
 
-1. **O'rta — Staging'da fayl hajmi limiti (`16 MB` qabul qilinishi):** `arxitektura.md` va `TC-MED-013` bo'yicha limit `15 MB` (`16 MB` → `413 FILE_TOO_LARGE`) bo'lishi kerak. Staging'da `16 MB` fayl `201 Created` bo'lib o'tyapti (staging `.env` da `MAX_UPLOAD_MB` 15 dan katta yoki `docker-compose.prod.yml` da berilmagan/boshqacha), `20 MB` da esa Nginx (`client_max_body_size 20m`) HTML `413` qaytaradi.
+1. **O'rta — `20 MB` va undan katta faylda JSON `FILE_TOO_LARGE` o'rniga Nginx HTML `413` qaytishi:** staging'da fayl limiti `20 MB` (`16 MB` → `201` kutilganidek), lekin `20 MB` dan katta so'rovni Nginx (`deploy/nginx.conf`: `client_max_body_size 20m`) backend'gacha yetkazmay HTML `413 Request Entity Too Large` qaytaradi.
 2. **Past — Allergiya tozalanganda banner yangilanishi:** `dr_jasur` `/patients/3` da allergiyani bo'shatib saqlagandan keyin sahifa sarlavhasidagi qizil allergiya banneri F5 bilan yangilamaguncha ko'rinib turdi.
 3. **Eslatma (`TC-MED-018`):** Bemor bilan hech qanday qabuli/tashrifi bo'lmagan shifokor `403 FORBIDDEN` oladi (`MED-019` tasdiqladi); agar bemorda 2-shifokorning qabuli bo'lsa, `api.md` 4.7 ga ko'ra u tashrifni **faqat ko'rish (read-only)** rejimida ochadi, tahrirlay olmaydi.
+
+---
+
+## 5. Xatolar (GitHub issue)
+
+- **Issue #70** (*O'rta*): `20 MB` va undan katta faylda JSON `FILE_TOO_LARGE` o'rniga Nginx HTML `413` qaytadi (`deploy/nginx.conf`: `client_max_body_size 20m`).
+- **Issue #71** (*Past*): bemor kartasida allergiya tozalangach (`allergies: null`) sarlavhadagi qizil allergiya banneri F5 bosilmaguncha qoladi.

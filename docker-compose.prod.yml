@@ -31,11 +31,6 @@ services:
       UPLOAD_DIR: /data/uploads
       CLINIC_NAME: ${CLINIC_NAME:?}
       CLINIC_PHONE: ${CLINIC_PHONE:?}
-      # Dastlabki foydalanuvchi parollari — faqat /opt/f2/.env dan olinadi, repoga yozilmasin
-      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?}
-      SEED_RECEPTIONIST_PASSWORD: ${SEED_RECEPTIONIST_PASSWORD:?}
-      SEED_CASHIER_PASSWORD: ${SEED_CASHIER_PASSWORD:?}
-      SEED_DOCTOR_PASSWORD: ${SEED_DOCTOR_PASSWORD:?}
     volumes:
       - uploads:/data/uploads
     expose:
