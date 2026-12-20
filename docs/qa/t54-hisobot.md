@@ -66,6 +66,68 @@ PostgreSQL xizmati bilan ishlaydi — push qilingan
 | --- | --- | --- | --- | --- | --- |
 | 3 | TC-PAY-014 | Chegirma | Past | Faqat bo'sh joylardan iborat sabab (`"   "`) qabul qilinadi: `DiscountDto.reason` da `@MinLength(3)` bor, lekin `trim()` dan keyin bo'shligi tekshirilmaydi. Natijada sababsiz chegirma saqlanadi. | Ochiq |
 
+Xuddi shu zaiflik `RefundDto.reason` da ham bor (qaytarish sababi ham
+`"   "` bilan o'tadi) — tuzatishda ikkala DTO'ni birga yopish kerak.
+
 Tavsiya (backend): `reason` ni tekshirishdan oldin `trim()` qilish
 (masalan `@Transform(({ value }) => value?.trim())`) yoki servisida
 `if (!dto.reason?.trim()) throw new BadRequestException(...)`.
+
+## 7. Pilotga tayyormi?
+
+### 7.1 Rol matritsasi — brauzer regressi (20.12.2026)
+
+Usul: lokal Vite dev serveri (`http://localhost:5173`) staging backendiga proksi
+qilib ishlatildi (`API_PROXY_TARGET=https://dental.84-46-252-77.sslip.io`).
+Har bir rol qaytadan login qilinib, kirish sahifasi, menyu va **ruxsatsiz
+manzilga to'g'ridan-to'g'ri o'tish** tekshirildi.
+
+| Rol | Kirgandan keyin | Menyudagi bo'limlar | Yopiq manzilga urinish |
+| --- | --- | --- | --- |
+| admin | `/dashboard` | 9 ta (Bosh sahifa, Qabul taqvimi, Bugungi navbat, Bemorlar, Kassa, Hisobotlar, Xizmatlar va narxlar, Xodimlar, Kreslolar) | `/cashier`, `/reports` — ochiq (kutilganidek) |
+| receptionist | `/calendar` | 4 ta (Qabul taqvimi, Bugungi navbat, Bemorlar, Xizmatlar va narxlar) | `/cashier` → «Bu bo'limga ruxsatingiz yo'q» |
+| cashier | `/cashier` | 4 ta (Bemorlar, Kassa, Hisobotlar, Xizmatlar va narxlar) | `/reports` ochiq; `/calendar` → ruxsat yo'q |
+| dr_jasur (shifokor) | `/doctor` | 4 ta (Qabul taqvimi, Shifokor ish stoli, Bemorlar, Xizmatlar va narxlar) | `/cashier`, `/reports` → ruxsat yo'q |
+
+Xulosa: 4 rol uchun ham rol bo'yicha bosh sahifa, menyu va marshrut himoyasi
+kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
+«Bosh sahifaga» tugmasi ko'rsatiladi (ma'lumot sizib chiqmaydi).
+
+### 7.2 Hisobot raqamlari (qo'lda tekshiruv)
+
+- Kunlik jadval (19.12.2026): Naqd 67 500 + Karta 67 500 + O'tkazma 168 750
+  − Qaytarilgan 33 750 = **Sof tushum 270 000 so'm**, `Jami` qatori bilan mos;
+  to'lovlar soni 6.
+- Qarzdorlar varag'i: 1 bemor, 135 000 so'm — kassirning «Qarzdorlar»
+  ko'rinishidagi summa bilan bir xil.
+- 23:50 kuni chegarasi: `reports.service.ts` sanani `AT TIME ZONE 'Asia/Tashkent'`
+  bilan hisoblaydi, `backend/test/reports.integration.mjs` 23:30/23:40/23:50
+  (kiradi) va 00:10/00:20 (kirmaydi) holatlarini CI'da tekshiradi.
+
+### 7.3 Moslashuv (layout)
+
+- 390 px (telefon): Hisobotlar sahifasida gorizontal siljish yo'q
+  (`scrollWidth` 375 < 390), jadval o'z ichida aylanadi, menyu gamburger
+  tugmasiga yig'iladi.
+- **1024×768 (planshet) qo'lda tekshirilishi kerak:** avtomatik vosita bu
+  o'lchamni bera olmadi. Ko'rish: brauzerda F12 → qurilma rejimi → 1024×768,
+  Kassa va Hisobotlar sahifalarini aylantirib chiqish.
+
+### 7.4 Ochiq risklar
+
+| Risk | Daraja | Holat |
+| --- | --- | --- |
+| PAY-014: bo'sh joyli chegirma/qaytarish sababi (`"   "`) | Past | Issue ochilishi kerak (`docs/qa/t54-pay-014-issue.md`) |
+| E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | CI yashil bo'lsa yopiladi |
+| Frontend asosiy chunk 1.18 MB (> 500 kB ogohlantirish) | Past | Funksiyaga ta'sir yo'q, keyingi optimizatsiya |
+| 1024×768 planshet ko'rinishi | Past | 7.3 ga qarang — qo'lda tekshiriladi |
+
+### 7.5 Xulosa
+
+**Shartli tayyor.** To'lov, chegirma, qaytarish va hisobot oqimlari API
+darajasida 57/57 tekshiruvdan o'tdi, avtomatik testlar (backend 177, frontend
+160) va lint/typecheck/build yashil, 4 rol uchun brauzer regressi o'tdi.
+Pilotdan oldin: (1) PAY-014 uchun issue ochib, qarorni yozib qo'yish (pilotga
+to'sqinlik qilmaydi, chunki chegirma sababi faqat audit uchun), (2) planshet
+1024×768 ni bir marta ko'z bilan ko'rish, (3) branch'dagi CI (E2E bilan)
+yashilligini tasdiqlash.
