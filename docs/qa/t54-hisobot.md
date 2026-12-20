@@ -109,9 +109,18 @@ kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
 - 390 px (telefon): Hisobotlar sahifasida gorizontal siljish yo'q
   (`scrollWidth` 375 < 390), jadval o'z ichida aylanadi, menyu gamburger
   tugmasiga yig'iladi.
-- **1024×768 (planshet) qo'lda tekshirilishi kerak:** avtomatik vosita bu
-  o'lchamni bera olmadi. Ko'rish: brauzerda F12 → qurilma rejimi → 1024×768,
-  Kassa va Hisobotlar sahifalarini aylantirib chiqish.
+- **1024×768 (planshet) — kod darajasida tekshirildi (20.12.2026):**
+  - `MainLayout.tsx:29` — `narrow = !screens.xl`, ya'ni 1200 px dan tor ekranda
+    yon menyu avtomatik yig'iladi (80 px), kontentga ~940 px qoladi.
+  - Kassa: `CashierPage.tsx` — kartalar `Col xs=12 md=8 xl=4` (1024 px da
+    qatoriga 3 ta), jadvallar `scroll={{ x: 800 }}` va `760` — kenglik
+    sig'masa jadval o'z ichida aylanadi, sahifa emas.
+  - Hisobotlar / bemor kartasi / tashrif: barcha jadvallar
+    `scroll={{ x: 'max-content' }}` (ReportsPage, VisitsTab, PlansTab,
+    PatientBalance), katalog va navbat panellari `useTablet()` bilan
+    100% kenglikka o'tadi.
+  - Vizual (ko'z bilan) tasdiq hali qoldi: brauzerda F12 → qurilma rejimi →
+    1024×768, Kassa va Hisobotlar sahifalarini bir marta aylantirib chiqish.
 
 ### 7.4 Ochiq risklar
 
@@ -120,7 +129,8 @@ kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
 | PAY-014: bo'sh joyli chegirma/qaytarish sababi (`"   "`) | Past | Issue ochilishi kerak (`docs/qa/t54-pay-014-issue.md`) |
 | E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | CI yashil bo'lsa yopiladi |
 | Frontend asosiy chunk 1.18 MB (> 500 kB ogohlantirish) | Past | Funksiyaga ta'sir yo'q, keyingi optimizatsiya |
-| 1024×768 planshet ko'rinishi | Past | 7.3 ga qarang — qo'lda tekshiriladi |
+| 1024×768 planshet ko'rinishi | Past | 7.3: kod darajasida tekshirildi; vizual ko'rish qoldi |
+| Ikkinchi shifokor (`dr_nodira`) boshqa shifokor tashrifiga 403 | Past | `docs/qa/t54-doctor-403.mjs` skripti tayyor — staging'da ishga tushirilishi kerak |
 
 ### 7.5 Xulosa
 
