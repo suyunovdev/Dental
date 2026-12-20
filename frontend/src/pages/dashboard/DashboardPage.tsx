@@ -44,6 +44,9 @@ const STATUSES = [
   'CANCELLED',
 ] as const;
 
+/** Bir qatordagi KPI kartalar bir xil balandlikda (Col cho'ziladi, karta uni to'ldiradi) */
+const KPI_CARD = { height: '100%' } as const;
+
 /** /dashboard (T-51, 1-band): rahbar kunlik tushumni bir qarashda ko'radi */
 export default function DashboardPage() {
   const tone = useTone();
@@ -96,7 +99,10 @@ export default function DashboardPage() {
         <Flex vertical gap={16}>
           <Row gutter={[12, 12]}>
             <Col xs={24} md={12} xl={8}>
-              <Card size="small" style={{ background: '#0F766E', borderColor: '#0F766E' }}>
+              <Card
+                size="small"
+                style={{ ...KPI_CARD, background: '#0F766E', borderColor: '#0F766E' }}
+              >
                 <Statistic
                   title={<span style={{ color: '#CCFBF1' }}>Sof tushum</span>}
                   value={s?.revenue.net ?? 0}
@@ -106,16 +112,29 @@ export default function DashboardPage() {
                   valueStyle={{ color: '#fff', fontSize: 30, fontWeight: 600 }}
                 />
                 {s && (
-                  <Typography.Text style={{ color: '#CCFBF1' }}>
-                    Naqd {fullMoney(s.revenue.cash)} · Karta {fullMoney(s.revenue.card)} · O'tkazma{' '}
-                    {fullMoney(s.revenue.transfer)}
-                    {s.revenue.refunds > 0 && ` · Qaytarilgan ${fullMoney(s.revenue.refunds)}`}
-                  </Typography.Text>
+                  // Har summa bitta bo'lak: qator faqat summalar orasida bo'linadi, summa ichida emas
+                  <Flex wrap gap="2px 16px" style={{ marginTop: 4 }}>
+                    {(
+                      [
+                        ['Naqd', s.revenue.cash],
+                        ['Karta', s.revenue.card],
+                        ["O'tkazma", s.revenue.transfer],
+                        ...(s.revenue.refunds > 0 ? [['Qaytarilgan', s.revenue.refunds]] : []),
+                      ] as [string, number][]
+                    ).map(([label, amount]) => (
+                      <Typography.Text
+                        key={label}
+                        style={{ color: '#CCFBF1', whiteSpace: 'nowrap' }}
+                      >
+                        {label} <span style={{ color: '#fff' }}>{fullMoney(amount)}</span>
+                      </Typography.Text>
+                    ))}
+                  </Flex>
                 )}
               </Card>
             </Col>
             <Col xs={12} md={6} xl={4}>
-              <Card size="small">
+              <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yakunlangan tashriflar"
                   value={s?.visitsCompleted ?? 0}
@@ -124,7 +143,7 @@ export default function DashboardPage() {
               </Card>
             </Col>
             <Col xs={12} md={6} xl={4}>
-              <Card size="small">
+              <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yangi bemorlar"
                   value={s?.newPatients ?? 0}
@@ -133,7 +152,7 @@ export default function DashboardPage() {
               </Card>
             </Col>
             <Col xs={24} md={12} xl={8}>
-              <Card size="small">
+              <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Umumiy qarz (hozir)"
                   value={s?.totalDebt ?? 0}
