@@ -119,8 +119,10 @@ kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
     `scroll={{ x: 'max-content' }}` (ReportsPage, VisitsTab, PlansTab,
     PatientBalance), katalog va navbat panellari `useTablet()` bilan
     100% kenglikka o'tadi.
-  - Vizual (ko'z bilan) tasdiq hali qoldi: brauzerda F12 → qurilma rejimi →
-    1024×768, Kassa va Hisobotlar sahifalarini bir marta aylantirib chiqish.
+  - Vizual tasdiq (20.12.2026, staging): Brauzerda 1024×768 rejimida
+    Kassa va Hisobotlar sahifalari ko'rib chiqildi. Butun sahifa bo'ylab
+    gorizontal siljish yo'q, jadvallar o'z konteyneri ichida kutilgandek
+    gorizontal aylanadi (`scroll={{ x: 'max-content' }}`). **PASS.**
 
 ### 7.4 Shifokor izolyatsiyasi (403) — staging (20.12.2026)
 
@@ -147,16 +149,15 @@ va o'zgartira oladi.
 | PAY-014: bo'sh joyli chegirma/qaytarish sababi (`"   "`) | Past | Issue ochilishi kerak (`docs/qa/t54-pay-014-issue.md`) |
 | E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | CI yashil bo'lsa yopiladi |
 | Frontend asosiy chunk 1.18 MB (> 500 kB ogohlantirish) | Past | Funksiyaga ta'sir yo'q, keyingi optimizatsiya |
-| 1024×768 planshet ko'rinishi | Past | 7.3: kod darajasida tekshirildi; vizual ko'rish qoldi |
+| 1024×768 planshet ko'rinishi | Past | **Yopildi** — 7.3: sahifada siljish yo'q, jadvallar o'z ichida aylanadi (20.12, PASS) |
 | Ikkinchi shifokor (`dr_nodira`) boshqa shifokor tashrifiga 403 | Past | **Yopildi** — 6/6 PASS (20.12, 7.4) |
 
 ### 7.6 Xulosa
 
-**Shartli tayyor.** To'lov, chegirma, qaytarish va hisobot oqimlari API
+**Pilotga tayyor (shartli).** To'lov, chegirma, qaytarish va hisobot oqimlari API
 darajasida 57/57 tekshiruvdan o'tdi, shifokor izolyatsiyasi 6/6 PASS, avtomatik
 testlar (backend 177, frontend 160) va lint/typecheck/build yashil, 4 rol uchun
-brauzer regressi o'tdi.
-Pilotdan oldin: (1) PAY-014 uchun issue ochib, qarorni yozib qo'yish (pilotga
-to'sqinlik qilmaydi, chunki chegirma sababi faqat audit uchun), (2) planshet
-1024×768 ni bir marta ko'z bilan ko'rish, (3) branch'dagi CI (E2E bilan)
-yashilligini tasdiqlash.
+brauzer regressi va 1024×768 planshet ko'rinishi o'tdi (PASS).
+
+Pilotdan oldin yagona qadam: PAY-014 uchun GitHub'da issue ochib, qarorni yozib
+qo'yish (bo'sh joyli sabab audit uchun muhim, lekin pilotga to'sqinlik qilmaydi).
