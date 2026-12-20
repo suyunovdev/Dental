@@ -122,7 +122,25 @@ kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
   - Vizual (ko'z bilan) tasdiq hali qoldi: brauzerda F12 → qurilma rejimi →
     1024×768, Kassa va Hisobotlar sahifalarini bir marta aylantirib chiqish.
 
-### 7.4 Ochiq risklar
+### 7.4 Shifokor izolyatsiyasi (403) — staging (20.12.2026)
+
+Skript: `docs/qa/t54-doctor-403.mjs`, natija: `docs/qa/t54-doctor-403-natija.txt`.
+Namuna: `dr_jasur` (id=4) bemori — appointment 51, visit 2, patient 6.
+Ikkinchi shifokor `dr_nodira` (id=5) shu tashrifga kira oladimi — tekshirildi.
+
+| Keys | So'rov | Natija |
+| --- | --- | --- |
+| TC-MED-018 | `GET /visits/2` (begona tashrif) | PASS — 403 |
+| TC-MED-018 | `PATCH /visits/2` | PASS — 403 |
+| TC-MED-018 | `POST /visits/2/complete` | PASS — 403 |
+| TC-MED-019 | `GET /visits/2/bill` (kassa hisobi) | PASS — 403 |
+| TC-MED-014 | `GET /patients/6/teeth` (begona bemor) | PASS — 403 |
+| TC-MED-018 | `GET /visits` (qabullar ro'yxati) | PASS — begona qabul ko'rinmaydi |
+
+**Jami: 6 tekshiruv, PASS 6, FAIL 0.** Shifokor faqat o'z bemorlarini ko'radi
+va o'zgartira oladi.
+
+### 7.5 Ochiq risklar
 
 | Risk | Daraja | Holat |
 | --- | --- | --- |
@@ -130,13 +148,14 @@ kutilganidek ishlaydi. Ruxsatsiz manzilga o'tilganda sahifa ochilmaydi va
 | E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | CI yashil bo'lsa yopiladi |
 | Frontend asosiy chunk 1.18 MB (> 500 kB ogohlantirish) | Past | Funksiyaga ta'sir yo'q, keyingi optimizatsiya |
 | 1024×768 planshet ko'rinishi | Past | 7.3: kod darajasida tekshirildi; vizual ko'rish qoldi |
-| Ikkinchi shifokor (`dr_nodira`) boshqa shifokor tashrifiga 403 | Past | `docs/qa/t54-doctor-403.mjs` skripti tayyor — staging'da ishga tushirilishi kerak |
+| Ikkinchi shifokor (`dr_nodira`) boshqa shifokor tashrifiga 403 | Past | **Yopildi** — 6/6 PASS (20.12, 7.4) |
 
-### 7.5 Xulosa
+### 7.6 Xulosa
 
 **Shartli tayyor.** To'lov, chegirma, qaytarish va hisobot oqimlari API
-darajasida 57/57 tekshiruvdan o'tdi, avtomatik testlar (backend 177, frontend
-160) va lint/typecheck/build yashil, 4 rol uchun brauzer regressi o'tdi.
+darajasida 57/57 tekshiruvdan o'tdi, shifokor izolyatsiyasi 6/6 PASS, avtomatik
+testlar (backend 177, frontend 160) va lint/typecheck/build yashil, 4 rol uchun
+brauzer regressi o'tdi.
 Pilotdan oldin: (1) PAY-014 uchun issue ochib, qarorni yozib qo'yish (pilotga
 to'sqinlik qilmaydi, chunki chegirma sababi faqat audit uchun), (2) planshet
 1024×768 ni bir marta ko'z bilan ko'rish, (3) branch'dagi CI (E2E bilan)

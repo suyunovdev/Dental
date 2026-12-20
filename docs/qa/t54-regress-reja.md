@@ -71,8 +71,15 @@ Kuniga taxminan 2–3 soat; vaqt yetmasa birinchi navbatda `Kritik` keyslar baja
 | 2 | #71 | Allergiya banneri F5 gacha qoladi | Past | Ochiq (T-45 dan) |
 | 3 | TC-PAY-014 | Chegirma sababi bo'sh joy bo'lsa ham qabul qilinadi | Past | Ochiq (19.12, `t54-hisobot.md`) |
 
-## 7. Yakuniy xulosa (23.12 da to'ldiriladi)
+## 7. Yakuniy xulosa (20.12 holatiga; 23.12 da tasdiqlanadi)
 
-- **Pilotga tayyormi?** — _to'ldiriladi_
-- **Bloklovchi xatolar:** — _to'ldiriladi_
-- **Tavsiya (Ilyosga):** — _to'ldiriladi_
+- **Pilotga tayyormi?** — **Shartli ha.** `Kritik`/`Yuqori` darajali ochiq xato
+  yo'q: API regress 57/57 PASS, shifokor izolyatsiyasi 6/6 PASS (7.4),
+  avtomatik testlar yashil (backend 177, frontend 160, lint/typecheck/build),
+  4 rol brauzer regressi o'tdi. Qolgan 3 ta kichik shart: PAY-014 uchun issue
+  ochish, 1024×768 ni ko'z bilan ko'rish, CI (E2E) yashilligi.
+- **Bloklovchi xatolar:** — yo'q. Ochiq: #70 (O'rta, Nginx 413), #71 (Past,
+  allergiya banneri), TC-PAY-014 (Past, chegirma sababi `"   "`).
+- **Tavsiya (Ilyosga):** — pilotni boshlash mumkin. PAY-014 keyingi sprintda
+  tuzatilsin (chegirma sababi faqat audit uchun, pul hisobiga ta'sir qilmaydi);
+  #70 va #71 T-45 dan ma'lum, alohida rejalashtiriladi.
