@@ -1,0 +1,66 @@
+ID,Task,Rol,Egasi,Hafta,Muddat,Ustuvorlik,Natija,Kontrakt,Kim kutadi,Kerak,TZ
+T-01,"Klinika egasi va administrator bilan intervyu, hozirgi ish jarayonini yozib olish",PM,Ilyos,H1,2026-11-21,Yuqori,Intervyu yozuvi va jarayon sxemasi tayyor,,,,
+T-02,"MVP doirasini tasdiqlash: nima kiradi, nima kirmaydi",PM,Ilyos,H1,2026-11-22,Yuqori,1 betlik MVP hujjati jamoa va klinika bilan kelishilgan,,,,
+T-03,"Rollar va huquqlar jadvali (admin, registrator, shifokor, kassir)",PM,Ilyos,H1,2026-11-23,Yuqori,Har rol nimani ko'radi va nima qila oladi — jadvalda,,,,
+T-04,User story'lar va backlog (har modul uchun),PM,Ilyos,H1,2026-11-25,Yuqori,Har modul uchun story'lar qabul mezoni bilan yozilgan,,,,
+T-05,Texnologiyalar va arxitekturani tanlash,Backend-1,Shoxjahon,H1,2026-11-20,Yuqori,Stek va arxitektura sxemasi jamoaga tushuntirilgan,,Hamma,,shoxjahon-backend-1.md
+T-06,Ma'lumotlar bazasi sxemasi (ER diagramma),Backend-1,Shoxjahon,H1,2026-11-24,Yuqori,"Barcha jadvallar va bog'lanishlar diagrammada, migratsiya ishlaydi",,Butun backend,,shoxjahon-backend-1.md
+T-07,"GitHub repo, branch qoidalari, PR shabloni",QA/DevOps,Diyorbek,H1,2026-11-20,Yuqori,"Hamma repoga ulangan, main himoyalangan, PR review majburiy",,Hamma,,diyorbek-qa-devops.md
+T-08,"Backend loyiha skeleti (tuzilma, linter, env, DB ulanishi)",Backend-2,Muhammadyusuf,H1,2026-11-23,Yuqori,Loyiha lokalda bitta buyruq bilan ishga tushadi,,"Butun backend, Diyorbek (T-14)",,muhammadyusuf-backend-2.md
+T-09,"Frontend loyiha skeleti (routing, UI kutubxona, API klient)",Frontend-1,Jahongir,H1,2026-11-23,Yuqori,"Loyiha lokalda ishga tushadi, bo'sh sahifalar ochiladi",,,,jahongir-frontend-1.md
+T-10,API kontrakt formatini kelishish (Swagger/OpenAPI),Backend-2,Muhammadyusuf,H1,2026-11-25,O'rta,"Swagger sahifasi ochiladi, xatolik formati yagona",,Hamma,,muhammadyusuf-backend-2.md
+T-11,"Asosiy ekranlar wireframe'i (qabul taqvimi, bemor kartasi, to'lov)",Dizayner,Sanjar,H1,2026-11-23,Yuqori,Figma'da 8–10 ta asosiy ekran chizmasi,,"Jahongir, Nurmuhammad, Ilyos",,sanjar-dizayner.md
+T-12,"UI kit: ranglar, shrift, tugma, forma, jadval",Dizayner,Sanjar,H1,2026-11-25,Yuqori,Figma'da komponentlar kutubxonasi tayyor,,Nurmuhammad (T-13),,sanjar-dizayner.md
+T-13,"Bazaviy UI komponentlar (Button, Input, Table, Modal, Select)",Frontend-2,Nurmuhammad,H1,2026-11-25,O'rta,Komponentlar UI kit bo'yicha ishlaydi,,,"T-09, T-12 (qoralama 24.11)",nurmuhammad-frontend-2.md
+T-14,Staging server va CI (avtomatik build va deploy),QA/DevOps,Diyorbek,H1,2026-11-25,Yuqori,main'ga merge bo'lganda staging avtomatik yangilanadi,,Hamma,,diyorbek-qa-devops.md
+T-15,"Login, JWT token, parolni almashtirish API",Backend-1,Shoxjahon,H2,2026-11-29,Yuqori,"Login/logout ishlaydi, parollar hash qilingan",26.11,Jahongir (T-20),,shoxjahon-backend-1.md
+T-16,Rollar va huquqlar tekshiruvi (RBAC),Backend-1,Shoxjahon,H2,2026-12-02,Yuqori,Har endpoint faqat ruxsat berilgan rolga ochiq,,Hamma backend,,shoxjahon-backend-1.md
+T-17,Xodimlar va shifokorlar CRUD API,Backend-2,Muhammadyusuf,H2,2026-11-28,Yuqori,"Qo'shish, tahrirlash, bloklash ishlaydi",26.11,"Jahongir (T-24), Shoxjahon (T-15)",,muhammadyusuf-backend-2.md
+T-18,"Bemorlar CRUD API + qidiruv (ism, telefon)",Backend-2,Muhammadyusuf,H2,2026-12-01,Yuqori,"Qidiruv va sahifalash ishlaydi, telefon takrorlanmaydi",26.11,Nurmuhammad (T-22),,muhammadyusuf-backend-2.md
+T-19,Xizmatlar va narxlar (preyskurant) API,Backend-2,Muhammadyusuf,H2,2026-12-02,Yuqori,Xizmat toifalari va narxlar saqlanadi,26.11,"Nurmuhammad (T-23), Shoxjahon (T-38)",,muhammadyusuf-backend-2.md
+T-20,Login sahifasi va himoyalangan sahifalar,Frontend-1,Jahongir,H2,2026-11-29,Yuqori,Kirmagan foydalanuvchi login sahifasiga qaytariladi,,,T-15 (kontrakt 26.11),jahongir-frontend-1.md
+T-21,"Asosiy layout: yon menyu, header, rolga qarab menyu",Frontend-1,Jahongir,H2,2026-12-01,Yuqori,Har rol faqat o'z bo'limlarini ko'radi,,,T-11 wireframe,jahongir-frontend-1.md
+T-22,Bemorlar ro'yxati va qo'shish/tahrirlash formasi,Frontend-2,Nurmuhammad,H2,2026-12-02,Yuqori,"Bemor qo'shiladi, topiladi, tahrirlanadi",,,T-18 (kontrakt 26.11),nurmuhammad-frontend-2.md
+T-23,Xizmatlar va narxlar sahifasi,Frontend-2,Nurmuhammad,H2,2026-12-02,O'rta,Admin narxlarni o'zgartira oladi,,,T-19 (kontrakt 26.11),nurmuhammad-frontend-2.md
+T-24,Xodimlar sahifasi (admin uchun),Frontend-1,Jahongir,H2,2026-12-02,O'rta,Admin xodim qo'shadi va rol beradi,,,"T-17, T-30",jahongir-frontend-1.md
+T-25,Dizayn: bemor kartasi va qabul taqvimi (yakuniy),Dizayner,Sanjar,H2,2026-11-30,Yuqori,Ekranlar barcha holatlari bilan tayyor,,"Jahongir (T-31), Nurmuhammad (T-22, T-32, T-42)",,sanjar-dizayner.md
+T-26,"Test reja va test-keyslar (auth, bemorlar, xizmatlar)",QA/DevOps,Diyorbek,H2,2026-12-02,O'rta,"Test-keyslar yozilgan, topilgan xatolar ro'yxatda",,Demo №1,,diyorbek-qa-devops.md
+T-27,Demo №1 va backlogni yangilash,PM,Ilyos,H2,2026-12-02,O'rta,"Login, bemorlar, xizmatlar staging'da ko'rsatilgan",,,,
+T-28,"Qabul API: yaratish, ko'chirish, bekor qilish, statuslar",Backend-1,Shoxjahon,H3,2026-12-06,Yuqori,Qabul to'liq hayot sikli ishlaydi,03.12,"Jahongir (T-31), Nurmuhammad (T-32, T-33)",,shoxjahon-backend-1.md
+T-29,Vaqt to'qnashuvini tekshirish (shifokor va kreslo),Backend-1,Shoxjahon,H3,2026-12-08,Yuqori,Bir vaqtga ikki bemor yozib bo'lmaydi,,,,shoxjahon-backend-1.md
+T-30,Shifokor ish jadvali va kabinet/kreslolar API,Backend-2,Muhammadyusuf,H3,2026-12-06,Yuqori,Ish vaqtidan tashqari yozib bo'lmaydi,03.12,"Shoxjahon (T-28), Jahongir (T-24)",,muhammadyusuf-backend-2.md
+T-31,"Qabul taqvimi UI (kun/hafta, shifokor bo'yicha)",Frontend-1,Jahongir,H3,2026-12-09,Yuqori,Taqvimda qabullar ko'rinadi va suriladi,,,"T-28, T-30 (kontrakt 03.12), T-25 dizayn",jahongir-frontend-1.md
+T-32,Qabulga yozish oynasi (bemorni qidirish yoki yangi bemor),Frontend-2,Nurmuhammad,H3,2026-12-07,Yuqori,Registrator 1 daqiqada bemorni yozadi,,,"T-28 (kontrakt 03.12), T-25 dizayn",nurmuhammad-frontend-2.md
+T-33,Bugungi navbat ekrani (keldi / kutmoqda / qabulda),Frontend-2,Nurmuhammad,H3,2026-12-09,O'rta,Statuslar bir bosishda o'zgaradi,,,T-28,nurmuhammad-frontend-2.md
+T-34,"Dizayn: tish formulasi, davolash rejasi, to'lov ekranlari",Dizayner,Sanjar,H3,2026-12-07,Yuqori,Ekranlar frontendga topshirilgan,,"Jahongir (T-41, T-43, T-50), Nurmuhammad (T-42)",,sanjar-dizayner.md
+T-35,Qabul moduli testlari va regress,QA/DevOps,Diyorbek,H3,2026-12-09,Yuqori,Kritik xato qolmagan,,Oraliq ko'rsatuv,,diyorbek-qa-devops.md
+T-36,"Klinikaga oraliq ko'rsatuv, fikrlarni yig'ish",PM,Ilyos,H3,2026-12-09,Yuqori,Fikrlar backlogga kiritilgan,,,,
+T-37,Tish formulasi (odontogramma) API: har tish holati,Backend-1,Shoxjahon,H4,2026-12-13,Yuqori,32 tish holati saqlanadi va tarixi ko'rinadi,10.12,Jahongir (T-41),,shoxjahon-backend-1.md
+T-38,"Tashrif yozuvi API: tashxis, bajarilgan xizmatlar, izoh",Backend-1,Shoxjahon,H4,2026-12-16,Yuqori,Tashrif yakunlanganda xizmatlar hisobga tushadi,10.12,Jahongir (T-43),,shoxjahon-backend-1.md
+T-39,"Davolash rejasi API (bosqichlar, taxminiy narx)",Backend-2,Muhammadyusuf,H4,2026-12-14,O'rta,Reja tuziladi va jami narx hisoblanadi,10.12,Nurmuhammad (T-42),,muhammadyusuf-backend-2.md
+T-40,Fayl yuklash API (rentgen suratlari),Backend-2,Muhammadyusuf,H4,2026-12-16,O'rta,Surat bemor kartasiga biriktiriladi,10.12,Nurmuhammad (T-42),,muhammadyusuf-backend-2.md
+T-41,"Tish formulasi UI (32 tish, interaktiv)",Frontend-1,Jahongir,H4,2026-12-15,Yuqori,Tish bosilganda holat va xizmat belgilanadi,,,"T-37 (kontrakt 10.12), T-34 dizayn",jahongir-frontend-1.md
+T-42,"Bemor kartasi: tashriflar tarixi, davolash rejasi, fayllar",Frontend-2,Nurmuhammad,H4,2026-12-16,Yuqori,Bemorning butun tarixi bitta sahifada,,,"T-37–T-40 (kontrakt 10.12), T-25 dizayn",nurmuhammad-frontend-2.md
+T-43,"Shifokor ish stoli: bugungi bemorlar, tashrifni yakunlash",Frontend-1,Jahongir,H4,2026-12-16,Yuqori,Shifokor tashrifni o'zi yopadi,,,T-38 (kontrakt 10.12),jahongir-frontend-1.md
+T-44,"Dizayn: dashboard, hisobotlar, bo'sh va xatolik holatlari",Dizayner,Sanjar,H4,2026-12-14,O'rta,Ekranlar frontendga topshirilgan,,Nurmuhammad (T-51),,sanjar-dizayner.md
+T-45,Tibbiy karta testlari va regress,QA/DevOps,Diyorbek,H4,2026-12-16,Yuqori,Kritik xato qolmagan,,Demo №2,,diyorbek-qa-devops.md
+T-46,Demo №2 va qolgan ishlarni qayta rejalash,PM,Ilyos,H4,2026-12-16,O'rta,Qabul va tibbiy karta staging'da ko'rsatilgan,,,,
+T-47,"To'lovlar API: hisob, qisman to'lov, qarz, chegirma",Backend-1,Shoxjahon,H5,2026-12-21,Yuqori,Bemor balansi va qarzi to'g'ri hisoblanadi,17.12,"Jahongir (T-50), Muhammadyusuf (T-48, T-49)",,shoxjahon-backend-1.md
+T-48,Shifokor ulushi (foiz) hisob-kitobi API,Backend-2,Muhammadyusuf,H5,2026-12-20,O'rta,Davr bo'yicha har shifokor ulushi chiqadi,17.12,Nurmuhammad (T-51),,muhammadyusuf-backend-2.md
+T-49,"Hisobotlar API: kunlik tushum, shifokor bo'yicha, qarzdorlar",Backend-2,Muhammadyusuf,H5,2026-12-23,Yuqori,Raqamlar to'lovlar bilan mos keladi,17.12,Nurmuhammad (T-51),,muhammadyusuf-backend-2.md
+T-50,"Kassa UI: to'lov qabul qilish, chek chop etish",Frontend-1,Jahongir,H5,2026-12-22,Yuqori,Kassir to'lovni qabul qilib chek chiqaradi,,,"T-47 (kontrakt 17.12), T-34 dizayn",jahongir-frontend-1.md
+T-51,"Dashboard va hisobotlar UI (grafiklar, Excel eksport)",Frontend-2,Nurmuhammad,H5,2026-12-23,Yuqori,Rahbar kunlik tushumni bir qarashda ko'radi,,,"T-48, T-49 (kontrakt 17.12), T-44 dizayn",nurmuhammad-frontend-2.md
+T-52,Telegram yoki SMS orqali qabul eslatmasi,Backend-1,Shoxjahon,H5,2026-12-23,Past,Qabuldan 1 kun oldin eslatma ketadi,,,,shoxjahon-backend-1.md
+T-53,Dizayn tekshiruvi (UI review) va tuzatishlar ro'yxati,Dizayner,Sanjar,H5,2026-12-21,O'rta,Farqlar ro'yxati frontendga berilgan,,"Jahongir (T-57), Nurmuhammad (T-59)",,sanjar-dizayner.md
+T-54,To'liq regress test va xatolar ro'yxati,QA/DevOps,Diyorbek,H5,2026-12-23,Yuqori,Barcha xatolar ustuvorlik bilan ro'yxatda,,"Feature freeze, pilot qarori",,diyorbek-qa-devops.md
+T-55,Foydalanuvchi qo'llanmasi (har rol uchun qisqa yo'riqnoma),PM,Ilyos,H5,2026-12-23,O'rta,Har rol uchun 1–2 betlik yo'riqnoma,,,,
+T-56,Xatolarni tuzatish (backend),Backend-1,Shoxjahon,H6,2026-12-27,Yuqori,Kritik va yuqori xatolar yopilgan,,Pilot,,shoxjahon-backend-1.md
+T-57,Xatolarni tuzatish (frontend),Frontend-1,Jahongir,H6,2026-12-27,Yuqori,Kritik va yuqori xatolar yopilgan,,,QA ro'yxati,jahongir-frontend-1.md
+T-58,"Ruxsatlar va xavfsizlik tekshiruvi, amallar jurnali (audit log)",Backend-2,Muhammadyusuf,H6,2026-12-26,Yuqori,Bemor ma'lumotini kim o'zgartirgani ko'rinadi,,Pilot,,muhammadyusuf-backend-2.md
+T-59,Planshet/mobil moslashuvi va UI sayqallash,Frontend-2,Nurmuhammad,H6,2026-12-27,O'rta,Asosiy ekranlar planshetda qulay ishlaydi,,,"T-53, T-58",nurmuhammad-frontend-2.md
+T-60,"Production server, domen, SSL, kunlik backup",QA/DevOps,Diyorbek,H6,2026-12-26,Yuqori,Backup'dan tiklash sinab ko'rilgan,,Pilot,,diyorbek-qa-devops.md
+T-61,"Klinikaning boshlang'ich ma'lumotlarini kiritish (xizmatlar, xodimlar, bemorlar)",Backend-2,Muhammadyusuf,H6,2026-12-28,Yuqori,Klinika haqiqiy ma'lumotlari tizimda,,Pilot,,muhammadyusuf-backend-2.md
+T-62,Klinikada pilot sinov (2–3 kun haqiqiy ish),QA/DevOps,Diyorbek,H6,2026-12-29,Yuqori,Xodimlar tizimda kunlik ishni bajara oldi,,Topshirish,,diyorbek-qa-devops.md
+T-63,Klinika xodimlarini o'qitish,PM,Ilyos,H6,2026-12-29,Yuqori,Har rol o'z ishini mustaqil bajaradi,,,,
+T-64,Demo taqdimot va ekran rasmlari,Dizayner,Sanjar,H6,2026-12-29,O'rta,Taqdimot tayyor,,Ilyos (T-65),,sanjar-dizayner.md
+T-65,Yakuniy demo va loyihani topshirish,PM,Ilyos,H6,2026-12-30,Yuqori,Klinika tizimni qabul qildi,,,,

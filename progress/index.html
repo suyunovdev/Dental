@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dental · F-2 loyiha holati</title>
+<meta name="description" content="F-2 jamoasining Dental loyihasi: umumiy va har bir a'zo bo'yicha bajarilgan ish foizlarda.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F766E'/%3E%3Cpath d='M10.5 7c-2.6 0-4 2-4 4.6 0 3.3 1.6 5.2 2.3 8.4.6 2.8 1 5 2.4 5 1.6 0 1.7-4.6 4.8-4.6s3.2 4.6 4.8 4.6c1.4 0 1.8-2.2 2.4-5 .7-3.2 2.3-5.1 2.3-8.4C25.5 9 24.1 7 21.5 7c-2.2 0-3.3 1.3-5.5 1.3S12.7 7 10.5 7z' fill='%23F0FAF8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF4F2;
+    --sheet: #F8FBFA;
+    --enamel: #FFFFFF;
+    --ink: #0C2724;
+    --ink-2: #3E5955;
+    --ink-3: #6E8783;
+    --rule: rgba(12, 39, 36, .13);
+    --rule-strong: rgba(12, 39, 36, .36);
+    --done: #0F766E;
+    --review: #B26B00;
+    --progress: #2F5FD0;
+    --todo: rgba(12, 39, 36, .12);
+    --late: #C8341F;
+    --on-done: #F0FAF8;
+    --display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+    --body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #091413;
+      --sheet: #0F1D1B;
+      --enamel: #13221F;
+      --ink: #E2EFEC;
+      --ink-2: #A9C0BB;
+      --ink-3: #7A938E;
+      --rule: rgba(226, 239, 236, .11);
+      --rule-strong: rgba(226, 239, 236, .34);
+      --done: #2CC5B3;
+      --review: #F0B44A;
+      --progress: #7FA6FF;
+      --todo: rgba(226, 239, 236, .14);
+      --late: #F26C55;
+      --on-done: #062421;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.5 var(--body);
+    font-feature-settings: 'tnum' 1;
+  }
+  a { color: inherit; }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--done); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } }
+
+  /* --- Yuqori qator: kartaning sarlavhasi --- */
+  .top {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--rule-strong);
+    font: 400 13px/1.4 var(--mono);
+    color: var(--ink-2);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); flex-wrap: wrap; }
+  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand b { font: 600 15px/1 var(--mono); letter-spacing: .22em; }
+  .brand span { color: var(--ink-3); }
+  .stamp { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--done); display: inline-block; }
+  .stale .dot { background: var(--late); }
+
+  /* --- Asosiy raqam --- */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end;
+    padding: 44px 0 34px;
+  }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 28px; padding: 30px 0 26px; } }
+  .label {
+    font: 600 12px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .big {
+    font: 400 clamp(104px, 20vw, 220px)/.8 var(--display);
+    letter-spacing: -.035em;
+    margin: 0;
+    display: flex; align-items: flex-start;
+    color: var(--ink);
+  }
+  .big small { font-size: .34em; letter-spacing: 0; margin: .1em 0 0 .06em; color: var(--done); }
+  .lead { margin: 20px 0 0; max-width: 38ch; font-size: 18px; color: var(--ink-2); }
+  .lead strong { color: var(--ink); font-weight: 600; }
+
+  .time { border-left: 1px solid var(--rule-strong); padding-left: 28px; }
+  @media (max-width: 860px) { .time { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule-strong); padding-top: 22px; } }
+  .ruler { position: relative; height: 34px; margin: 6px 0 8px; }
+  .ruler .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; background: var(--todo); border-radius: 3px; }
+  .ruler .elapsed { position: absolute; left: 0; top: 14px; height: 6px; background: var(--ink-3); border-radius: 3px; }
+  .ruler .work { position: absolute; left: 0; top: 22px; height: 6px; background: var(--done); border-radius: 3px; }
+  .ruler .ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--rule-strong) 0 1px, transparent 1px calc(100% / 42)); height: 8px; top: 2px; opacity: .7; }
+  .ruler-ends { display: flex; justify-content: space-between; font: 400 12px/1 var(--mono); color: var(--ink-3); }
+  .compare { margin: 18px 0 0; display: grid; gap: 8px; font-size: 15px; }
+  .compare div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted var(--rule-strong); padding-bottom: 6px; }
+  .compare span:last-child { font: 600 15px/1.4 var(--mono); }
+  .verdict { margin: 14px 0 0; font-size: 15px; color: var(--ink-2); }
+  .verdict b { color: var(--late); font-weight: 600; }
+  .verdict b.ok { color: var(--done); }
+
+  /* --- Tish formulasi: har tish = bitta task --- */
+  .chart {
+    container-type: inline-size;
+    padding: 26px 0 30px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong);
+    --tg: 4px; --gg: 18px;
+  }
+  @media (max-width: 640px) { .chart { --tg: 2px; --gg: 8px; } }
+  .jaws { display: grid; gap: 0; }
+  .jaw { display: flex; justify-content: center; align-items: stretch; gap: var(--gg); }
+  .jaw.up { align-items: flex-end; padding-bottom: 7px; }
+  .jaw.down { align-items: flex-start; padding-top: 7px; }
+  .occlusal { position: relative; height: 0; border-top: 1px dashed var(--rule-strong); }
+  .occlusal::before { content: ''; position: absolute; left: 50%; top: -22px; height: 44px; border-left: 1px dashed var(--rule-strong); }
+  .group { display: flex; gap: var(--tg); flex: none; }
+  .tooth {
+    width: var(--tw, 18px); height: 76px; position: relative; flex: none;
+    background: var(--enamel); border: 1.5px solid var(--rule-strong);
+    overflow: hidden; cursor: default;
+  }
+  .up .tooth { border-radius: 4px 4px 46% 46% / 4px 4px 26% 26%; }
+  .down .tooth { border-radius: 46% 46% 4px 4px / 26% 26% 4px 4px; }
+  .tooth i { position: absolute; left: 0; right: 0; height: 0; background: var(--todo); }
+  .up .tooth i { bottom: 0; }
+  .down .tooth i { top: 0; }
+  .tooth.done { border-color: var(--done); }
+  .tooth.done i { background: var(--done); height: 100%; }
+  .tooth.review { border-color: var(--review); }
+  .tooth.review i { background: var(--review); height: 70%; }
+  .tooth.progress { border-color: var(--progress); }
+  .tooth.progress i { background: var(--progress); height: 30%; }
+  .tooth.late::after { content: ''; position: absolute; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--late); box-shadow: 0 0 0 2px var(--enamel); }
+  .up .tooth.late::after { top: 5px; }
+  .down .tooth.late::after { bottom: 5px; }
+  .tooth:hover, .tooth.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+  @media (max-width: 640px) { .tooth { height: 52px; border-width: 1px; } }
+  .weeks { display: flex; justify-content: center; gap: var(--gg); }
+  .weeks div { flex: none; min-width: 0; font: 400 11px/1.35 var(--mono); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .weeks.up div { border-bottom: 1px solid var(--rule-strong); padding-bottom: 6px; margin-bottom: 12px; }
+  .weeks.down div { border-top: 1px solid var(--rule-strong); padding-top: 6px; margin-top: 12px; }
+  .weeks div b { font-weight: 600; color: var(--ink-2); }
+  .weeks div.now { color: var(--ink); }
+  .weeks div.now b { color: var(--done); }
+  .weeks.up div.now { border-bottom: 2px solid var(--done); }
+  .weeks.down div.now { border-top: 2px solid var(--done); }
+  @media (max-width: 760px) { .weeks div span { display: none; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; font-size: 14px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 11px; height: 15px; display: inline-block; border: 1.5px solid var(--rule-strong); border-radius: 2px 2px 45% 45% / 2px 2px 30% 30%; background: var(--enamel); position: relative; overflow: hidden; }
+  .legend i::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; }
+  .legend i.done { border-color: var(--done); background: var(--done); }
+  .legend i.review { border-color: var(--review); }
+  .legend i.review::before { height: 70%; background: var(--review); }
+  .legend i.progress { border-color: var(--progress); }
+  .legend i.progress::before { height: 30%; background: var(--progress); }
+  .legend i.late { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--late); }
+  .legend em { font: 400 12px/1 var(--mono); font-style: normal; color: var(--ink-3); }
+
+  .tip {
+    position: fixed; z-index: 10; pointer-events: none; max-width: 300px;
+    background: var(--ink); color: var(--paper); border-radius: 6px;
+    padding: 10px 12px; font-size: 13px; line-height: 1.4;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+  }
+  .tip.show { opacity: 1; transform: none; }
+  .tip b { font: 600 12px/1 var(--mono); display: block; margin-bottom: 5px; opacity: .8; }
+  .tip small { display: block; margin-top: 6px; opacity: .75; }
+
+  /* --- Bo'limlar --- */
+  section { padding: 40px 0 8px; }
+  h2 { font: 400 34px/1.1 var(--display); margin: 0 0 6px; letter-spacing: -.005em; }
+  .sub { margin: 0 0 22px; color: var(--ink-3); font-size: 15px; }
+
+  /* Haftalar */
+  .stage {
+    display: grid; grid-template-columns: 300px minmax(0, 1fr) 104px 64px; gap: 18px; align-items: center;
+    padding: 13px 0; border-bottom: 1px dotted var(--rule-strong);
+  }
+  .stage:first-child { border-top: 1px solid var(--rule-strong); }
+  .stage .name { font-weight: 600; }
+  .stage .name small { display: block; font: 400 12px/1.35 var(--mono); color: var(--ink-3); margin-top: 3px; font-weight: 400; }
+  .stage.now .name::before { content: 'HOZIR'; display: inline-block; font: 600 10px/1 var(--mono); letter-spacing: .12em; color: var(--on-done); background: var(--done); padding: 4px 6px; border-radius: 3px; margin-right: 8px; vertical-align: 2px; }
+  .stage.past .name { color: var(--ink-2); }
+  .meter { height: 8px; background: var(--todo); position: relative; overflow: hidden; border-radius: 4px; }
+  .meter i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--done); border-radius: 4px; }
+  .stage .cnt { font: 400 13px/1 var(--mono); color: var(--ink-3); text-align: right; white-space: nowrap; }
+  .stage .pc { font: 600 16px/1 var(--mono); text-align: right; }
+  @media (max-width: 640px) {
+    .stage { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+    .stage .meter { grid-column: 1 / -1; grid-row: 2; }
+    .stage .cnt { display: none; }
+  }
+
+  /* Jamoa */
+  .people { border-top: 1px solid var(--rule-strong); }
+  details.person { border-bottom: 1px solid var(--rule); }
+  details.person[open] { background: var(--sheet); }
+  summary {
+    list-style: none; cursor: pointer;
+    display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) 100px 20px; gap: 18px; align-items: center;
+    padding: 16px 12px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--sheet); }
+  .ava {
+    width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
+    background: var(--todo); display: grid; place-items: center;
+    font: 600 15px/1 var(--mono); color: var(--ink-2);
+  }
+  .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .who b { display: block; font-weight: 600; font-size: 17px; line-height: 1.25; }
+  .who span { font-size: 14px; color: var(--ink-3); }
+  .flag { display: inline-block; margin-left: 8px; font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--late); border: 1px solid currentColor; border-radius: 3px; padding: 3px 5px; vertical-align: 2px; }
+  .mini { display: flex; align-items: flex-end; gap: 3px; }
+  .mini .tooth { width: 10px; height: 26px; border-width: 1px; border-radius: 2px 2px 46% 46% / 2px 2px 26% 26%; }
+  .mini .tooth i { bottom: 0; }
+  .mini .tooth.late::after { top: 3px; width: 4px; height: 4px; margin-left: -2px; box-shadow: none; }
+  .next { font-size: 13px; color: var(--ink-3); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next b { font: 600 12px/1 var(--mono); color: var(--ink-2); }
+  .next .late { color: var(--late); }
+  .pp { font: 400 40px/1 var(--display); text-align: right; letter-spacing: -.02em; }
+  .pp small { font-size: .5em; color: var(--ink-3); margin-left: 1px; }
+  .chev { width: 10px; height: 10px; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(45deg); margin-top: -6px; transition: transform .15s; }
+  details[open] .chev { transform: rotate(225deg); margin-top: 4px; }
+  @media (max-width: 760px) {
+    summary { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px 14px; padding: 14px 4px; }
+    .ava { width: 40px; height: 40px; }
+    .work { grid-column: 1 / -1; grid-row: 2; }
+    .chev { display: none; }
+    .pp { font-size: 34px; }
+  }
+
+  .tasks { margin: 0; padding: 0 12px 16px 74px; list-style: none; }
+  @media (max-width: 760px) { .tasks { padding: 0 4px 14px; } }
+  .tasks li {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) 58px 128px; gap: 14px; align-items: baseline;
+    padding: 10px 0; border-top: 1px dotted var(--rule-strong); font-size: 15px;
+  }
+  .tasks .id { font: 600 13px/1.4 var(--mono); color: var(--ink-2); }
+  .tasks .t a { text-decoration: none; }
+  .tasks .t a:hover { text-decoration: underline; }
+  .tasks .t small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 3px; }
+  .tasks .t small.note { color: var(--ink-2); border-left: 2px solid var(--progress); padding-left: 8px; margin-top: 6px; }
+  .tasks .d { font: 400 13px/1.4 var(--mono); color: var(--ink-3); }
+  .tasks .d.late { color: var(--late); font-weight: 600; }
+  .chip { justify-self: start; font: 600 11px/1 var(--mono); letter-spacing: .04em; padding: 5px 8px; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); white-space: nowrap; }
+  .chip.done { background: var(--done); border-color: var(--done); color: var(--on-done); }
+  .chip.review { border-color: var(--review); color: var(--review); }
+  .chip.progress { border-color: var(--progress); color: var(--progress); }
+  .chip a { text-decoration: none; }
+  @media (max-width: 760px) {
+    .tasks li { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 10px; }
+    .tasks .d { grid-column: 2; grid-row: 2; }
+    .chip { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  }
+
+  /* Qoidalar */
+  .rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule-strong); }
+  .rules div { padding: 18px 18px 18px 0; border-right: 1px dotted var(--rule-strong); }
+  .rules div:last-child { border-right: 0; }
+  .rules div + div { padding-left: 18px; }
+  .rules b { display: block; font: 400 42px/1 var(--display); margin-bottom: 10px; }
+  .rules b small { font-size: .5em; color: var(--ink-3); }
+  .rules p { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .rules code, .howto code { font: 400 13px/1.4 var(--mono); background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; color: var(--ink); }
+  @media (max-width: 760px) {
+    .rules { grid-template-columns: 1fr 1fr; }
+    .rules div { padding: 16px 12px 16px 0 !important; border-right: 0; border-bottom: 1px dotted var(--rule-strong); }
+    .rules div:nth-child(even) { padding-left: 12px !important; border-left: 1px dotted var(--rule-strong); }
+  }
+  .howto { margin: 20px 0 0; font-size: 15px; color: var(--ink-2); max-width: 72ch; }
+
+  footer {
+    margin-top: 48px; padding: 20px 0 40px; border-top: 1px solid var(--rule-strong);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font: 400 13px/1.5 var(--mono); color: var(--ink-3);
+  }
+  footer a { color: var(--ink-2); }
+
+  .error { padding: 60px 0; font-size: 17px; color: var(--ink-2); }
+  .error button { margin-top: 14px; font: 600 14px/1 var(--body); padding: 12px 18px; background: var(--done); color: var(--on-done); border: 0; border-radius: 6px; cursor: pointer; }
+  .skeleton { height: 320px; margin-top: 40px; background: repeating-linear-gradient(90deg, var(--todo) 0 14px, transparent 14px 20px); border-radius: 8px; opacity: .6; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tooth i { transition: height .5s cubic-bezier(.2, .7, .2, 1); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--done)"/><path d="M10.5 7c-2.6 0-4 2-4 4.6 0 3.3 1.6 5.2 2.3 8.4.6 2.8 1 5 2.4 5 1.6 0 1.7-4.6 4.8-4.6s3.2 4.6 4.8 4.6c1.4 0 1.8-2.2 2.4-5 .7-3.2 2.3-5.1 2.3-8.4C25.5 9 24.1 7 21.5 7c-2.2 0-3.3 1.3-5.5 1.3S12.7 7 10.5 7z" fill="var(--on-done)"/></svg>
+      <b>DENTAL</b><span>F-2 · stomatologiya klinikasi platformasi · 19.11 – 30.12</span>
+    </div>
+    <div class="stamp" id="stamp"><i class="dot"></i><span>yuklanmoqda…</span></div>
+  </header>
+  <main id="app" aria-live="polite"><div class="skeleton" aria-hidden="true"></div></main>
+  <footer>
+    <span>Ma'lumot GitHub'dan: PR va branch'lar · har 10 daqiqada yangilanadi</span>
+    <span><a href="https://github.com/suyunovdev/Dental">Repo</a> · <a href="https://github.com/suyunovdev/Dental/pulls">PR'lar</a> · <a href="https://github.com/suyunovdev/Dental/blob/main/docs/tz/README.md">TZ</a></span>
+  </footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const REPO_URL = 'https://github.com/suyunovdev/Dental';
+  const STATUS = {
+    done: 'Bajarildi',
+    review: 'PR ochilgan',
+    progress: 'Jarayonda',
+    todo: 'Boshlanmagan',
+  };
+  const app = document.getElementById('app');
+  const tip = document.getElementById('tip');
+
+  // DOM yordamchisi: matn faqat textContent orqali (GitHub'dan kelgan qiymatlar HTML bo'lib ketmasin).
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style') el.style.cssText = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  const fmtPct = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+  const dm = (iso) => (iso ? iso.slice(8, 10) + '.' + iso.slice(5, 7) : '—');
+  const day = 864e5;
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / day);
+  const initials = (name) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const prUrl = (n) => `${REPO_URL}/pull/${Number(n)}`;
+  const tzUrl = (file) => `${REPO_URL}/blob/main/docs/tz/${encodeURIComponent(file)}`;
+  const currentWeek = (data) => data.weeks.find((w) => w.from <= data.today && data.today <= w.to)
+    ?? data.weeks.find((w) => w.to >= data.today) ?? null;
+
+  function stamp(data) {
+    const el = document.getElementById('stamp');
+    const d = new Date(data.generatedAt);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+    }).formatToParts(d).map((p) => [p.type, p.value]));
+    const ageMin = (Date.now() - d.getTime()) / 6e4;
+    el.classList.toggle('stale', ageMin > 120);
+    el.replaceChildren(h('i', { class: 'dot' }), h('span', {}, `yangilandi ${parts.day}.${parts.month} ${parts.hour}:${parts.minute} · Toshkent`));
+  }
+
+  function toothFor(t) {
+    return h('span', { class: `tooth ${t.status}${t.overdue ? ' late' : ''}`, 'data-id': t.id }, h('i'));
+  }
+
+  function hero(data) {
+    const o = data.overall;
+    const c = o.counts;
+    const totalDays = daysBetween(data.start, data.end) + 1;
+    const passed = Math.min(Math.max(daysBetween(data.start, data.today) + 1, 0), totalDays);
+    const timePct = (passed / totalDays) * 100;
+    const gap = Math.round(timePct - o.pct);
+    const pieces = [];
+    if (c.done) pieces.push(h('strong', {}, `${c.done} tasi bajarilgan`));
+    if (c.review) pieces.push(h('strong', {}, `${c.review} tasi PR'da`));
+    if (c.progress) pieces.push(h('strong', {}, `${c.progress} tasi jarayonda`));
+    if (c.todo) pieces.push(h('strong', {}, `${c.todo} tasi boshlanmagan`));
+    const joined = [];
+    pieces.forEach((p, i) => { if (i) joined.push(i === pieces.length - 1 ? ' va ' : ', '); joined.push(p); });
+
+    return h('div', { class: 'hero' },
+      h('div', {},
+        h('p', { class: 'label' }, 'Umumiy bajarilgan'),
+        h('p', { class: 'big', 'aria-label': `${fmtPct(o.pct)} foiz` }, fmtPct(o.pct), h('small', {}, '%')),
+        h('p', { class: 'lead' }, `Jamoaning ${o.total} ta taskidan `, ...joined, '.',
+          o.overdue ? [' ', h('strong', { style: 'color:var(--late)' }, `${o.overdue} tasining muddati o'tgan.`)] : ''),
+      ),
+      h('div', { class: 'time' },
+        h('p', { class: 'label' }, 'Vaqt va ish'),
+        h('div', { class: 'ruler', 'aria-hidden': 'true' },
+          h('span', { class: 'ticks' }),
+          h('span', { class: 'track' }),
+          h('span', { class: 'elapsed', style: `width:${timePct}%` }),
+          h('span', { class: 'work', style: `width:${o.pct}%` }),
+        ),
+        h('div', { class: 'ruler-ends' }, h('span', {}, dm(data.start)), h('span', {}, 'bugun ' + dm(data.today)), h('span', {}, dm(data.end))),
+        h('div', { class: 'compare' },
+          h('div', {}, h('span', {}, `Vaqt o'tdi (${passed} / ${totalDays} kun)`), h('span', {}, fmtPct(timePct) + '%')),
+          h('div', {}, h('span', {}, 'Ish bajarildi'), h('span', {}, fmtPct(o.pct) + '%')),
+        ),
+        h('p', { class: 'verdict' }, gap > 0
+          ? ['Ish vaqtdan ', h('b', {}, `${gap}% orqada`), ". Qolgan tasklarni muddatidan oldin yoping."]
+          : ['Ish vaqtdan ', h('b', { class: 'ok' }, gap === 0 ? 'orqada emas' : `${-gap}% oldinda`), ". Pilotgacha shu sur'atni saqlang."]),
+      ),
+    );
+  }
+
+  // Tish formulasi: yuqori jag' — H1–H3, pastki jag' — H4–H6. Tish toji okklyuziya chizig'iga qaragan.
+  function chart(data) {
+    const byId = new Map(data.tasks.map((t) => [t.id, t]));
+    const now = currentWeek(data);
+    const jaws = [data.weeks.slice(0, 3), data.weeks.slice(3)];
+    const widest = Math.max(...jaws.map((ws) => ws.reduce((s, w) => s + w.tasks.length, 0)));
+    const groupsPerJaw = 3;
+    const tw = `calc((100cqw - ${groupsPerJaw - 1} * var(--gg) - ${widest - groupsPerJaw} * var(--tg)) / ${widest})`;
+    const width = (w) => `width:calc(${w.tasks.length} * var(--tw) + ${Math.max(w.tasks.length - 1, 0)} * var(--tg))`;
+    const labels = (ws, cls) => h('div', { class: `weeks ${cls}`, 'aria-hidden': 'true' },
+      ws.map((w) => h('div', { class: w === now ? 'now' : '', style: width(w), title: `${w.id} · ${w.name} · ${dm(w.from)}–${dm(w.to)}` },
+        h('b', {}, w.id), h('span', {}, ` · ${w.name}`))));
+    const jaw = (ws, cls) => h('div', { class: `jaw ${cls}` },
+      ws.map((w) => h('div', { class: 'group', style: width(w) }, w.tasks.map((id) => toothFor(byId.get(id))))));
+    const c = data.overall.counts;
+    return h('div', { class: 'chart', style: `--tw:${tw}` },
+      h('p', { class: 'label' }, `Tish formulasi · har tish — bitta task (${data.overall.total} ta), to'lgani — bajarilgani`),
+      h('div', { class: 'jaws', role: 'img', 'aria-label': `Tasklar holati: ${c.done} bajarilgan, ${c.review} PR'da, ${c.progress} jarayonda, ${c.todo} boshlanmagan` },
+        labels(jaws[0], 'up'),
+        jaw(jaws[0], 'up'),
+        h('div', { class: 'occlusal', 'aria-hidden': 'true' }),
+        jaw(jaws[1], 'down'),
+        labels(jaws[1], 'down'),
+      ),
+      h('div', { class: 'legend' },
+        h('span', {}, h('i', { class: 'done' }), 'Bajarildi ', h('em', {}, '100%')),
+        h('span', {}, h('i', { class: 'review' }), 'PR ochilgan ', h('em', {}, '70%')),
+        h('span', {}, h('i', { class: 'progress' }), 'Jarayonda ', h('em', {}, '30%')),
+        h('span', {}, h('i'), 'Boshlanmagan ', h('em', {}, '0%')),
+        h('span', {}, h('i', { class: 'late' }), "Muddati o'tgan"),
+      ),
+    );
+  }
+
+  function daysLabel(d) {
+    if (d === 0) return 'bugun';
+    if (d === 1) return 'ertaga';
+    if (d > 0) return `${d} kun qoldi`;
+    return `${-d} kun o'tdi`;
+  }
+
+  function stages(data) {
+    const now = currentWeek(data);
+    return h('section', { 'aria-labelledby': 'st' },
+      h('h2', { id: 'st' }, 'Haftalar'),
+      h('p', { class: 'sub' }, 'Har hafta chorshanba kuni staging\'dagi demo bilan tugaydi.'),
+      h('div', { class: 'stages' }, data.weeks.map((w) => {
+        const cls = w === now ? 'stage now' : (w.to < data.today ? 'stage past' : 'stage');
+        return h('div', { class: cls },
+          h('div', { class: 'name' }, `${w.id} · ${w.name}`,
+            h('small', {}, `${dm(w.from)}–${dm(w.to)} · ${w.result}`)),
+          h('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(w.pct), 'aria-label': `${w.id} ${w.name}` },
+            h('i', { style: `width:${w.pct}%` })),
+          h('div', { class: 'cnt' }, `${w.counts.done}/${w.total} bajarildi`),
+          h('div', { class: 'pc' }, fmtPct(w.pct) + '%'),
+        );
+      })),
+    );
+  }
+
+  function people(data) {
+    const byId = new Map(data.tasks.map((t) => [t.id, t]));
+    const team = data.people.filter((p) => !p.mentor);
+    const mentor = data.people.filter((p) => p.mentor);
+    const row = (p) => {
+      const list = p.tasks.map((id) => byId.get(id)).filter(Boolean);
+      const next = p.next ? byId.get(p.next) : null;
+      const left = next ? daysBetween(data.today, next.due) : null;
+      return h('details', { class: 'person' },
+        h('summary', {},
+          h('div', { class: 'ava', 'aria-hidden': 'true' },
+            p.login ? h('img', { src: `https://github.com/${p.login}.png?size=96`, alt: '', width: '44', height: '44' }) : initials(p.owner)),
+          h('div', { class: 'who' },
+            h('b', {}, p.owner, p.overdue ? h('span', { class: 'flag' }, `${p.overdue} kechikkan`) : ''),
+            h('span', {}, `${p.role} · ${list.length} task`)),
+          h('div', { class: 'work' },
+            h('div', { class: 'mini', 'aria-hidden': 'true' }, list.map(toothFor)),
+            next ? h('div', { class: 'next' }, 'Keyingi: ', h('b', {}, next.id), ` ${next.title} · `,
+              h('span', { class: left < 0 ? 'late' : '' }, `${dm(next.due)}, ${daysLabel(left)}`)) : h('div', { class: 'next' }, 'Hamma tasklar bajarildi')),
+          h('div', { class: 'pp' }, fmtPct(p.pct), h('small', {}, '%')),
+          h('i', { class: 'chev', 'aria-hidden': 'true' }),
+        ),
+        h('ul', { class: 'tasks' }, list.map((t) => h('li', {},
+          h('span', { class: 'id' }, t.id),
+          h('span', { class: 't' },
+            t.tz ? h('a', { href: tzUrl(t.tz) }, t.title) : t.title,
+            t.waitsFor ? h('small', {}, 'Natijani kutadi: ' + t.waitsFor) : '',
+            t.needs ? h('small', {}, 'Kerak: ' + t.needs) : '',
+            t.note ? h('small', { class: 'note' }, 'Ustoz izohi: ' + t.note) : ''),
+          h('span', { class: 'd' + (t.overdue ? ' late' : '') }, dm(t.due)),
+          h('span', { class: `chip ${t.status}` },
+            t.prs.length && t.status === 'review'
+              ? h('a', { href: prUrl(t.prs[0].number) }, `PR #${t.prs[0].number}`)
+              : t.status === 'done' && t.prs.length
+                ? h('a', { href: prUrl(t.prs[0].number), title: `PR #${t.prs[0].number}` }, STATUS.done)
+                : STATUS[t.status]),
+        ))),
+      );
+    };
+    return h('section', { 'aria-labelledby': 'tm' },
+      h('h2', { id: 'tm' }, 'Jamoa'),
+      h('p', { class: 'sub' }, 'Qatorni bosing: tasklar, muddatlar va natijangizni kim kutayotgani ochiladi.'),
+      h('div', { class: 'people' }, team.map(row)),
+      mentor.length ? [h('p', { class: 'label', style: 'margin:28px 0 8px' }, 'Mentor'), h('div', { class: 'people' }, mentor.map(row))] : '',
+    );
+  }
+
+  function rules(data) {
+    const w = data.weights;
+    return h('section', { 'aria-labelledby': 'rl' },
+      h('h2', { id: 'rl' }, 'Foiz qanday hisoblanadi'),
+      h('p', { class: 'sub' }, "Har task teng ulush. Foiz — tasklar ulushining o'rtachasi."),
+      h('div', { class: 'rules' },
+        h('div', {}, h('b', {}, String(w.done), h('small', {}, '%')), h('p', {}, "PR main'ga merge bo'lgan va qabul mezoni bajarilgan.")),
+        h('div', {}, h('b', {}, String(w.review), h('small', {}, '%')), h('p', {}, 'PR ochilgan, review kutyapti.')),
+        h('div', {}, h('b', {}, String(w.progress), h('small', {}, '%')), h('p', {}, 'Repoda ', h('code', {}, 'feature/T-N-...'), " branch bor yoki kod main'da, lekin mezon to'liq emas.")),
+        h('div', {}, h('b', {}, String(w.todo), h('small', {}, '%')), h('p', {}, "Hali hech narsa yo'q.")),
+      ),
+      h('p', { class: 'howto' }, "Foizingiz ko'rinishi uchun: branch nomi ", h('code', {}, 'feature/T-52-qisqa-nom'), ' yoki ', h('code', {}, 'fix/T-56-...'),
+        ', PR sarlavhasi ', h('code', {}, 'T-52: ...'), ". Task raqami trekerdagi bilan bir xil. Kod main'da bo'lsa ham qabul mezoni bajarilmagan bo'lsa, ustoz izoh qoldiradi va task 30% da turadi. Mezon bajarilgach izoh olib tashlanadi."),
+    );
+  }
+
+  function render(data) {
+    stamp(data);
+    app.replaceChildren(hero(data), chart(data), stages(data), people(data), rules(data));
+  }
+
+  // Tish ustida qisqa izoh.
+  let byIdTip = new Map();
+  function showTip(el, x, y) {
+    const t = byIdTip.get(el.dataset.id);
+    if (!t) return;
+    document.querySelectorAll('.tooth.on').forEach((b) => b.classList.remove('on'));
+    el.classList.add('on');
+    tip.replaceChildren(h('b', {}, `${t.id} · ${STATUS[t.status]}${t.overdue ? " · muddati o'tgan" : ''}`),
+      t.title, h('br'), h('span', { style: 'opacity:.75' }, `${t.owner} · ${dm(t.due)}`),
+      t.result ? h('small', {}, 'Natija: ' + t.result) : '',
+      t.note ? h('small', {}, 'Ustoz izohi: ' + t.note) : '');
+    const r = tip.getBoundingClientRect();
+    const left = Math.min(Math.max(8, x - r.width / 2), window.innerWidth - r.width - 8);
+    const top = y - r.height - 14 < 8 ? y + 18 : y - r.height - 14;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.classList.add('show');
+  }
+  function hideTip() {
+    tip.classList.remove('show');
+    document.querySelectorAll('.tooth.on').forEach((b) => b.classList.remove('on'));
+  }
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target.closest?.('.tooth');
+    if (el && e.pointerType === 'mouse') showTip(el, e.clientX, e.clientY);
+    else if (e.pointerType === 'mouse') hideTip();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest?.('.tooth');
+    if (el && e.pointerType !== 'mouse') { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); }
+    else if (e.pointerType !== 'mouse') hideTip();
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  let lastJson = '';
+  async function load(first) {
+    try {
+      const res = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const text = await res.text();
+      if (text === lastJson) return;
+      lastJson = text;
+      const data = JSON.parse(text);
+      byIdTip = new Map(data.tasks.map((t) => [t.id, t]));
+      const open = [...document.querySelectorAll('details.person[open] .who b')].map((b) => b.firstChild?.textContent);
+      render(data);
+      document.querySelectorAll('details.person').forEach((d) => {
+        if (open.includes(d.querySelector('.who b')?.firstChild?.textContent)) d.open = true;
+      });
+    } catch (err) {
+      if (!first) return; // keyingi urinishda xato bo'lsa — eski ma'lumot qoladi
+      app.replaceChildren(h('div', { class: 'error' },
+        h('p', {}, "Ma'lumotni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."),
+        h('button', { type: 'button', onclick: () => load(true) }, 'Qayta urinish')));
+    }
+  }
+  load(true);
+  setInterval(() => load(false), 2 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
