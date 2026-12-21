@@ -98,20 +98,32 @@ function tasksFromRef(ref) {
   return [Number(m[1]), ...m[2].split('-').filter(Boolean).map(Number)];
 }
 
+const LOGIN = /^[A-Za-z0-9-]{1,39}$/;
+const MENTOR_LOGINS = new Set(TEAM.filter((p) => p.mentor).map((p) => p.login));
+
 async function main() {
   const csv = parseCsv(readFileSync(join(here, 'tasklar.csv'), 'utf8'));
   const holat = JSON.parse(readFileSync(join(here, 'holat.json'), 'utf8')).tasks ?? {};
   const [pulls, branches] = await Promise.all([gh('pulls?state=all'), gh('branches')]);
 
-  // Faqat main'ga qaratilgan PR'lar hisobga olinadi. Sarlavhada T-raqam bo'lmasa — branch nomidan.
+  // Holat uchun faqat main'ga qaratilgan PR'lar hisobga olinadi. Sarlavhada T-raqam bo'lmasa — branch nomidan.
+  // Mualliflar esa har qanday branch'ga merge bo'lgan PR'lardan yig'iladi (o'quvchi PR'i ustoz branch'i orqali
+  // main'ga tushgan bo'lishi mumkin, masalan #24 → feature/T-28).
   const prsByTask = new Map();
+  const authorsByTask = new Map();
   for (const pr of pulls) {
+    const fromTitle = tasksFromTitle(pr.title);
+    const nums = new Set(fromTitle.length ? fromTitle : tasksFromRef(pr.head?.ref));
+    if (pr.merged_at && LOGIN.test(pr.user?.login ?? '')) {
+      for (const n of nums) {
+        if (!authorsByTask.has(n)) authorsByTask.set(n, new Set());
+        authorsByTask.get(n).add(pr.user.login);
+      }
+    }
     if (pr.base?.ref !== 'main') continue;
     const state = pr.merged_at ? 'merged' : pr.state; // open | closed | merged
     if (state === 'closed') continue;
-    const fromTitle = tasksFromTitle(pr.title);
-    const nums = fromTitle.length ? fromTitle : tasksFromRef(pr.head?.ref);
-    for (const n of new Set(nums)) {
+    for (const n of nums) {
       if (!prsByTask.has(n)) prsByTask.set(n, []);
       prsByTask.get(n).push({ number: pr.number, state, draft: Boolean(pr.draft), at: pr.merged_at ?? pr.created_at });
     }
@@ -136,6 +148,11 @@ async function main() {
     if (mark && STATUSES.includes(mark.holat)) {
       status = mark.holat !== 'done' && open.length ? 'review' : mark.holat;
     }
+    // "Ustoz bajardi": task bajarilgan, lekin unga tegishli merge bo'lgan PR'larning hammasini ustoz yozgan.
+    // Foizga ta'sir qilmaydi. holat.json da "ustoz": false bilan o'chiriladi.
+    const authors = [...(authorsByTask.get(n) ?? [])];
+    const byMentor = status === 'done' && mark?.ustoz !== false && !TEAM.find((p) => p.owner === r.Egasi)?.mentor
+      && authors.length > 0 && authors.every((a) => MENTOR_LOGINS.has(a));
     return {
       id: r.ID,
       n,
@@ -152,6 +169,7 @@ async function main() {
       tz: r.TZ || null,
       status,
       note: mark?.izoh ?? null,
+      byMentor,
       overdue: status !== 'done' && r.Muddat !== '' && r.Muddat < today,
       prs: [...open, ...merged].map(({ number, state, draft }) => ({ number, state, draft })),
     };
@@ -173,6 +191,7 @@ async function main() {
       pct: pct(mine),
       counts: counts(mine),
       overdue: mine.filter((t) => t.overdue).length,
+      byMentor: mine.filter((t) => t.byMentor).length,
       next: next ? next.id : null,
       tasks: mine.map((t) => t.id),
     };
@@ -190,7 +209,13 @@ async function main() {
     start: START,
     end: END,
     weights: WEIGHT,
-    overall: { pct: pct(teamTasks), counts: counts(teamTasks), total: teamTasks.length, overdue: teamTasks.filter((t) => t.overdue).length },
+    overall: {
+      pct: pct(teamTasks),
+      counts: counts(teamTasks),
+      total: teamTasks.length,
+      overdue: teamTasks.filter((t) => t.overdue).length,
+      byMentor: teamTasks.filter((t) => t.byMentor).length,
+    },
     weeks,
     people,
     tasks: tasks.filter((t) => !mentorOwners.has(t.owner) || mentorShown),
