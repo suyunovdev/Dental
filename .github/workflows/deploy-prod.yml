@@ -1,0 +1,58 @@
+name: Deploy Production
+
+# Production'ga faqat QO'LDA deploy (T-60). main'ga push bo'lishi bilan avtomatik ketmaydi —
+# qaysi commit chiqishini Ilyos tasdiqlaydi (production environment "required reviewer").
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Deploy qilinadigan commit SHA (main tarixida bo'lishi shart)"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.PROD_HOST }}
+    steps:
+      - name: Deploy to production
+        env:
+          # SSH uchun: IP yoki domen (secret)
+          PROD_SSH_HOST: ${{ secrets.PROD_HOST }}
+          # Health tekshiruvi uchun: DOMEN (variable) — IP bo'lsa sertifikat mos kelmaydi
+          PROD_DOMAIN: ${{ vars.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+          DEPLOY_SHA: ${{ inputs.sha }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$PROD_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "$PROD_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          # Kalit authorized_keys da command="/opt/f2/deploy.sh" bilan cheklangan:
+          # faqat SHA yuboriladi. Tekshirish, backup va checkout serverdagi deploy.sh da.
+          ssh -i ~/.ssh/id_ed25519 "$PROD_USER@$PROD_SSH_HOST" "$DEPLOY_SHA"
+
+          # Health: domen orqali, va version aynan shu SHA bo'lishi shart
+          # (eski konteyner "sog'lom" bo'lib qolsa ham o'tib ketmaydi).
+          for i in $(seq 1 30); do
+            BODY="$(curl -sf --max-time 10 "https://$PROD_DOMAIN/api/health" || true)"
+            if echo "$BODY" | grep -q "\"version\":\"$DEPLOY_SHA\""; then
+              echo "Production sog'lom, version=$DEPLOY_SHA"
+              exit 0
+            fi
+            echo "Waiting for production health check... ($i/30) javob: ${BODY:-yo'q}"
+            sleep 10
+          done
+
+          echo "Production health check failed: 30 urinishda version=$DEPLOY_SHA kelmadi"
+          exit 1
