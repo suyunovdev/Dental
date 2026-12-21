@@ -9,6 +9,7 @@ import './calendar-dark.css';
 import { Alert, App, Button, Card, Flex, Select, Spin, Switch, Typography } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import dayjs from '@/lib/dayjs';
+import { formatPhone } from '@/lib/format';
 import { getErrorMessage } from '@/api/client';
 import {
   appointmentErrorMessage,
@@ -338,7 +339,7 @@ export default function CalendarPage() {
                 eventPropGetter={eventPropGetter}
                 slotPropGetter={slotPropGetter}
                 tooltipAccessor={(e) =>
-                  `${e.appointment.patient.fullName} · ${e.appointment.patient.phone}`
+                  `${e.appointment.patient.fullName} · ${formatPhone(e.appointment.patient.phone)}`
                 }
                 selectable={canManage}
                 onSelectSlot={onSelectSlot}

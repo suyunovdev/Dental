@@ -17,6 +17,7 @@ import {
 } from 'antd';
 import { PrinterOutlined } from '@ant-design/icons';
 import dayjs from '@/lib/dayjs';
+import { formatPhone } from '@/lib/format';
 import { getErrorMessage } from '@/api/client';
 import {
   fetchReceipt,
@@ -142,7 +143,7 @@ function PayForm({ visitId, onClose }: { visitId: number; onClose: () => void })
     <Flex vertical gap={12}>
       <Descriptions size="small" column={1}>
         <Descriptions.Item label="Bemor">
-          {b.patient.fullName} · {b.patient.phone}
+          {b.patient.fullName} · {formatPhone(b.patient.phone)}
         </Descriptions.Item>
         <Descriptions.Item label="Shifokor">{b.doctor.fullName}</Descriptions.Item>
         {b.completedAt && (
