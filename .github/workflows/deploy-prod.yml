@@ -1,0 +1,61 @@
+name: Deploy Production
+
+# Production'ga faqat QO'LDA deploy (T-60). main'ga push bo'lishi bilan avtomatik ketmaydi —
+# qaysi commit chiqishini Ilyos tasdiqlaydi (production environment "required reviewer").
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Deploy qilinadigan commit SHA (main tarixida bo'lishi shart)"
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.PROD_HOST }}
+    steps:
+      - name: Deploy to production
+        env:
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+          DEPLOY_SHA: ${{ inputs.sha }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$PROD_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "$PROD_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          # Serverda: SHA main tarixida bo'lishi shart, eski SHA rollback uchun chop etiladi
+          ssh -i ~/.ssh/id_ed25519 "$PROD_USER@$PROD_HOST" bash -s "$DEPLOY_SHA" <<'EOF'
+          set -euo pipefail
+          SHA="$1"
+          cd /opt/f2
+          git fetch origin
+          git cat-file -e "$SHA^{commit}" 2>/dev/null || { echo "SHA topilmadi: $SHA"; exit 1; }
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "SHA origin/main tarixida yo'q: $SHA"; exit 1; }
+          echo "Oldingi commit (rollback uchun): $(git rev-parse HEAD)"
+          git checkout "$SHA"
+          docker compose --env-file /opt/f2/.env -f docker-compose.prod.yml up -d --build
+          EOF
+
+          for i in $(seq 1 30); do
+            if curl -sf "https://$PROD_HOST/api/health" > /dev/null; then
+              echo "Production is healthy"
+              exit 0
+            fi
+            echo "Waiting for production health check... ($i/30)"
+            sleep 10
+          done
+
+          echo "Production health check failed"
+          exit 1

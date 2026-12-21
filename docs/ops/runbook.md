@@ -2,6 +2,8 @@
 
 Staging serveri va CI/CD bo'yicha to'liq qo'llanma (QA / DevOps — Diyorbek).
 
+> Production (T-60): [`production-runbook.md`](production-runbook.md)
+
 ---
 
 ## 0. Joriy staging (02.12.2026 dan)
