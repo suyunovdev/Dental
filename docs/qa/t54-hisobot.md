@@ -147,18 +147,20 @@ va o'zgartira oladi.
 | Risk | Daraja | Holat |
 | --- | --- | --- |
 | PAY-014: bo'sh joyli chegirma/qaytarish sababi (`"   "`) | Past | **Issue #75 ochildi** (20.12, `docs/qa/t54-pay-014-issue.md`) |
-| E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | CI yashil bo'lsa yopiladi |
+| E2E faqat GitHub Actions CI'da ishlaydi (lokalda Postgres/Docker yo'q) | O'rtacha | **Yopildi** — CI yashil (21.12.2026, PR #74): backend lint/typecheck, unit 177, e2e 93, build; frontend lint, build |
 | Frontend asosiy chunk 1.18 MB (> 500 kB ogohlantirish) | Past | Funksiyaga ta'sir yo'q, keyingi optimizatsiya |
 | 1024×768 planshet ko'rinishi | Past | **Yopildi** — 7.3: sahifada siljish yo'q, jadvallar o'z ichida aylanadi (20.12, PASS) |
 | Ikkinchi shifokor (`dr_nodira`) boshqa shifokor tashrifiga 403 | Past | **Yopildi** — 6/6 PASS (20.12, 7.4) |
 
 ### 7.6 Xulosa
 
-**Pilotga tayyor (shartli).** To'lov, chegirma, qaytarish va hisobot oqimlari API
+**Pilotga tayyor.** To'lov, chegirma, qaytarish va hisobot oqimlari API
 darajasida 57/57 tekshiruvdan o'tdi, shifokor izolyatsiyasi 6/6 PASS, avtomatik
 testlar (backend 177, frontend 160) va lint/typecheck/build yashil, 4 rol uchun
-brauzer regressi va 1024×768 planshet ko'rinishi o'tdi (PASS).
+brauzer regressi va 1024×768 planshet ko'rinishi o'tdi (PASS). CI PR #74 da
+yashil (21.12.2026): backend lint, typecheck, unit 177, e2e 93, build; frontend
+lint, build.
 
-Pilotdan oldin yagona qadam: PAY-014 uchun GitHub'da issue ochib (#75),
-qarorni yozib qo'yish (bo'sh joyli sabab audit uchun muhim, lekin pilotga
-to'sqinlik qilmaydi).
+PAY-014 uchun GitHub'da issue #75 ochildi (`docs/qa/t54-pay-014-issue.md`
+asosida). Bo'sh joyli sabab audit uchun muhim, lekin pilotga to'sqinlik
+qilmaydi — keyingi sprintda tuzatiladi.
