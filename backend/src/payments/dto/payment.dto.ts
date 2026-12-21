@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDateString,
   IsIn,
@@ -185,7 +185,12 @@ export class RefundDto {
   @Min(1)
   @Max(MAX_AMOUNT)
   amount!: number;
-  @ApiProperty() @IsString() @MinLength(3) @MaxLength(300) reason!: string;
+  @ApiProperty()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason!: string;
 }
 
 export class DiscountDto {
@@ -194,7 +199,12 @@ export class DiscountDto {
   @Min(0)
   @Max(MAX_AMOUNT)
   amount!: number;
-  @ApiProperty() @IsString() @MinLength(3) @MaxLength(300) reason!: string;
+  @ApiProperty()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason!: string;
 }
 
 export class UnpaidQueryDto extends PaginationQueryDto {
