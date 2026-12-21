@@ -143,6 +143,7 @@
   .down .tooth i { top: 0; }
   .tooth.done { border-color: var(--done); }
   .tooth.done i { background: var(--done); height: 100%; }
+  .tooth.done.mentor i { background: repeating-linear-gradient(135deg, var(--done) 0 3px, color-mix(in srgb, var(--done) 34%, var(--enamel)) 3px 6px); }
   .tooth.review { border-color: var(--review); }
   .tooth.review i { background: var(--review); height: 70%; }
   .tooth.progress { border-color: var(--progress); }
@@ -167,6 +168,7 @@
   .legend i { width: 11px; height: 15px; display: inline-block; border: 1.5px solid var(--rule-strong); border-radius: 2px 2px 45% 45% / 2px 2px 30% 30%; background: var(--enamel); position: relative; overflow: hidden; }
   .legend i::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; }
   .legend i.done { border-color: var(--done); background: var(--done); }
+  .legend i.mentor { border-color: var(--done); background: repeating-linear-gradient(135deg, var(--done) 0 2px, color-mix(in srgb, var(--done) 34%, var(--enamel)) 2px 4px); }
   .legend i.review { border-color: var(--review); }
   .legend i.review::before { height: 70%; background: var(--review); }
   .legend i.progress { border-color: var(--progress); }
@@ -229,6 +231,7 @@
   .who b { display: block; font-weight: 600; font-size: 17px; line-height: 1.25; }
   .who span { font-size: 14px; color: var(--ink-3); }
   .flag { display: inline-block; margin-left: 8px; font: 600 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--late); border: 1px solid currentColor; border-radius: 3px; padding: 3px 5px; vertical-align: 2px; }
+  .flag.muted { color: var(--ink-3); }
   .mini { display: flex; align-items: flex-end; gap: 3px; }
   .mini .tooth { width: 10px; height: 26px; border-width: 1px; border-radius: 2px 2px 46% 46% / 2px 2px 26% 26%; }
   .mini .tooth i { bottom: 0; }
@@ -263,6 +266,7 @@
   .tasks .d.late { color: var(--late); font-weight: 600; }
   .chip { justify-self: start; font: 600 11px/1 var(--mono); letter-spacing: .04em; padding: 5px 8px; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); white-space: nowrap; }
   .chip.done { background: var(--done); border-color: var(--done); color: var(--on-done); }
+  .chip.done.mentor { background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done); }
   .chip.review { border-color: var(--review); color: var(--review); }
   .chip.progress { border-color: var(--progress); color: var(--progress); }
   .chip a { text-decoration: none; }
@@ -371,7 +375,7 @@
   }
 
   function toothFor(t) {
-    return h('span', { class: `tooth ${t.status}${t.overdue ? ' late' : ''}`, 'data-id': t.id }, h('i'));
+    return h('span', { class: `tooth ${t.status}${t.byMentor ? ' mentor' : ''}${t.overdue ? ' late' : ''}`, 'data-id': t.id }, h('i'));
   }
 
   function hero(data) {
@@ -394,6 +398,7 @@
         h('p', { class: 'label' }, 'Umumiy bajarilgan'),
         h('p', { class: 'big', 'aria-label': `${fmtPct(o.pct)} foiz` }, fmtPct(o.pct), h('small', {}, '%')),
         h('p', { class: 'lead' }, `Jamoaning ${o.total} ta taskidan `, ...joined, '.',
+          o.byMentor ? ` Bajarilganlarning ${o.byMentor} tasida PR'ni ustoz yozgan.` : '',
           o.overdue ? [' ', h('strong', { style: 'color:var(--late)' }, `${o.overdue} tasining muddati o'tgan.`)] : ''),
       ),
       h('div', { class: 'time' },
@@ -442,6 +447,7 @@
       ),
       h('div', { class: 'legend' },
         h('span', {}, h('i', { class: 'done' }), 'Bajarildi ', h('em', {}, '100%')),
+        data.overall.byMentor ? h('span', {}, h('i', { class: 'mentor' }), 'Ustoz bajardi ', h('em', {}, '100%')) : '',
         h('span', {}, h('i', { class: 'review' }), 'PR ochilgan ', h('em', {}, '70%')),
         h('span', {}, h('i', { class: 'progress' }), 'Jarayonda ', h('em', {}, '30%')),
         h('span', {}, h('i'), 'Boshlanmagan ', h('em', {}, '0%')),
@@ -489,7 +495,9 @@
           h('div', { class: 'ava', 'aria-hidden': 'true' },
             p.login ? h('img', { src: `https://github.com/${p.login}.png?size=96`, alt: '', width: '44', height: '44' }) : initials(p.owner)),
           h('div', { class: 'who' },
-            h('b', {}, p.owner, p.overdue ? h('span', { class: 'flag' }, `${p.overdue} kechikkan`) : ''),
+            h('b', {}, p.owner,
+              p.overdue ? h('span', { class: 'flag' }, `${p.overdue} kechikkan`) : '',
+              p.byMentor ? h('span', { class: 'flag muted', title: "Bu tasklarga tegishli PR'larning hammasini ustoz yozgan" }, `${p.byMentor} tasi ustozdan`) : ''),
             h('span', {}, `${p.role} · ${list.length} task`)),
           h('div', { class: 'work' },
             h('div', { class: 'mini', 'aria-hidden': 'true' }, list.map(toothFor)),
@@ -506,8 +514,10 @@
             t.needs ? h('small', {}, 'Kerak: ' + t.needs) : '',
             t.note ? h('small', { class: 'note' }, 'Ustoz izohi: ' + t.note) : ''),
           h('span', { class: 'd' + (t.overdue ? ' late' : '') }, dm(t.due)),
-          h('span', { class: `chip ${t.status}` },
-            t.prs.length && t.status === 'review'
+          h('span', { class: `chip ${t.status}${t.byMentor ? ' mentor' : ''}` },
+            t.byMentor && t.prs.length
+              ? h('a', { href: prUrl(t.prs[0].number), title: `PR #${t.prs[0].number} (ustoz)` }, 'Ustoz bajardi')
+              : t.prs.length && t.status === 'review'
               ? h('a', { href: prUrl(t.prs[0].number) }, `PR #${t.prs[0].number}`)
               : t.status === 'done' && t.prs.length
                 ? h('a', { href: prUrl(t.prs[0].number), title: `PR #${t.prs[0].number}` }, STATUS.done)
@@ -536,6 +546,7 @@
       ),
       h('p', { class: 'howto' }, "Foizingiz ko'rinishi uchun: branch nomi ", h('code', {}, 'feature/T-52-qisqa-nom'), ' yoki ', h('code', {}, 'fix/T-56-...'),
         ', PR sarlavhasi ', h('code', {}, 'T-52: ...'), ". Task raqami trekerdagi bilan bir xil. Kod main'da bo'lsa ham qabul mezoni bajarilmagan bo'lsa, ustoz izoh qoldiradi va task 30% da turadi. Mezon bajarilgach izoh olib tashlanadi."),
+      h('p', { class: 'howto' }, "Chiziqli tish va «Ustoz bajardi» belgisi: task bajarilgan, lekin unga tegishli PR'larning hammasini ustoz yozgan. Foizga ta'sir qilmaydi."),
     );
   }
 
@@ -551,7 +562,7 @@
     if (!t) return;
     document.querySelectorAll('.tooth.on').forEach((b) => b.classList.remove('on'));
     el.classList.add('on');
-    tip.replaceChildren(h('b', {}, `${t.id} · ${STATUS[t.status]}${t.overdue ? " · muddati o'tgan" : ''}`),
+    tip.replaceChildren(h('b', {}, `${t.id} · ${t.byMentor ? 'Ustoz bajardi' : STATUS[t.status]}${t.overdue ? " · muddati o'tgan" : ''}`),
       t.title, h('br'), h('span', { style: 'opacity:.75' }, `${t.owner} · ${dm(t.due)}`),
       t.result ? h('small', {}, 'Natija: ' + t.result) : '',
       t.note ? h('small', {}, 'Ustoz izohi: ' + t.note) : '');
