@@ -70,7 +70,7 @@ function RefundForm({ payment, onClose }: { payment: Payment; onClose: () => voi
         maxLength={300}
       />
       <Flex justify="end" gap={8}>
-        <Button onClick={onClose}>Bekor qilish</Button>
+        <Button onClick={onClose}>Yopish</Button>
         <Button type="primary" danger disabled={!ok} loading={refund.isPending} onClick={submit}>
           Qaytarish
         </Button>
