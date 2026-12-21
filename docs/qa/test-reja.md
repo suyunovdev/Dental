@@ -87,3 +87,7 @@ Seed (`backend/prisma/seed.ts`) orqali yaratiladigan soxta test foydalanuvchilar
 - [Bemorlar keyslari](keyslar/patients.md)
 - [Xizmatlar va narxlar (katalog) keyslari](keyslar/catalog.md)
 - [Xodimlar keyslari](keyslar/users.md)
+- [Qabul keyslari](keyslar/appointments.md)
+- [Tibbiy karta keyslari](keyslar/medical-cards.md)
+- [To'lov, chegirma, qaytarish va hisobot keyslari](keyslar/payments.md)
+- [T-54 to'liq regress rejasi](t54-regress-reja.md)

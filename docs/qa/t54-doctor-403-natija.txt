@@ -1,0 +1,10 @@
+﻿1-shifokor: dr_jasur (id=4), 2-shifokor: dr_nodira (id=5)
+namuna: appointment=51, visit=2, patient=6 (dr_jasur bemori)
+PASS | TC-MED-018 | dr_nodira GET /visits/2 (begona tashrif) → 403 [403]
+PASS | TC-MED-018 | dr_nodira PATCH /visits/2 → 403 [403]
+PASS | TC-MED-018 | dr_nodira POST /visits/2/complete → 403 [403]
+PASS | TC-MED-019 | dr_nodira GET /visits/2/bill (kassa hisobi) → 403 [403]
+PASS | TC-MED-014 | dr_nodira GET /patients/6/teeth (begona bemor) → 403 [403]
+PASS | TC-MED-018 | dr_nodira qabullar ro'yxatida dr_jasur qabuli yo'q (0 ta o'ziniki)
+
+Jami: 6 tekshiruv, PASS 6, FAIL 0
