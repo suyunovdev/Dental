@@ -3,9 +3,11 @@
 Production serveri, domen, SSL, backup, tiklash, monitoring va rollback bo'yicha qo'llanma.
 Staging haqida: [`runbook.md`](runbook.md).
 
-> **Holat (21.12.2026):** VPS, domen va GitHub `production` environment hali Ilyos tomonidan yaratilmagan.
+> **Holat (21.12.2026):** Server tomonini Ilyos tayyorlaydi: VPS'ni o'zi tanlaydi (O'zbekistonda), domen va GitHub `production` environment + `PROD_*` secret'larni o'zi sozlaydi.
+> Kelishildi: serverda **root parol yo'q** — faqat SSH kalit bilan kiradigan `deploy` foydalanuvchisi (sudo'siz).
+> Backup'ning ikkinchi nusxasi ham **O'zbekistonda** saqlanadi (qonun talabi).
 > Repoda tayyor: `deploy-prod.yml`, `deploy/prod/backup.sh`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
-> Server tayyor bo'lgach quyidagi 1–4-bo'limlar bajariladi va pastdagi jadval to'ldiriladi.
+> Ilyos qiymatlarni bergach 1–4-bo'limlar bajariladi va pastdagi jadval to'ldiriladi.
 
 ---
 
@@ -15,12 +17,13 @@ Talab: **O'zbekistondagi** VPS (qonun talabi — `docs/arxitektura.md` 10-bo'lim
 
 Sozlash staging bilan bir xil: `runbook.md` 1-bo'lim (foydalanuvchi `deploy`, SSH kalit, UFW — faqat 22/80/443, Docker, `/opt/f2` ga klonlash).
 Farqi: bu **alohida server** va undagi hamma narsa — yangi.
+Kirish: **root paroli yo'q** (`PermitRootLogin no`, `PasswordAuthentication no`) — faqat SSH kalitli `deploy` foydalanuvchisi (`sudo` yo'q, faqat `docker` guruhida).
 
 | Narsa | Qiymat |
 | --- | --- |
-| Server IP | _to'ldiriladi_ |
-| Provayder / shahar | _to'ldiriladi_ |
-| Domen | _to'ldiriladi (masalan `dental.<domen>.uz`)_ |
+| Server IP | _Ilyos tanlaydi — keyin to'ldiriladi_ |
+| Provayder / shahar | O'zbekiston — _Ilyos tanlaydi_ |
+| Domen | _Ilyos beradi (masalan `dental.<domen>.uz`)_ |
 
 ## 2. Sirlar (`/opt/f2/.env`, chmod 600) — hammasi YANGI
 
@@ -41,7 +44,7 @@ Qolganlari: `NODE_ENV=production` (Swagger o'chiq), `COOKIE_SECURE=true`, `CLINI
        ssl_certificate     /etc/letsencrypt/live/<domen>/fullchain.pem;
        ssl_certificate_key /etc/letsencrypt/live/<domen>/privkey.pem;
        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-       client_max_body_size 20m;
+       client_max_body_size 25m;   # #70: backend MAX_UPLOAD_MB=15 ga zaxira bilan
        location / {
            proxy_pass http://127.0.0.1:8095;
            proxy_set_header Host $host;
@@ -75,7 +78,7 @@ Skript: `deploy/prod/backup.sh` (serverda `/opt/f2/deploy/prod/backup.sh`).
 
 1. Bir marta: shifrlash kaliti yaratiladi — `gpg --full-generate-key` (shaxsiy kalit Ilyos va QA da, **serverda emas**). Faqat **ochiq kalit** serverga qo'yiladi: `gpg --import f2-backup-public.asc`.
 2. `/opt/f2/backup.env` (chmod 600): `GPG_RECIPIENT`, `RCLONE_REMOTE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — namunasi `deploy/prod/backup.env.example`.
-3. Serverdan tashqaridagi joy: O'zbekistondagi ikkinchi server/papka (`rclone config` → `f2backup`).
+3. Serverdan tashqaridagi joy: **O'zbekistondagi** ikkinchi server/papka (`rclone config` → `f2backup`). Boshqa davlatdagi saqlash mumkin emas (qonun).
 4. Cron (`crontab -e`, `deploy` foydalanuvchisi):
    ```cron
    CRON_TZ=Asia/Tashkent
