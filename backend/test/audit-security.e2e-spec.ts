@@ -135,7 +135,21 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
   const prismaMock: Record<string, unknown> = {
     $connect: vi.fn(),
     $disconnect: vi.fn(),
-    $queryRaw: vi.fn().mockResolvedValue([{ cash: 0, card: 0, transfer: 0, refunds: 0, visitsCompleted: 0, newPatients: 0, totalDebt: 0 }]),
+    $queryRaw: vi.fn(async (query: TemplateStringsArray | { strings?: readonly string[] }) => {
+      const parts = Array.isArray(query)
+        ? query
+        : 'strings' in query && Array.isArray(query.strings)
+          ? query.strings
+          : [];
+      const sql = parts.join(' ');
+      if (
+        sql.includes('FROM b WHERE total - paid > 0') ||
+        sql.includes('FROM pb WHERE debt > 0')
+      ) {
+        return [];
+      }
+      return [{ cash: 0, card: 0, transfer: 0, refunds: 0, visitsCompleted: 0, newPatients: 0, totalDebt: 0 }];
+    }),
     pool: { end: vi.fn() },
     user: {
       findUnique: vi.fn(async ({ where }: { where: { id?: number } }) => ({
@@ -216,11 +230,16 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
       findUnique: vi.fn(async ({ where }: { where: { id: number } }) =>
         where.id === 300 ? file300 : null,
       ),
+      update: vi.fn(async ({ data }: { data: { deletedAt?: Date } }) => ({
+        ...file300,
+        ...data,
+      })),
     },
     payment: {
       findMany: vi.fn().mockResolvedValue([]),
       count: vi.fn().mockResolvedValue(0),
       aggregate: vi.fn().mockResolvedValue({ _sum: { amount: 0 } }),
+      groupBy: vi.fn().mockResolvedValue([]),
     },
   };
   prismaMock.$transaction = vi.fn(async (arg: unknown) => {
@@ -380,6 +399,17 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
     },
     {
       method: 'get',
+      path: '/api/visits/200/bill',
+      expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 200 },
+    },
+    {
+      method: 'post',
+      path: '/api/visits/200/discount',
+      body: {},
+      expected: { ADMIN: 400, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 400 },
+    },
+    {
+      method: 'get',
       path: '/api/patients/100/teeth',
       expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
     },
@@ -394,8 +424,18 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
       expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
     },
     {
+      method: 'delete',
+      path: '/api/files/300',
+      expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
+    },
+    {
       method: 'get',
       path: '/api/payments/unpaid-visits',
+      expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 200 },
+    },
+    {
+      method: 'get',
+      path: '/api/payments',
       expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 200 },
     },
     {
@@ -412,6 +452,16 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
     {
       method: 'get',
       path: '/api/reports/summary?date=2026-12-04',
+      expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
+    },
+    {
+      method: 'get',
+      path: '/api/reports/daily-revenue?from=2026-12-01&to=2026-12-04',
+      expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
+    },
+    {
+      method: 'get',
+      path: '/api/reports/doctors?from=2026-12-01&to=2026-12-04',
       expected: { ADMIN: 200, RECEPTIONIST: 403, DOCTOR: 403, CASHIER: 403 },
     },
     {
@@ -449,6 +499,7 @@ describe('T-58 Audit logs, RBAC matritsasi va IDOR himoyasi (e2e)', () => {
         } else {
           expect(res.status, `${entry.method.toUpperCase()} ${entry.path} as ${role}`).not.toBe(403);
           expect(res.status, `${entry.method.toUpperCase()} ${entry.path} as ${role}`).not.toBe(401);
+          expect(res.status, `${entry.method.toUpperCase()} ${entry.path} as ${role}`).toBeLessThan(500);
         }
       }
     }

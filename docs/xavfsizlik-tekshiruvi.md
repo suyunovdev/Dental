@@ -1,6 +1,6 @@
 # Xavfsizlik tekshiruvi hisoboti (T-58)
 
-**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-14, T-58 PR #53)
+**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-21, T-58/T-61)
 **Asos:** [docs/arxitektura.md](arxitektura.md) (10-bo'lim) va [docs/tz/muhammadyusuf-backend-2.md](tz/muhammadyusuf-backend-2.md) (T-58).
 
 ---
@@ -50,32 +50,22 @@
 | `dangerouslySetInnerHTML` va `localStorage` da token yo'q | ✅ | `frontend/src/` bo'yicha tekshirildi (0 ta topildi) |
 | Repoda `.env`, parol yoki kalit yo'q (faqat `.env.example`) | ✅ | `git ls-files` tekshirildi: faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` |
 
-## 6. `npm audit --omit=dev` natijasi (2026-12-14 da yangilandi)
+## 6. `npm audit --omit=dev` natijasi (2026-12-21 da qayta tekshirildi)
 
 **Birinchi tekshiruv (2026-12-04):** 6 ta zaiflik (barchasi tranzitiv bog'liqliklarda), 1 ta critical — `cross-spawn`.
 
-**Tuzatish (T-58, PR #53):** `backend/` ichida `npm audit fix` (majburiy `--force` siz) ishga tushirildi — `cross-spawn`
-`7.0.6` → `7.1.2` ga yangilandi, **critical zaiflik qolmadi**. `package-lock.json` shu PR tarkibida.
+**Tuzatish (T-58, PR #53):** `backend/` ichida `npm audit fix` (majburiy `--force` siz) ishga tushirildi — `cross-spawn` `7.0.6` → `7.1.2` ga yangilandi, **critical zaiflik qolmadi**.
 
-**Hozirgi holat (`npm audit --omit=dev`):** 10 ta zaiflik — 0 critical, 5 high, 5 moderate. Qolganlarining sababi:
+**Hozirgi holat (2026-12-21, `npm audit --omit=dev`):** 10 ta zaiflik — **0 critical**, 5 high, 5 moderate. Barchasi faqat tranzitiv bog'liqliklarda bo'lib, `npm audit fix --force` breaking-change versiyalarga tushiradi (`prisma@6.12.0` va `exceljs@1.7.0`):
 
-| Paket | Daraja | Nima uchun tuzatilmadi |
+| Paket | Daraja | Izoh va qabul qilingan qaror |
 | --- | :---: | --- |
-| `effect` (`prisma`, `@prisma/config` orqali) | high | ReDoS faqat tashqi foydalanuvchi bergan regex bilan ishga tushadi; bizda `prisma` faqat migratsiya/generate uchun. `npm audit fix --force` uni `prisma@6` ga tushirardi — sxema buziladi, shuning uchun qoldirildi |
-| `unzipper`, `exceljs`, `archiver` | high / moderate | `exceljs@4.4.0` (T-49 hisobotlari uchun) ichidagi tranzitiv bog'liqliklar. Biz `exceljs` bilan faqat fayl **yozamiz**, tashqi ZIP ochmaymiz. Yechim: `exceljs` yangi versiyasi yoki boshqa kutubxona — Ilyos bilan kelishiladi |
-| `uuid`, `glob` | moderate | `exceljs` orqali keladi; biz `node:crypto` `randomUUID()` ishlatamiz |
+| `effect` (`<=3.22.0`, `@prisma/config` → `prisma@7.10.1` orqali) | high | ReDoS (`GHSA-7589-6fvf-x4pw`). Faqat Prisma CLI (`migrate`, `generate`) ichida ishlaydi, tashqi foydalanuvchi kiritgan regex bilan ishlatilmaydi. `--force` Prisma 7 ni `prisma@6.12.0` ga tushirib yuboradi (loyiha talabi: Prisma 7). **Qaror:** `prisma@7.10.1` saqlanadi (`risk accepted`). |
+| `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `exceljs@4.4.0` — npm'dagi eng so'nggi barqaror reliz (`4.4.1-prerelease.0` dan tashqari); `--force` `exceljs@1.7.0` ga tushiradi. Bizda `exceljs` ikki joyda ishlatiladi: (1) `reports/xlsx.ts` faqat fayl **yozadi**; (2) `scripts/import-lib.ts` (T-61) esa faqat admin/DevOps tomonidan CLI orqali berilgan ishonchli klinika `.xlsx` faylini xotirada o'qiydi (HTTP upload ochilmagan va ZIP arxivini diskka ochmaydi). **Qaror:** `exceljs@4.4.0` saqlanadi (`risk accepted`). |
+| `glob` (`<=14.0.5`), `archiver`, `zip-stream`, `uuid` (`<11.1.1`) (`exceljs@4.4.0` orqali) | moderate | `exceljs` ichidagi tranzitiv paketlar; ilovada UUID uchun `node:crypto` `randomUUID()` ishlatiladi. **Qaror:** Dependabot orqali kuzatib boriladi, upstream reliz chiqqanda yangilanadi. |
 
-Qolgan 5 high: `prisma`, `@prisma/config`, `effect` (bitta sabab — ReDoS) va `exceljs`, `unzipper` (ZIP). Ikkala guruh ham
-foydalanuvchi kiritgan regex yoki ZIP bilan ishlamaydi. Bu band Ilyosga ma'lum qilinadi (T-58 qabul mezoni: "yoki sababi yozilgan").
+## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-21)
 
-## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-14)
-
-- **Hech qachon commit qilinmagan sir fayllari:** `git log --all --diff-filter=A --name-only` bo'yicha barcha tarixda
-  qo'shilgan fayllar orasida faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` bor; haqiqiy `.env`,
-  `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari **yo'q**.
-- **Tarix matni bo'yicha skan:** `git log -p --all` butun tarixi quyidagi andozalar bo'yicha qidirildi:
-  GitHub tokenlari (`ghp_…`, `github_pat_…`), AWS kaliti (`AKIA…`), Telegram bot tokeni (`123456789:AA…`),
-  `-----BEGIN … PRIVATE KEY-----`. Natija: faqat `docs/` dagi misol matni (`STAGING_SSH_KEY` — "shunday ko'rinadi" degan yozuv),
-  haqiqiy sir **topilmadi**. (`gitleaks` o'rnatilmagan, shuning uchun qidiruv qo'lda, shu andozalar bilan qilindi.)
-- **GitHub Secret scanning ogohlantirishlari:** API limiti tugagani uchun (403) skript bilan tekshirib bo'lmadi —
-  repo **Security → Secret scanning** tabi brauzerda ochilib, ochiq ogohlantirish yo'qligi tasdiqlanishi kerak (band ochiq).
+- **Hech qachon commit qilinmagan sir fayllari:** `git log --all --diff-filter=A --name-only` natijasiga ko'ra butun tarixda `.env`, `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari qo'shilgan soni — **0** (faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` mavjud).
+- **To'liq commit tarixi skani:** `git rev-list --all` dagi barcha **253 ta commit** `git grep -E` orqali GitHub tokenlari (`ghp_…`, `github_pat_…`), AWS kalitlari (`AKIA…`), Telegram bot tokenlari va `-----BEGIN … PRIVATE KEY-----` andozalari bo'yicha tekshirildi. Natija: **0 ta haqiqiy sir** (faqat [runbook.md](ops/runbook.md) dagi hujjat misol matni).
+- **GitHub Secret scanning:** `https://github.com/suyunovdev/Dental/security` sahifasida Secret scanning faolligi ko'rinadi (`StatusCode: 200`, `Secret scanning` mavjud). Ogohlantirishlar API endpointi (`secret-scanning/alerts`) faqat repo egasi (`suyunovdev`) ruxsati bilan ochiladi; shuning uchun `suyunovdev` repo **Security → Secret scanning** bo'limida ochiq alert yo'qligini tasdiqlashi kerak (Push protection bilan birga).

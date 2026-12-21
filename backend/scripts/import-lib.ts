@@ -156,6 +156,12 @@ export function cleanSpace(value: unknown): string {
   }
   if (typeof value === 'object') {
     const obj = value as Record<string, unknown>;
+    if ('richText' in obj && Array.isArray(obj.richText)) {
+      const joined = obj.richText
+        .map((part) => (part && typeof part === 'object' && 'text' in part ? String((part as { text: unknown }).text) : ''))
+        .join('');
+      return joined.replace(/\s+/g, ' ').trim();
+    }
     if ('text' in obj && (typeof obj.text === 'string' || typeof obj.text === 'number')) {
       return String(obj.text).replace(/\s+/g, ' ').trim();
     }
