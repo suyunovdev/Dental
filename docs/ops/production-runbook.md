@@ -6,7 +6,7 @@ Staging haqida: [`runbook.md`](runbook.md).
 > **Holat (21.12.2026):** Server tomonini Ilyos tayyorlaydi: VPS'ni o'zi tanlaydi (O'zbekistonda), domen va GitHub `production` environment + `PROD_*` secret'larni o'zi sozlaydi.
 > Kelishildi: serverda **root parol yo'q** — faqat SSH kalit bilan kiradigan `deploy` foydalanuvchisi (sudo'siz).
 > Backup'ning ikkinchi nusxasi ham **O'zbekistonda** saqlanadi (qonun talabi).
-> Repoda tayyor: `deploy-prod.yml`, `deploy/prod/backup.sh`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
+> Repoda tayyor: `deploy-prod.yml`, `deploy/prod/deploy.sh` (serverda `/opt/f2/deploy.sh`), `deploy/prod/backup.sh`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
 > Ilyos qiymatlarni bergach 1–4-bo'limlar bajariladi va pastdagi jadval to'ldiriladi.
 
 ---
@@ -29,13 +29,16 @@ Kirish: **root paroli yo'q** (`PermitRootLogin no`, `PasswordAuthentication no`)
 
 Staging sirlari ko'chirilmaydi. Yangi qiymatlar: `DB_PASSWORD=$(openssl rand -hex 24)`, `JWT_ACCESS_SECRET=$(openssl rand -hex 32)`.
 Qolganlari: `NODE_ENV=production` (Swagger o'chiq), `COOKIE_SECURE=true`, `CLINIC_NAME`, `CLINIC_PHONE`, `CLINIC_TIMEZONE=Asia/Tashkent`.
+Yana ikkitasi:
+- `WEB_BIND=127.0.0.1:8095` — `web` konteyneri faqat localhost'da tinglaydi (xost nginx orqasida, 3-bo'lim).
+- `GIT_SHA` **yozilmaydi** — uni har deploy'da `deploy.sh` beradi (`/api/health` dagi `version`).
 
 ## 3. Domen, DNS, SSL
 
 1. DNS: `A` yozuv → server IP.
 2. Let's Encrypt: `sudo apt install -y certbot` → `sudo certbot certonly --standalone -d <domen>` (80-port bo'sh turganda).
 3. Xost nginx: 80 → 443 yo'naltirish, 443 da sertifikat, HSTS, proxy `127.0.0.1:8095` ga (staging'dagi kabi).
-   Muhim: `docker-compose.prod.yml` da `web` 80-portni egallaydi. Xost nginx bilan to'qnashmasligi uchun serverda shu qator `"127.0.0.1:8095:80"` bo'ladi (staging'dagi kabi).
+   Muhim: `docker-compose.prod.yml` da `web` porti `"${WEB_BIND:-80}:80"`. Serverdagi repodagi faylni **qo'lda tahrirlamang** (keyingi `git checkout` "local changes" bilan to'xtaydi) — `/opt/f2/.env` ga `WEB_BIND=127.0.0.1:8095` yozing, shunda port faqat localhost'da ochiladi (2-bo'lim).
    ```nginx
    server { listen 80; server_name <domen>; return 301 https://$host$request_uri; }
 
@@ -62,15 +65,30 @@ Qolganlari: `NODE_ENV=production` (Swagger o'chiq), `COOKIE_SECURE=true`, `CLINI
 
 Repo → Settings → Environments → **New environment: `production`**:
 - **Required reviewers: Ilyos** — u tasdiqlamaguncha `Deploy Production` ishga tushmaydi.
-- Secrets (faqat shu environment'da): `PROD_HOST`, `PROD_USER`, `PROD_SSH_KEY`, `PROD_KNOWN_HOSTS`.
-- Variables: `PROD_HOST` = domen.
+- Secrets (faqat shu environment'da): `PROD_HOST` (IP yoki domen — SSH uchun), `PROD_USER`, `PROD_SSH_KEY`, `PROD_KNOWN_HOSTS`.
+- Variables: `PROD_HOST` = **domen** — health tekshiruvi `https://<domen>/api/health` ga boradi (IP bo'lsa SSL sertifikati mos kelmaydi).
+
+**Deploy kaliti cheklangan bo'lishi shart.** `deploy` foydalanuvchisi `docker` guruhida, ya'ni kalit to'liq shell olsa — amalda root. Shuning uchun serverda bir marta (root bilan):
+```bash
+install -m 755 /opt/f2/deploy/prod/deploy.sh /opt/f2/deploy.sh
+```
+va `~deploy/.ssh/authorized_keys` dagi GitHub kaliti oldiga:
+```
+command="/opt/f2/deploy.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA... github-deploy
+```
+Shunda o'sha kalit bilan faqat `deploy.sh` ishlaydi, workflow esa faqat SHA yuboradi.
 
 Staging sirlari (`STAGING_*`) production'da ishlatilmaydi.
 
 ## 5. Deploy va rollback
 
-- **Deploy:** Actions → `Deploy Production` → Run workflow → commit SHA kiritiladi (`main` tarixida bo'lishi shart) → Ilyos tasdiqlaydi → serverda `git checkout <SHA>` + `docker compose up -d --build` → `https://<domen>/api/health` 30 marta tekshiriladi.
-- **Rollback:** workflow logida "Oldingi commit (rollback uchun): ..." qatori bor. O'sha SHA bilan `Deploy Production` ni qayta ishga tushiring (yoki serverda qo'lda: `cd /opt/f2 && git checkout <eski-SHA> && docker compose --env-file .env -f docker-compose.prod.yml up -d --build`).
+- **Deploy:** Actions → `Deploy Production` → Run workflow → commit SHA kiritiladi → Ilyos tasdiqlaydi → workflow SSH orqali faqat SHA ni yuboradi → serverdagi `/opt/f2/deploy.sh`:
+  1. SHA formatini (`^[0-9a-f]{40}$`) va `origin/main` tarixida ekanini tekshiradi;
+  2. oldingi commitni chop etadi (rollback uchun) va `.last-deploy` ga yozadi;
+  3. **checkout'dan oldin `backup.sh` ni ishga tushiradi** (backend ishga tushganda `prisma migrate deploy` qiladi — xato migratsiyani qaytarish uchun backup bor);
+  4. `git checkout <SHA>` + `GIT_SHA=<SHA> docker compose up -d --build`.
+  Keyin workflow `https://<domen>/api/health` ni 30 marta tekshiradi va **`version` aynan shu SHA** bo'lishini kutadi (eski konteyner "sog'lom" bo'lib qolsa ham o'tib ketmaydi).
+- **Rollback:** `ssh deploy@<server> <eski-SHA>` — log'dagi "Oldingi commit (rollback uchun): ..." SHA si bilan `Deploy Production` ni qayta ishga tushiring (deploy.sh backup'ni yana oladi).
 
 ## 6. Backup (har kuni 03:00, Toshkent)
 
@@ -79,27 +97,45 @@ Skript: `deploy/prod/backup.sh` (serverda `/opt/f2/deploy/prod/backup.sh`).
 1. Bir marta: shifrlash kaliti yaratiladi — `gpg --full-generate-key` (shaxsiy kalit Ilyos va QA da, **serverda emas**). Faqat **ochiq kalit** serverga qo'yiladi: `gpg --import f2-backup-public.asc`.
 2. `/opt/f2/backup.env` (chmod 600): `GPG_RECIPIENT`, `RCLONE_REMOTE`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — namunasi `deploy/prod/backup.env.example`.
 3. Serverdan tashqaridagi joy: **O'zbekistondagi** ikkinchi server/papka (`rclone config` → `f2backup`). Boshqa davlatdagi saqlash mumkin emas (qonun).
-4. Cron (`crontab -e`, `deploy` foydalanuvchisi):
+4. Avval papkani yaratamiz (**crontab ichida emas** — crontab `mkdir` ni buyruq deb o'qib "bad minute" xatosi beradi):
+   ```bash
+   mkdir -p /opt/f2/logs
+   ```
+   Keyin `crontab -e` (`deploy` foydalanuvchisi):
    ```cron
    CRON_TZ=Asia/Tashkent
-   mkdir -p /opt/f2/logs
    0 3 * * * bash /opt/f2/deploy/prod/backup.sh >> /opt/f2/logs/backup.log 2>&1
    0 * * * * bash /opt/f2/deploy/prod/disk-check.sh >> /opt/f2/logs/disk.log 2>&1
    ```
 5. Saqlash: kunlik **14 kun**, haftalik (yakshanba) **4 hafta** — eskilari skript o'zi o'chiradi.
-6. Xato bo'lsa — Telegramga xabar. Tekshirish: bir marta qo'lda ishga tushirib, log va Telegram xabarini ko'rish.
+6. Xato bo'lsa — Telegramga xabar; **muvaffaqiyatda ham qisqa "F-2 backup OK"** xabari keladi. Cron umuman ishlamay qolsa xabar kelmay qoladi — shundan bilinadi. Ixtiyoriy: `backup.env` ga `HEARTBEAT_URL` (UptimeRobot ping URL) qo'yilsa, har muvaffaqiyatli backupdan keyin o'sha yerga signal ketadi. Tekshirish: bir marta qo'lda ishga tushirib, log va Telegram xabarini ko'rish.
 
 ## 7. Tiklashni sinash (natija shu yerga yoziladi)
 
-```bash
-# backup faylini boshqa joydan olib, serverga qo'yamiz, so'ng:
-/opt/f2/deploy/prod/restore-test.sh /path/f2-db-YYYY-MM-DD_0300.dump.gpg
-```
-Skript shifrni ochadi, `f2_restore_test` bazasiga tiklaydi, bemorlar soni / to'lovlar soni / to'lovlar summasini production bilan solishtiradi va vaqtni chiqaradi. Uploads arxivi vaqtinchalik papkaga ochilib, fayl soni solishtiriladi.
+Sinov **production serverda emas**, backup **shaxsiy kaliti bor alohida mashinada** (Ilyos yoki QA kompyuteri) o'tkaziladi — serverda shaxsiy kalit yo'q, shifrlashni ochib bo'lmaydi. Kerak: `bash`, `docker`, `gpg`, `tar`.
 
-| Sana | Backup fayli | Tiklash vaqti | Bemorlar (prod / test) | To'lovlar soni | Summa | Mos keldimi | Kim |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| _to'ldiriladi_ | | | | | | | |
+1. Ikkinchi nusxadan backup fayllarini olib kelish: `f2-db-YYYY-MM-DD_0300.dump.gpg` va `f2-uploads-YYYY-MM-DD_0300.tar.gz.gpg`.
+2. Repodagi skript bilan ishga tushirish (production compose'ga tegmaydi — vaqtinchalik `postgres:17` konteyneri ochiladi va oxirida o'chiriladi):
+   ```bash
+   ./deploy/prod/restore-test.sh f2-db-YYYY-MM-DD_0300.dump.gpg f2-uploads-YYYY-MM-DD_0300.tar.gz.gpg
+   ```
+   Skript: gpg bilan ochadi → konteynerga tiklaydi → bemorlar / to'lovlar soni / summani chiqaradi → **uploads arxivini ochib, fayl sonini sanaydi** → konteynerni o'chiradi. Ochilgan fayllarni ko'rish: `KEEP_WORK=1 ./deploy/prod/restore-test.sh ...`.
+3. Production raqamlari bilan solishtirish uchun serverda:
+   ```bash
+   cd /opt/f2
+   docker compose --env-file .env -f docker-compose.prod.yml exec -T db psql -U f2 -d dental -tAc \
+     'SELECT (SELECT count(*) FROM "Patient"), (SELECT count(*) FROM "Payment"), (SELECT COALESCE(sum("amount"),0) FROM "Payment");'
+   docker compose --env-file .env -f docker-compose.prod.yml exec -T backend sh -c 'find /data/uploads -type f | wc -l'
+   ```
+   Shu qiymatlar bilan sinovni qayta ishga tushiring:
+   ```bash
+   PROD_PATIENTS=... PROD_PAYMENTS=... PROD_SUM=... PROD_UPLOADS=... ./deploy/prod/restore-test.sh <db.gpg> <uploads.gpg>
+   ```
+   Oxirida **«MOS KELDI»** chiqishi kerak.
+
+| Sana | Backup fayli | Tiklash vaqti | Bemorlar (prod / test) | To'lovlar (prod / test) | Summa (prod / test) | Uploads (prod / test) | Mos keldimi | Kim |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| _to'ldiriladi_ | | | | | | | | | |
 
 ## 8. Monitoring
 

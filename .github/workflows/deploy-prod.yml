@@ -23,7 +23,10 @@ jobs:
     steps:
       - name: Deploy to production
         env:
-          PROD_HOST: ${{ secrets.PROD_HOST }}
+          # SSH uchun: IP yoki domen (secret)
+          PROD_SSH_HOST: ${{ secrets.PROD_HOST }}
+          # Health tekshiruvi uchun: DOMEN (variable) — IP bo'lsa sertifikat mos kelmaydi
+          PROD_DOMAIN: ${{ vars.PROD_HOST }}
           PROD_USER: ${{ secrets.PROD_USER }}
           PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
           PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
@@ -35,27 +38,21 @@ jobs:
           echo "$PROD_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-          # Serverda: SHA main tarixida bo'lishi shart, eski SHA rollback uchun chop etiladi
-          ssh -i ~/.ssh/id_ed25519 "$PROD_USER@$PROD_HOST" bash -s "$DEPLOY_SHA" <<'EOF'
-          set -euo pipefail
-          SHA="$1"
-          cd /opt/f2
-          git fetch origin
-          git cat-file -e "$SHA^{commit}" 2>/dev/null || { echo "SHA topilmadi: $SHA"; exit 1; }
-          git merge-base --is-ancestor "$SHA" origin/main || { echo "SHA origin/main tarixida yo'q: $SHA"; exit 1; }
-          echo "Oldingi commit (rollback uchun): $(git rev-parse HEAD)"
-          git checkout "$SHA"
-          docker compose --env-file /opt/f2/.env -f docker-compose.prod.yml up -d --build
-          EOF
+          # Kalit authorized_keys da command="/opt/f2/deploy.sh" bilan cheklangan:
+          # faqat SHA yuboriladi. Tekshirish, backup va checkout serverdagi deploy.sh da.
+          ssh -i ~/.ssh/id_ed25519 "$PROD_USER@$PROD_SSH_HOST" "$DEPLOY_SHA"
 
+          # Health: domen orqali, va version aynan shu SHA bo'lishi shart
+          # (eski konteyner "sog'lom" bo'lib qolsa ham o'tib ketmaydi).
           for i in $(seq 1 30); do
-            if curl -sf "https://$PROD_HOST/api/health" > /dev/null; then
-              echo "Production is healthy"
+            BODY="$(curl -sf --max-time 10 "https://$PROD_DOMAIN/api/health" || true)"
+            if echo "$BODY" | grep -q "\"version\":\"$DEPLOY_SHA\""; then
+              echo "Production sog'lom, version=$DEPLOY_SHA"
               exit 0
             fi
-            echo "Waiting for production health check... ($i/30)"
+            echo "Waiting for production health check... ($i/30) javob: ${BODY:-yo'q}"
             sleep 10
           done
 
-          echo "Production health check failed"
+          echo "Production health check failed: 30 urinishda version=$DEPLOY_SHA kelmadi"
           exit 1

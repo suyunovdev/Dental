@@ -60,4 +60,12 @@ rclone rmdirs "$RCLONE_REMOTE/daily" --leave-root || true
 rclone rmdirs "$RCLONE_REMOTE/weekly" --leave-root || true
 
 rm -rf "$WORK_DIR"
+
+# Muvaffaqiyatda ham qisqa xabar: cron umuman ishlamay qolsa xabar kelmay qoladi — shundan bilinadi.
+notify "F-2 backup OK ($STAMP)"
+# Ixtiyoriy: UptimeRobot heartbeat (backup.env da HEARTBEAT_URL bo'lsa)
+if [ -n "${HEARTBEAT_URL:-}" ]; then
+  curl -fsS -o /dev/null --max-time 10 "$HEARTBEAT_URL" || true
+fi
+
 echo "$(date '+%F %T') OK — f2-db-$STAMP.dump.gpg, f2-uploads-$STAMP.tar.gz.gpg"
