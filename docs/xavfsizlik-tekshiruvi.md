@@ -66,6 +66,7 @@
 
 ## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-21)
 
-- **Hech qachon commit qilinmagan sir fayllari:** `git log --all --diff-filter=A --name-only` natijasiga ko'ra butun tarixda `.env`, `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari qo'shilgan soni — **0** (faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` mavjud).
-- **To'liq commit tarixi skani:** `git rev-list --all` dagi barcha **253 ta commit** `git grep -E` orqali GitHub tokenlari (`ghp_…`, `github_pat_…`), AWS kalitlari (`AKIA…`), Telegram bot tokenlari va `-----BEGIN … PRIVATE KEY-----` andozalari bo'yicha tekshirildi. Natija: **0 ta haqiqiy sir** (faqat [runbook.md](ops/runbook.md) dagi hujjat misol matni).
-- **GitHub Secret scanning:** `https://github.com/suyunovdev/Dental/security` sahifasida Secret scanning faolligi ko'rinadi (`StatusCode: 200`, `Secret scanning` mavjud). Ogohlantirishlar API endpointi (`secret-scanning/alerts`) faqat repo egasi (`suyunovdev`) ruxsati bilan ochiladi; shuning uchun `suyunovdev` repo **Security → Secret scanning** bo'limida ochiq alert yo'qligini tasdiqlashi kerak (Push protection bilan birga).
+- **Hech qachon commit qilinmagan sir fayllari:** ✅ `git log --all --diff-filter=A --name-only` natijasiga ko'ra butun tarixda `.env`, `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari qo'shilgan soni — **0** (faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` mavjud).
+- **To'liq commit tarixi skani:** ✅ `git rev-list --all` dagi barcha **253 ta commit** `git grep -E` orqali GitHub tokenlari (`ghp_…`, `github_pat_…`), AWS kalitlari (`AKIA…`), Telegram bot tokenlari va `-----BEGIN … PRIVATE KEY-----` andozalari bo'yicha tekshirildi. Natija: **0 ta haqiqiy sir** (faqat [runbook.md](ops/runbook.md) dagi hujjat misol matni).
+- **GitHub Secret scanning va Push protection:** ✅ Tekshirildi — `https://github.com/suyunovdev/Dental/security` da Secret scanning yoqilgan, ochiq ogohlantirishlar soni **0**, push protection yoqilgan.
+- **Staging `GET /api/audit-logs` tekshiruvi:** ✅ `admin` bilan `200` (479 yozuv), tokensiz `401`.
