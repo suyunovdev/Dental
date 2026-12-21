@@ -133,7 +133,8 @@ export default function DashboardPage() {
                 )}
               </Card>
             </Col>
-            <Col xs={12} md={6} xl={4}>
+            {/* T-73: xl'da 5 ulush — "Yakunlangan tashriflar" sarlavhasi bir qatorga sig'adi */}
+            <Col xs={12} md={6} xl={5}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yakunlangan tashriflar"
@@ -142,7 +143,7 @@ export default function DashboardPage() {
                 />
               </Card>
             </Col>
-            <Col xs={12} md={6} xl={4}>
+            <Col xs={12} md={6} xl={5}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yangi bemorlar"
@@ -151,7 +152,7 @@ export default function DashboardPage() {
                 />
               </Card>
             </Col>
-            <Col xs={24} md={12} xl={8}>
+            <Col xs={24} md={12} xl={6}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Umumiy qarz (hozir)"
