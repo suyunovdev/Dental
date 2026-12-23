@@ -8,6 +8,7 @@ import {
   formatTime,
   getAge,
   normalizePhone,
+  phoneValueToLocalDigits,
 } from './format';
 
 describe('formatMoney', () => {
@@ -165,5 +166,26 @@ describe('PhoneInput yordamchi funksiyalari (paste tekshiruvi)', () => {
     expect(extractLocalPhoneDigits('901234567')).toBe('901234567');
     expect(extractLocalPhoneDigits('+998 (93) 555-44-33')).toBe('935554433');
     expect(extractLocalPhoneDigits('90 123 45 67')).toBe('901234567');
+  });
+});
+
+describe('phoneValueToLocalDigits (PhoneInput yozish paytidagi qiymat)', () => {
+  it('yozilayotgan har bir qisman qiymatda +998 prefiks sifatida olinadi', () => {
+    const local = '901234567';
+    for (let i = 1; i <= local.length; i++) {
+      const part = local.slice(0, i);
+      expect(phoneValueToLocalDigits(`+998${part}`)).toBe(part);
+    }
+  });
+
+  it('998 bilan boshlanadigan lokal raqam ham buzilmaydi', () => {
+    expect(phoneValueToLocalDigits('+998998')).toBe('998');
+    expect(phoneValueToLocalDigits('+998998123456')).toBe('998123456');
+  });
+
+  it('to\'liq va boshqa ko\'rinishdagi qiymatlar avvalgidek o\'qiladi', () => {
+    expect(phoneValueToLocalDigits('+998901234567')).toBe('901234567');
+    expect(phoneValueToLocalDigits('998901234567')).toBe('901234567');
+    expect(phoneValueToLocalDigits('90 123 45 67')).toBe('901234567');
   });
 });

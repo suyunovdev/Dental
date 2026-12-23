@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Input, Space } from 'antd';
 import type { InputProps } from 'antd';
-import { extractLocalPhoneDigits, formatLocalDigits, normalizePhone } from '../lib/format';
+import { extractLocalPhoneDigits, formatLocalDigits, normalizePhone, phoneValueToLocalDigits } from '../lib/format';
 
 export interface PhoneInputProps extends Omit<InputProps, 'value' | 'onChange'> {
   value?: string;
@@ -23,7 +23,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   className,
   ...rest
 }) => {
-  const toDisplay = (v?: string) => (v ? formatLocalDigits(extractLocalPhoneDigits(v)) : '');
+  const toDisplay = (v?: string) => (v ? formatLocalDigits(phoneValueToLocalDigits(v)) : '');
   const [displayValue, setDisplayValue] = useState<string>(() => toDisplay(value));
   const [prevValue, setPrevValue] = useState(value);
 
@@ -59,7 +59,8 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         value={displayValue}
         onChange={handleChange}
         placeholder={placeholder}
-        maxLength={12} // 9 raqam + 3 probel
+        // maxLength qo'yilmaydi: "+998 93 555 44 33" paste qilinganda brauzer uni 12 belgida kesib,
+        // raqamni buzardi. 9 raqamdan ortig'ini extractLocalPhoneDigits o'zi kesadi.
         disabled={disabled}
         status={status}
         {...rest}

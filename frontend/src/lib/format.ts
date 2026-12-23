@@ -224,3 +224,16 @@ export function extractLocalPhoneDigits(input: string): string {
   }
   return digits.slice(0, 9);
 }
+
+/**
+ * Forma qiymatidan (PhoneInput onChange qaytargan "+998" + raqamlar) lokal qismni oladi.
+ * Yozish paytida qiymat hali to'liq emas ("+9989", "+99890" ...): bunda "+998" ni
+ * extractLocalPhoneDigits kabi uzunlikka qarab emas, aynan prefiks sifatida olib tashlash kerak,
+ * aks holda 998 lokal raqamga qo'shilib ketadi ("9" -> "99 89").
+ */
+export function phoneValueToLocalDigits(value: string): string {
+  if (value.startsWith('+998')) {
+    return value.slice(4).replace(/\D/g, '').slice(0, 9);
+  }
+  return extractLocalPhoneDigits(value);
+}
