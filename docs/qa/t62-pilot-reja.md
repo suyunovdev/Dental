@@ -1,6 +1,6 @@
 # T-62 — Klinikada pilot sinov rejasi
 
-- **Tuzilgan sana:** 24.12.2026
+- **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
 - **Yangilangan:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari
@@ -42,7 +42,7 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 - [ ] T-63: har rol o'qitilgan (admin, resepshn, kassir, shifokor)
 - [ ] Har bir xodimga akkaunt berilgan, vaqtinchalik parol **birinchi kirishda almashtiriladi**
 - [ ] Klinikada internet va kamida 2 ta planshet/kompyuter tayyor (1024×768 tekshirilgan)
-- [ ] Zaxira yo'l kelishilgan: qog'oz jurnal qanday yuritiladi (3-bo'lim)
+- [ ] Zaxira yo'l kelishilgan: qog'oz jurnal qanday yuritiladi (5-bo'lim)
 - [ ] GitHub'da `pilot` belgisi (label) yaratilgan va issue shabloni tayyor
 
 ## 4. Qamrov — har rol nima qilishi kerak
@@ -51,7 +51,7 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 | --- | --- | --- |
 | Resepshn | Yangi bemor ochish, qabul yozish, bemorni kelgan deb belgilash | Bemor qidiruvda topiladi, qabul taqvimda ko'rinadi |
 | Shifokor | O'z ish stolidan tashrifni ochish, xizmat qo'shish, tashrifni yakunlash | Tashrif «yakunlandi», hisob kassaga tushadi |
-| Kassis | To'lov qabul qilish (naqd/karta/o'tkazma), chegirma, qaytarish, kunlik hisobot | Kunlik jadvaldagi summa qo'lda hisoblangan summa bilan mos |
+| Kassir | To'lov qabul qilish (naqd/karta/o'tkazma), chegirma, qaytarish, kunlik hisobot | Kunlik jadvaldagi summa qo'lda hisoblangan summa bilan mos |
 | Admin | Xodim/rol, xizmat narxi, kreslolar, hisobotlarni ko'rish | O'zgarish darhol boshqa ekranda ko'rinadi |
 
 Har bir rol kamida **bitta to'liq kunlik oqimni** boshidan oxirigacha yolg'iz
@@ -77,7 +77,9 @@ bajaradi (Diyorbek aralashmaydi, faqat kuzatadi).
 4. **Production'ga o'zgartirish:** faqat **kritik** tuzatish, faqat **Ilyos
    ruxsati** va **ustoz tasdig'i** bilan: tuzatish `main`ga merge qilinadi,
    keyin `Deploy Production` ishga tushadi (GitHub `production` environment
-   faqat `main`dan va tasdiqdan keyin ruxsat beradi). Boshqa tuzatishlar
+   faqat `main`dan va tasdiqdan keyin ruxsat beradi). Klinikaga faqat
+   **staging'da ishlab turgan commit** chiqadi va **har deploy oldidan
+   avtomatik backup** olinadi (sozlandi: 23.12.2026). Boshqa tuzatishlar
    pilotdan keyin.
 5. Kunlik qisqa yozuv: `## 7` jurnalga 3 qator (nima bo'ldi, nechta issue,
    kayfiyat).
