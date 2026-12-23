@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Flex, Table, Tag, Typography } from 'antd';
 import axios from 'axios';
-import dayjs from '@/lib/dayjs';
+import dayjs, { CLINIC_TZ } from '@/lib/dayjs';
 import { usePatientAuditLogs, type AuditLogEntry } from '@/api/auditLogs';
 import { EmptyState } from '@/components';
 import { AUDIT_ACTION_META, extractAuditChanges } from './auditDiff';
@@ -13,12 +13,12 @@ export function AuditTab({ patientId }: { patientId: number }) {
   const pageSize = 20;
   const q = usePatientAuditLogs(patientId, page, pageSize);
 
-  // T-58 endpointi backend'ga hali qo'shilmagan bo'lsa, xato o'rniga tushunarli holat ko'rsatamiz
+  // T-59: bemor kartasi topilmasa yoki jurnal mavjud bo'lmasa tushunarli holat
   if (q.isError && axios.isAxiosError(q.error) && q.error.response?.status === 404) {
     return (
       <EmptyState
-        title="Amallar jurnali endpointi hali ulanmagan"
-        description="Backend T-58 (GET /api/audit-logs) ishga tushgach, bemor kartasidagi barcha o'zgarishlar shu yerda ko'rinadi."
+        title="O'zgarishlar topilmadi"
+        description="Bu bemor uchun amallar jurnali yozuvlari mavjud emas."
       />
     );
   }
@@ -47,7 +47,7 @@ export function AuditTab({ patientId }: { patientId: number }) {
               width: 150,
               render: (v: string) => (
                 <span style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                  {dayjs(v).format('DD.MM.YYYY HH:mm')}
+                  {dayjs(v).tz(CLINIC_TZ).format('DD.MM.YYYY HH:mm')}
                 </span>
               ),
             },

@@ -55,4 +55,15 @@ describe('auditDiff', () => {
     expect(formatAuditValue('note', '')).toBe('—');
     expect(formatAuditValue('note', undefined)).toBe('—');
   });
+
+  it("ikkala qiymat ham bo'sh bo'lsa ('— → —') qatorni ko'rsatmaydi", () => {
+    const changes = extractAuditChanges(
+      { note: '', phone2: null, middleName: 'Alisher' },
+      { note: null, phone2: '', middleName: '' },
+    );
+
+    expect(changes).toEqual([
+      { field: 'middleName', label: 'Otasining ismi', before: 'Alisher', after: '—' },
+    ]);
+  });
 });

@@ -74,11 +74,15 @@ export function extractAuditChanges(before: unknown, after: unknown): AuditField
     if (Object.is(oldVal, newVal) || JSON.stringify(oldVal) === JSON.stringify(newVal)) {
       continue;
     }
+    const before = formatAuditValue(key, oldVal);
+    const after = formatAuditValue(key, newVal);
+    // Ikkala qiymat ham bo'sh bo'lsa ("— → —"), o'quvchiga ko'rsatishning ma'nosi yo'q
+    if (before === '—' && after === '—') continue;
     changes.push({
       field: key,
       label: PATIENT_FIELD_LABELS[key] ?? key,
-      before: formatAuditValue(key, oldVal),
-      after: formatAuditValue(key, newVal),
+      before,
+      after,
     });
   }
 
