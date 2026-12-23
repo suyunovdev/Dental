@@ -5,10 +5,6 @@
       "holat": "progress",
       "izoh": "Kod main'da (#46), lekin staging'da sinalmagan: botga ulangan bemor 0, yuborilgan eslatma 0"
     },
-    "T-53": {
-      "holat": "progress",
-      "izoh": "UI review issue'lari ochilyapti, ro'yxat Nurmuhammad bilan hali ko'rib chiqilmagan"
-    },
     "T-61": {
       "holat": "progress",
       "izoh": "Import skripti main'da (#54). Staging'da --dry-run va klinikaning haqiqiy ma'lumoti hali yo'q"
