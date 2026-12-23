@@ -3,7 +3,8 @@
 - **Tuzilgan sana:** 24.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Holat:** reja tasdiqlanishi kutilmoqda (Ilyos)
+- **Yangilangan:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari
+- **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
 ## 1. Maqsad va sanalar
 
@@ -12,12 +13,13 @@ yozish, tashrif, to'lov, hisobot) mustaqil bajara oladimi — shuni tekshirish.
 
 | Kun | Sana | Nima bo'ladi |
 | --- | --- | --- |
-| 1-kun | 29.12 (Du) | To'liq kun, **qog'oz jurnal parallel** yuritiladi |
-| 2-kun | 30.12 (Se) | To'liq kun, qog'oz jurnal faqat zaxira sifatida |
-| 3-kun (zaxira) | 31.12 (Chor) | Faqat 1–2-kunda topilgan muammo qayta tekshiriladi |
+| 1-kun | 27.12 (Yak) | To'liq kun, **qog'oz jurnal parallel** yuritiladi |
+| 2-kun | 28.12 (Du) | To'liq kun, qog'oz jurnal faqat zaxira sifatida |
+| 3-kun (zaxira) | 29.12 (Se) | Faqat 1–2-kunda topilgan muammo qayta tekshiriladi |
 
-Eslatma: sanalar T-60 (26.12) va T-61 (28.12) o'z vaqtida yopilsagina
-kuchga kiradi. Kechiksa — Ilyos bilan yangi sana belgilanadi, reja o'zgarmaydi.
+Eslatma: pilot 27–28.12 da bo'lishi uchun production **26.12 gacha** to'liq
+tayyor bo'lishi shart (T-60, T-61, T-63). Kechiksa — Ilyos bilan yangi sana
+belgilanadi, reja o'zgarmaydi.
 Kunlik ish vaqti: klinika ish boshlashidan 30 daqiqa oldin kelib tayyorgarlik
 ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 
@@ -27,12 +29,14 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 | --- | --- | --- |
 | Diyorbek | Klinikada, resepshn yonida | Kuzatish, issue yozish, xodimga yordam |
 | Ilyos | Klinikada | Xodimlar bilan kelishuv, kunlik saralash, qarorlar |
-| Backend dasturchi (Muhammadyusuf) | Telefonda / onlayn | Savol-javob, kritik tuzatish |
+| Backend navbatchi — @ezgutechezgutech | Telefonda / onlayn | Pilot kunlari savol-javob, kritik tuzatish |
+| Backend navbatchi — @khujayev13 | Telefonda / onlayn | Pilot kunlari savol-javob, kritik tuzatish |
 | Klinika administratori | Klinikada | Xodimlarni tizimga kiritish, akkauntlar |
 
-## 3. Boshlashdan oldin (28.12 gacha bajarilgan bo'lishi shart)
+## 3. Boshlashdan oldin (26.12 gacha bajarilgan bo'lishi shart)
 
 - [ ] T-60 yopilgan: production ishlayapti, domen + SSL, `version == SHA`
+- [ ] GitHub'da `production` environment ochilgan: Deploy Production faqat `main`dan va ustoz tasdiqlagandan keyin ishga tushadi
 - [ ] T-60: kunlik backup cron ishlaydi, tiklash sinovi o'tkazilgan
 - [ ] T-61 yopilgan: xizmatlar, narxlar, xodimlar, kreslolar, boshlang'ich bemorlar kiritilgan
 - [ ] T-63: har rol o'qitilgan (admin, resepshn, kassir, shifokor)
@@ -71,8 +75,10 @@ bajaradi (Diyorbek aralashmaydi, faqat kuzatadi).
 3. **Kunlik saralash (15 daqiqa):** kun oxirida Diyorbek + Ilyos issue'larni
    ko'rib chiqadi: tuzatish kerakmi, kim qiladi, qaysi kunga.
 4. **Production'ga o'zgartirish:** faqat **kritik** tuzatish, faqat **Ilyos
-   ruxsati** bilan, `deploy-prod.yml` orqali (runbook bo'yicha). Boshqa
-   tuzatishlar pilotdan keyin.
+   ruxsati** va **ustoz tasdig'i** bilan: tuzatish `main`ga merge qilinadi,
+   keyin `Deploy Production` ishga tushadi (GitHub `production` environment
+   faqat `main`dan va tasdiqdan keyin ruxsat beradi). Boshqa tuzatishlar
+   pilotdan keyin.
 5. Kunlik qisqa yozuv: `## 7` jurnalga 3 qator (nima bo'ldi, nechta issue,
    kayfiyat).
 
@@ -106,7 +112,7 @@ Kun oxiri xulosasi (har kun 3 qator):
 4. Tizimga ishonasizmi (ma'lumot saqlanadi, hisobot to'g'ri)? (1–5)
 5. Qog'ozga qaytishni xohlaysizmi? Nega?
 
-## 10. Yakuniy hisobot (1 bet, 31.12 gacha Ilyosga)
+## 10. Yakuniy hisobot (1 bet, 30.12 gacha Ilyosga)
 
 Tuzilishi: nima ishladi (raqamlar bilan) · nima muammo bo'ldi (issue
 ro'yxati va holati) · xodimlar fikri (5 savol) · tavsiya (tizimni to'liq
@@ -126,4 +132,4 @@ joriy etish / tuzatib qayta sinash / to'xtatish).
 | Xodim tizimga o'rganmagan | O'qitish (T-63) pilotdan oldin; 1-kuni Diyorbek yonida |
 | Kritik xato | Ilyos ruxsati bilan tez tuzatish; kerak bo'lsa rollback (runbook) |
 | T-60/T-61 kechikadi | Sanalar Ilyos bilan qayta belgilanadi, qamrov o'zgarmaydi |
-| PAY-014 (issue #75) kabi kichik xato | Pilotga to'sqinlik qilmaydi; kuzatiladi, PR #79 bilan yopiladi |
+| PAY-014 (issue #75) | PR #79 merge qilindi, #75 yopildi ✅ |
