@@ -17,6 +17,7 @@ import {
 } from 'antd';
 import { MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from '@/lib/dayjs';
+import { formatMoney } from '@/lib/format';
 import { getErrorMessage } from '@/api/client';
 import { useServices } from '@/api/catalog';
 import {
@@ -64,7 +65,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
 
   const serviceOptions = (services.data ?? []).map((s) => ({
     value: s.id,
-    label: `${s.code ? `${s.code} · ` : ''}${s.name} — ${s.price.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm`,
+    label: `${s.code ? `${s.code} · ` : ''}${s.name} — ${formatMoney(s.price)}`,
   }));
   const run = async (p: Promise<unknown>, ok?: string) => {
     try {

@@ -24,6 +24,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { Link, useNavigate, useParams } from 'react-router';
 import dayjs from '@/lib/dayjs';
+import { formatMoney } from '@/lib/format';
 import { getErrorMessage } from '@/api/client';
 import { useServices } from '@/api/catalog';
 import {
@@ -397,7 +398,7 @@ export default function VisitPage() {
               placeholder="Nomi yoki kodi"
               options={(services.data ?? []).map((s) => ({
                 value: s.id,
-                label: `${s.code ? `${s.code} · ` : ''}${s.name} — ${s.price.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm`,
+                label: `${s.code ? `${s.code} · ` : ''}${s.name} — ${formatMoney(s.price)}`,
               }))}
             />
           </Form.Item>

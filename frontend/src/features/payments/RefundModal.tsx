@@ -3,6 +3,7 @@ import { Alert, App, Button, Flex, Input, Modal, Typography } from 'antd';
 import { paymentErrorMessage, useRefund, type Payment } from '@/api/payments';
 import { MoneyInput } from '@/components';
 import { PAYMENT_METHOD_MAP } from '@/lib/labels';
+import { formatMoney } from '@/lib/format';
 
 /** Qaytarish (T-50, 5-band) — faqat ADMIN. Summa ≤ qaytarilmagan qism, sabab majburiy */
 export function RefundModal({
@@ -49,10 +50,10 @@ function RefundForm({ payment, onClose }: { payment: Payment; onClose: () => voi
     <Flex vertical gap={12}>
       <Typography.Text>
         {payment.patient.fullName} · to'lov №{String(payment.id).padStart(6, '0')} ·{' '}
-        {payment.amount.toLocaleString('ru-RU')} so'm ({PAYMENT_METHOD_MAP[payment.method].label})
+        {formatMoney(payment.amount)} ({PAYMENT_METHOD_MAP[payment.method].label})
       </Typography.Text>
       <Typography.Text type="secondary">
-        Pul xuddi shu usulda qaytariladi. Qaytarilmagan qism: {max.toLocaleString('ru-RU')} so'm
+        Pul xuddi shu usulda qaytariladi. Qaytarilmagan qism: {formatMoney(max)}
       </Typography.Text>
       {error && <Alert type="error" showIcon title={error} />}
       <MoneyInput
