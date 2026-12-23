@@ -43,6 +43,7 @@ import { useAuth } from '@/auth/useAuth';
 import { ErrorState, MoneyText } from '@/components';
 import ToothChart from '@/features/tooth-chart/ToothChart';
 import { ALL_TEETH } from '@/features/tooth-chart/fdi';
+import { formatPhone } from '@/lib/format';
 import { TOOTH_STATUS_MAP } from '@/lib/labels';
 
 /** /visits/:id (T-43, T-41): tashrifni yuritish — tish formulasi, tashxis, xizmatlar, yakunlash */
@@ -193,8 +194,8 @@ export default function VisitPage() {
             <Typography.Title level={4} style={{ margin: 0 }}>
               <Link to={`/patients/${v.patient.id}`}>{v.patient.fullName}</Link>
             </Typography.Title>
-            <Typography.Text type="secondary">
-              {v.patient.phone}
+            <Typography.Text type="secondary" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {formatPhone(v.patient.phone)}
               {v.patient.birthDate &&
                 ` · ${dayjs().diff(dayjs(v.patient.birthDate), 'year')} yosh`}{' '}
               · {v.doctor.fullName} · {dayjs(v.startedAt).format('DD.MM.YYYY HH:mm')}

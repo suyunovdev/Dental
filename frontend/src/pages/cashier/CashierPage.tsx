@@ -16,6 +16,7 @@ import {
   Typography,
 } from 'antd';
 import { PrinterOutlined, RollbackOutlined } from '@ant-design/icons';
+import { formatPhone } from '@/lib/format';
 import { Link, useSearchParams } from 'react-router';
 import type { Dayjs } from 'dayjs';
 import dayjs from '@/lib/dayjs';
@@ -111,7 +112,7 @@ function UnpaidTab({ onPay }: { onPay: (visitId: number) => void }) {
               <>
                 <Link to={`/patients/${v.patient.id}?tab=balance`}>{n}</Link>
                 <div>
-                  <Typography.Text type="secondary">{v.patient.phone}</Typography.Text>
+                  <Typography.Text type="secondary">{formatPhone(v.patient.phone)}</Typography.Text>
                 </div>
               </>
             ),
