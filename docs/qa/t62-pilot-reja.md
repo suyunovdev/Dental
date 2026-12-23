@@ -3,7 +3,7 @@
 - **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Yangilangan:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari; 3-bo'lim: production'ga birinchi deploy va kunlik backup yoqildi, tiklash sinovi hali qilinmagan
+- **Yangilangan:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari; 3-bo'lim: production'ga birinchi deploy va kunlik backup yoqildi, tiklash sinovi hali qilinmagan; deploy run'ining «failure» sababi (#91) qo'shildi
 - **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
 ## 1. Maqsad va sanalar
@@ -37,6 +37,9 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 
 - [x] T-60 yopilgan: production ishlayapti, domen + SSL, `version == SHA`
   — 23.12.2026: klinika versiyasi production'ga chiqdi, `health`da `version` aynan deploy SHA'siga teng
+  — Eslatma: o'sha kungi Deploy Production run'i GitHub'da «failure» bo'lib ko'rindi —
+  xato serverdagi deploy yoki backup'da emas, oxirgi health tekshiruv qadamidagi bash tirnog'ida edi.
+  #91 da tuzatildi. **#91 merge bo'lgach, keyingi deploy yashil o'tishi kerak** (shuni tekshirish kerak).
 - [x] GitHub'da `production` environment ochilgan: Deploy Production faqat `main`dan va ustoz tasdiqlagandan keyin ishga tushadi
   — 23.12.2026: ustoz tasdig'i bilan birinchi marta ishladi; deploy oldidan backup olindi
 - [x] T-60: kunlik backup cron ishlaydi (23.12.2026 dan yoqilgan, har kuni soat 03:00, Toshkent)
