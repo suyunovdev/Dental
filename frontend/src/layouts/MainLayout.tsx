@@ -125,7 +125,7 @@ export default function MainLayout() {
                     },
                   }}
                 >
-                  <Button type="text" style={{ height: 'auto', paddingBlock: 4 }}>
+                  <Button type="text" style={{ height: 'auto', paddingBlock: 4, minHeight: narrow ? 40 : undefined }}>
                     <Flex align="center" gap={8}>
                       <Typography.Text>{user.fullName}</Typography.Text>
                       {screens.md &&
@@ -143,7 +143,7 @@ export default function MainLayout() {
           </Flex>
         </Layout.Header>
 
-        <Layout.Content style={{ padding: 24 }}>
+        <Layout.Content style={{ padding: narrow ? 16 : 24 }}>
           {WRONG_TIMEZONE && (
             <Alert
               type="warning"
