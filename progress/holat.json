@@ -9,14 +9,6 @@
       "holat": "progress",
       "izoh": "UI review issue'lari ochilyapti, ro'yxat Nurmuhammad bilan hali ko'rib chiqilmagan"
     },
-    "T-56": {
-      "holat": "progress",
-      "izoh": "4 ta tuzatish main'da (#48, #50–#52). PAY-014 (#75) qoldi"
-    },
-    "T-58": {
-      "holat": "progress",
-      "izoh": "Audit log va RBAC testlari main'da (#53). npm audit (exceljs, prisma) bo'yicha qaror va hisobotdagi secret scanning bandi qoldi"
-    },
     "T-61": {
       "holat": "progress",
       "izoh": "Import skripti main'da (#54). Staging'da --dry-run va klinikaning haqiqiy ma'lumoti hali yo'q"
