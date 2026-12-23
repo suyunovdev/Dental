@@ -123,7 +123,7 @@ export default function StaffDrawer({ open, user, onClose, onCreated }: Props) {
       }}
       footer={
         <Flex justify="end" gap={8}>
-          <Button onClick={onClose}>Bekor qilish</Button>
+          <Button onClick={onClose}>Yopish</Button>
           <Button type="primary" loading={saving} onClick={() => form.submit()}>
             Saqlash
           </Button>

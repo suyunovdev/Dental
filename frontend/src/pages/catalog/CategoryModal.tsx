@@ -43,7 +43,7 @@ export default function CategoryModal({ open, category, onClose }: Props) {
       open={open}
       title={category ? 'Toifani tahrirlash' : 'Yangi toifa'}
       okText="Saqlash"
-      cancelText="Bekor qilish"
+      cancelText="Yopish"
       onOk={() => form.submit()}
       onCancel={onClose}
       confirmLoading={saving}

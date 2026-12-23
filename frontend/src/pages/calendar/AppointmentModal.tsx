@@ -74,7 +74,7 @@ export default function AppointmentModal({ draft, onClose }: Props) {
         open={draft !== null}
         title="Qabulga yozish"
         okText="Yozish"
-        cancelText="Bekor qilish"
+        cancelText="Yopish"
         onOk={() => form.submit()}
         onCancel={onClose}
         confirmLoading={create.isPending}

@@ -331,7 +331,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
             open={createOpen}
             title="Yangi davolash rejasi"
             okText="Tuzish"
-            cancelText="Bekor qilish"
+            cancelText="Yopish"
             confirmLoading={createPlan.isPending}
             onOk={() => planForm.submit()}
             onCancel={() => setCreateOpen(false)}
@@ -373,7 +373,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
             open={itemFor !== null}
             title={`Band qo'shish — ${itemFor?.title ?? ''}`}
             okText="Qo'shish"
-            cancelText="Bekor qilish"
+            cancelText="Yopish"
             confirmLoading={addItem.isPending}
             onOk={() => itemForm.submit()}
             onCancel={() => setItemFor(null)}
@@ -396,7 +396,7 @@ export function PlansTab({ patientId, canEdit }: { patientId: number; canEdit: b
             open={doneFor !== null}
             title={`Bajarildi: ${doneFor?.item.serviceName ?? ''}`}
             okText="Saqlash"
-            cancelText="Bekor qilish"
+            cancelText="Yopish"
             confirmLoading={updateItem.isPending}
             onCancel={() => setDoneFor(null)}
             onOk={async () => {

@@ -378,7 +378,7 @@ export default function VisitPage() {
         open={svcOpen}
         title="Xizmat qo'shish"
         okText="Qo'shish"
-        cancelText="Bekor qilish"
+        cancelText="Yopish"
         onOk={() => svcForm.submit()}
         onCancel={() => setSvcOpen(false)}
         confirmLoading={addService.isPending}
