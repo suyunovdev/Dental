@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Dental — demo taqdimot (T-64)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* T-64 demo taqdimoti. Barcha rasmlar lokal stack'dan, faqat soxta seed ma'lumot bilan (backend/prisma/seed.ts). */
+  :root {
+    --teal: #0F766E; --teal-d: #134E4A; --teal-l: #E6F2F0;
+    --ink: #12211F; --muted: #5B6B68; --paper: #F6F4EF; --line: #DCD8CF;
+    --amber: #B45309; --amber-l: #FDF3E3; --red: #B91C1C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #2B3533; }
+  body { font-family: "Inter", -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; color: var(--ink);
+         -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 28px 0; }
+  .slide { width: 1920px; height: 1080px; background: var(--paper); position: relative; overflow: hidden;
+           padding: 96px 112px; display: flex; flex-direction: column; transform-origin: top left; }
+  .frame { width: 1920px; height: 1080px; }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: none; }
+    .deck { display: block; padding: 0; }
+    .frame { width: auto !important; height: auto !important; }
+    .slide { transform: none !important; page-break-after: always; break-after: page; }
+  }
+  .kicker { font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+  h1 { font-size: 104px; line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
+  h2 { font-size: 64px; line-height: 1.08; letter-spacing: -.025em; font-weight: 750; margin-top: 18px; max-width: 1500px; }
+  .lead { font-size: 30px; line-height: 1.45; color: var(--muted); max-width: 1180px; margin-top: 22px; }
+  .num { position: absolute; right: 112px; top: 52px; font-size: 20px; color: var(--muted); letter-spacing: .08em; }
+  .brand { position: absolute; left: 112px; bottom: 56px; font-size: 20px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); display: inline-block; }
+
+  /* sarlavha slaydi */
+  .cover { background: var(--teal-d); color: #F3FBF9; justify-content: space-between; }
+  .cover .kicker { color: #8FD3C7; }
+  .cover h1 { color: #fff; margin-top: 28px; max-width: 760px; font-size: 92px; position: relative; z-index: 2; }
+  .cover .lead { color: #BFE3DC; max-width: 760px; }
+  .cover .num, .cover .brand { color: #8FD3C7; }
+  .cover .shot { position: absolute; right: -260px; top: 170px; width: 1080px; transform: rotate(-3deg);
+                 box-shadow: 0 40px 120px rgba(0,0,0,.45); border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); }
+  .cover .shot img { display: block; width: 100%; }
+  .cover .meta { font-size: 24px; color: #BFE3DC; display: flex; gap: 36px; }
+  .cover .meta b { color: #fff; font-weight: 650; }
+
+  /* muammo */
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; margin: auto 0; }
+  .grid4 .card { padding: 48px 52px; min-height: 290px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 40px 44px; }
+  .card h3 { font-size: 34px; letter-spacing: -.01em; margin-bottom: 14px; }
+  .card p { font-size: 25px; line-height: 1.5; color: var(--muted); }
+  .card .tag { display: inline-block; font-size: 18px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+               color: var(--amber); background: var(--amber-l); padding: 6px 14px; border-radius: 999px; margin-bottom: 20px; }
+
+  /* oqim */
+  .flow { display: flex; align-items: stretch; gap: 0; margin-top: auto; }
+  .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 44px 34px; min-height: 360px; position: relative; }
+  .step + .step { margin-left: 44px; }
+  .step + .step::before { content: "→"; position: absolute; left: -38px; top: 50%; transform: translateY(-50%); font-size: 34px; color: var(--teal); }
+  .step .who { font-size: 18px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); }
+  .step h3 { font-size: 38px; margin: 14px 0 12px; letter-spacing: -.01em; }
+  .step p { font-size: 25px; line-height: 1.45; color: var(--muted); }
+  .roles { display: flex; gap: 18px; margin: 48px 0 auto; flex-wrap: wrap; }
+  .pill { font-size: 22px; padding: 12px 22px; border-radius: 999px; background: var(--teal-l); color: var(--teal-d); font-weight: 600; }
+
+  /* ekran slaydlari */
+  .split { display: grid; grid-template-columns: 520px 1fr; gap: 64px; flex: 1; margin-top: 36px; min-height: 0; }
+  .split .text h2 { font-size: 54px; }
+  .bul { list-style: none; margin-top: 34px; display: flex; flex-direction: column; gap: 22px; }
+  .bul li { font-size: 25px; line-height: 1.45; color: var(--ink); padding-left: 34px; position: relative; }
+  .bul li::before { content: ""; position: absolute; left: 0; top: 13px; width: 14px; height: 14px; border-radius: 4px; background: var(--teal); }
+  .bul li span { color: var(--muted); }
+  .win { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+         box-shadow: 0 30px 80px rgba(18,33,31,.16); align-self: start; }
+  .win .bar { height: 34px; background: #ECEAE4; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .win .bar i { width: 12px; height: 12px; border-radius: 50%; background: #CFCBC2; display: block; }
+  .win img { display: block; width: 100%; }
+  .stack { position: relative; }
+  .stack .win.small { position: absolute; width: 50%; right: -40px; bottom: -70px; }
+  .role { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: .12em;
+          text-transform: uppercase; color: #fff; background: var(--teal); padding: 8px 18px; border-radius: 999px; align-self: flex-start; }
+
+  /* xavfsizlik / natija / reja */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: auto 0; }
+  .grid3 .card { min-height: 250px; }
+  .ph { border: 2px dashed #B9B3A6; background: transparent; }
+  .ph { min-height: 380px !important; display: flex; flex-direction: column; justify-content: flex-end; }
+  .ph .big { font-size: 120px; margin-bottom: auto; font-weight: 800; color: #B9B3A6; letter-spacing: -.02em; }
+  .ph p { margin-top: 10px; }
+  .note { margin: 0 0 auto; font-size: 24px; color: var(--amber); background: var(--amber-l); border-radius: 14px; padding: 20px 28px; align-self: flex-start; }
+  .later .card h3 { font-size: 30px; }
+  .later .card p { font-size: 23px; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1. Sarlavha -->
+<div class="frame"><section class="slide cover">
+  <div>
+    <div class="kicker">F-2 jamoasi · NAVI · pilot 27–28.12.2026</div>
+    <h1>Dental: klinika qog'ozsiz ishlaydi</h1>
+    <p class="lead">Stomatologiya klinikasi uchun bitta tizim: qabul, tibbiy karta, kassa va hisobotlar. Registrator, shifokor, kassir va rahbar har biri o'z ekranida ishlaydi.</p>
+  </div>
+  <div class="meta"><span><b>4</b> rol</span><span><b>12</b> ekran</span><span><b>FDI</b> tish formulasi</span><span><b>Telegram</b> eslatma</span></div>
+  <div class="shot"><img src="rasmlar/01-registrator-taqvim.jpg" alt="Qabul taqvimi"></div>
+  <div class="num">01</div>
+</section></div>
+
+<!-- 2. Muammo -->
+<div class="frame"><section class="slide">
+  <div class="kicker">Muammo</div>
+  <h2>Bugun klinika qog'oz jurnal va Excel bilan ishlaydi</h2>
+  <div class="grid4">
+    <div class="card"><span class="tag">Qabul</span><h3>Daftardagi navbat</h3><p>Shifokor bandmi yoki bo'shmi, telefon qilib so'raladi. Ikki bemor bir vaqtga yozilib qoladi, kelmagan bemor hech qayerda qayd etilmaydi.</p></div>
+    <div class="card"><span class="tag">Tibbiy karta</span><h3>Qog'oz karta</h3><p>Qaysi tish davolangani va bemorning allergiyasi qog'ozda turadi. Kartani qidirib topish kerak, ba'zan topilmaydi.</p></div>
+    <div class="card"><span class="tag">Kassa</span><h3>Qarz eslab qolinadi</h3><p>Qisman to'lov va qarz Excel'ga yoziladi yoki umuman yozilmaydi. Chek berilmaydi, bemor qancha to'laganini isbotlay olmaydi.</p></div>
+    <div class="card"><span class="tag">Rahbar</span><h3>Kun oxirida aniq raqam yo'q</h3><p>Kunlik tushum va shifokorlar ulushi qo'lda hisoblanadi. Rahbar klinikada nima bo'layotganini faqat so'rab biladi.</p></div>
+  </div>
+  <div class="brand"><span class="dot"></span>Dental · F-2</div><div class="num">02</div>
+</section></div>
+
+<!-- 3. Yechim -->
+<div class="frame"><section class="slide">
+  <div class="kicker">Yechim</div>
+  <h2>Bemorning klinikadagi butun yo'li bitta tizimda</h2>
+  <div class="flow">
+    <div class="step"><div class="who">Registrator</div><h3>Qabulga yozish</h3><p>Shifokor, kreslo va vaqt. Band vaqtga yozib bo'lmaydi.</p></div>
+    <div class="step"><div class="who">Registrator</div><h3>Keldi</h3><p>Bugungi navbat: kim kutmoqda, kim kechikmoqda.</p></div>
+    <div class="step"><div class="who">Shifokor</div><h3>Tashrif</h3><p>Tish formulasi, tashxis, bajarilgan xizmatlar va narxlar.</p></div>
+    <div class="step"><div class="who">Kassir</div><h3>To'lov</h3><p>Naqd, karta yoki o'tkazma. Qisman to'lov, qarz, chek.</p></div>
+    <div class="step"><div class="who">Rahbar</div><h3>Hisobot</h3><p>Tushum, shifokorlar ulushi, qarzdorlar, Excel.</p></div>
+  </div>
+  <div class="roles"><span class="pill">Har rol faqat o'z bo'limini ko'radi</span><span class="pill">Qabuldan oldin Telegram eslatma</span><span class="pill">Muhim amallar audit jurnalida</span></div>
+  <div class="brand"><span class="dot"></span>Dental · F-2</div><div class="num">03</div>
+</section></div>
+
+<!-- 4. Registrator: taqvim -->
+<div class="frame"><section class="slide">
+  <span class="role">Registrator</span>
+  <div class="split">
+    <div class="text">
+      <h2>Qabul taqvimi</h2>
+      <ul class="bul">
+        <li>Shifokorlar yonma-yon ustunlarda turadi <span>: bo'sh vaqt bir qarashda ko'rinadi</span></li>
+        <li>Ish vaqtidan tashqari soatlar kulrang <span>: u yerga yozib bo'lmaydi</span></li>
+        <li>Bir vaqtga ikki qabul yoki band kreslo <span>: tizim saqlamaydi</span></li>
+        <li>Holat rangda ko'rinadi: yozilgan, keldi, qabulda, yakunlandi</li>
+      </ul>
+    </div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/01-registrator-taqvim.jpg" alt="Qabul taqvimi"></div>
+  </div>
+  <div class="num">04</div>
+</section></div>
+
+<!-- 5. Registrator: navbat va yozish -->
+<div class="frame"><section class="slide">
+  <span class="role">Registrator</span>
+  <div class="split">
+    <div class="text">
+      <h2>Bugungi navbat</h2>
+      <ul class="bul">
+        <li>Bemor keldi deb bir tugma bilan belgilanadi</li>
+        <li>Kechikayotgan va kutayotgan bemorlar ajralib turadi</li>
+        <li>Navbatsiz kelgan bemor ham shu yerdan qo'shiladi</li>
+        <li>Qabulga yozish oynasi bitta: bemor, shifokor, kreslo, vaqt</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/02-registrator-navbat.jpg" alt="Bugungi navbat"></div>
+      <div class="win small" style="width:34%; bottom:-40px"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/03-registrator-qabulga-yozish.jpg" alt="Qabulga yozish"></div>
+    </div>
+  </div>
+  <div class="num">05</div>
+</section></div>
+
+<!-- 6. Shifokor: ish stoli -->
+<div class="frame"><section class="slide">
+  <span class="role">Shifokor</span>
+  <div class="split">
+    <div class="text">
+      <h2>Shifokor ish stoli</h2>
+      <ul class="bul">
+        <li>Faqat o'zining bugungi bemorlari</li>
+        <li>Kim kutmoqda, kim qabulda <span>: registrator belgilagach, shu yerda chiqadi</span></li>
+        <li>«Qabulni boshlash» bosilsa, tashrif ochiladi</li>
+        <li>Boshqa shifokorning tashrifini faqat ko'radi, o'zgartira olmaydi</li>
+      </ul>
+    </div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/04-shifokor-bugun.jpg" alt="Shifokor ish stoli"></div>
+  </div>
+  <div class="num">06</div>
+</section></div>
+
+<!-- 7. Shifokor: tashrif -->
+<div class="frame"><section class="slide">
+  <span class="role">Shifokor</span>
+  <div class="split">
+    <div class="text">
+      <h2>Tashrif va tish formulasi</h2>
+      <ul class="bul">
+        <li>FDI tish formulasi <span>: doimiy va sut tishlar, 9 holat rang va kod bilan</span></li>
+        <li>Tashxissiz tashrif yakunlanmaydi</li>
+        <li>Xizmat tish raqami bilan qo'shiladi, narx preyskurantdan olinadi</li>
+        <li>Planshetda tugmalar barmoq bilan bosishga mos kattalikda</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/05-shifokor-tashrif.jpg" alt="Tashrif"></div>
+      <div class="win small" style="width:40%"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/06-shifokor-tashrif-planshet.jpg" alt="Tashrif planshetda"></div>
+    </div>
+  </div>
+  <div class="num">07</div>
+</section></div>
+
+<!-- 8. Kassir -->
+<div class="frame"><section class="slide">
+  <span class="role">Kassir</span>
+  <div class="split">
+    <div class="text">
+      <h2>Kassa</h2>
+      <ul class="bul">
+        <li>Yakunlangan tashrif summasi kassaga o'zi tushadi</li>
+        <li>Naqd, karta yoki o'tkazma; qisman to'lov <span>: qolgani qarz bo'lib turadi</span></li>
+        <li>Qarzdan ortiq summani tizim qabul qilmaydi</li>
+        <li>80 mm chek, to'lovlar jurnali, qaytarish faqat rahbar ruxsati bilan</li>
+      </ul>
+    </div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/08-kassa-tolov.jpg" alt="To'lov qabul qilish"></div>
+  </div>
+  <div class="num">08</div>
+</section></div>
+
+<!-- 9. Rahbar -->
+<div class="frame"><section class="slide">
+  <span class="role">Rahbar</span>
+  <div class="split">
+    <div class="text">
+      <h2>Bosh sahifa va hisobotlar</h2>
+      <ul class="bul">
+        <li>Bugungi sof tushum, usullar bo'yicha <span>: naqd, karta, o'tkazma</span></li>
+        <li>Umumiy qarz va bugungi qabullar holati</li>
+        <li>30 kunlik tushum grafigi, shifokorlar ulushi</li>
+        <li>Har hisobot Excel'ga yuklanadi</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <div class="win"><div class="bar"><i></i><i></i><i></i></div><img src="rasmlar/09-rahbar-bosh-sahifa.jpg" alt="Bosh sahifa"></div>
+    </div>
+  </div>
+  <div class="num">09</div>
+</section></div>
+
+<!-- 10. Ishonch -->
+<div class="frame"><section class="slide">
+  <div class="kicker">Ishonchlilik</div>
+  <h2>Bemor ma'lumoti tibbiy sir, tizim shunga qarab qurilgan</h2>
+  <div class="grid3">
+    <div class="card"><h3>Rollar</h3><p>Kassir tish formulasi va tashrifni, registrator tushum va hisobotni ko'rmaydi. Ruxsat server tomonda tekshiriladi.</p></div>
+    <div class="card"><h3>Audit jurnali</h3><p>Kim qachon nima qilgani yoziladi: kirish, to'lov, chegirma, qaytarish, bemor kartasi, fayl ochish.</p></div>
+    <div class="card"><h3>Kunlik backup</h3><p>Har kuni 03:00 da va har yangilanishdan oldin olinadi. Natija mas'ulga Telegram'da keladi.</p></div>
+    <div class="card"><h3>Parollar</h3><p>Vaqtinchalik parol birinchi kirishda almashtiriladi. Ketma-ket noto'g'ri urinishlar vaqtincha to'xtatiladi.</p></div>
+    <div class="card"><h3>HTTPS</h3><p>Ulanish shifrlangan, xavfsizlik sarlavhalari yoqilgan.</p></div>
+    <div class="card"><h3>Tekshirilgan yangilanish</h3><p>Klinikaga faqat sinov serverida ishlab turgan versiya chiqadi, mas'ul tasdig'i bilan.</p></div>
+  </div>
+  <div class="brand"><span class="dot"></span>Dental · F-2</div><div class="num">10</div>
+</section></div>
+
+<!-- 11. Natija -->
+<div class="frame"><section class="slide">
+  <div class="kicker">Natija · pilot 27–28.12.2026</div>
+  <h2>Klinikada ikki kunlik pilot</h2>
+  <div class="grid3">
+    <div class="card ph"><div class="big">—</div><h3>Qabullar</h3><p>tizimga yozilgan qabullar soni</p></div>
+    <div class="card ph"><div class="big">—</div><h3>Tashriflar</h3><p>yakunlangan tashriflar va to'lovlar</p></div>
+    <div class="card ph"><div class="big">—</div><h3>Xodimlar fikri</h3><p>registrator, shifokor, kassir, rahbar</p></div>
+  </div>
+  <div class="note">Raqamlar pilotdan keyin Ilyosdan olinadi (28.12 dan keyin). Bu slayd shungacha bo'sh turadi.</div>
+  <div class="brand"><span class="dot"></span>Dental · F-2</div><div class="num">11</div>
+</section></div>
+
+<!-- 12. Keyingi versiya -->
+<div class="frame"><section class="slide later">
+  <div class="kicker">Keyingi versiya</div>
+  <h2>Pilotdan keyin nima qilinadi</h2>
+  <div class="grid3">
+    <div class="card"><h3>Ombor va materiallar</h3><p>Plomba, implant va sarf materiallari hisobi, tashrifga bog'lab.</p></div>
+    <div class="card"><h3>Laboratoriya buyurtmalari</h3><p>Toj va protez buyurtmasi, tayyor bo'lish muddati.</p></div>
+    <div class="card"><h3>Onlayn to'lov va avans</h3><p>Click / Payme orqali to'lov, implant va breket uchun oldindan to'lov.</p></div>
+    <div class="card"><h3>Bemor uchun ilova</h3><p>Qabulga o'zi yozilishi, tashriflar tarixi, qarz.</p></div>
+    <div class="card"><h3>Bir nechta filial</h3><p>Bitta rahbar paneli, filiallar bo'yicha hisobot.</p></div>
+    <div class="card"><h3>Planshet sayqali</h3><p>UI review'da topilgan 1024 px farqlari (#93–#97) T-57 va T-59 da tuzatiladi.</p></div>
+  </div>
+  <div class="brand"><span class="dot"></span>Dental · F-2</div><div class="num">12</div>
+</section></div>
+
+</div>
+<script>
+  // Ekranda: slaydlarni oyna eniga sig'diradi. Chop etishda (PDF) asl 1920×1080 qoladi.
+  function fit() {
+    const w = Math.min(window.innerWidth - 32, 1920), k = w / 1920;
+    document.querySelectorAll('.frame').forEach(f => { f.style.width = w + 'px'; f.style.height = 1080 * k + 'px'; });
+    document.querySelectorAll('.slide').forEach(s => { s.style.transform = 'scale(' + k + ')'; });
+  }
+  if (!matchMedia('print').matches) { addEventListener('resize', fit); fit(); }
+</script>
+</body>
+</html>
