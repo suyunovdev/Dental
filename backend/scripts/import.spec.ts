@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import ExcelJS from 'exceljs';
 import {
   capitalizeName,
+  cleanSpace,
   parseCliArgs,
   runImport,
   type ImportPrismaClient,
@@ -225,5 +227,56 @@ describe('T-61 import skripti', () => {
     expect(res.credentials[0].tempPassword.length).toBeGreaterThanOrEqual(8);
     expect(prisma.users.find((u) => u.username === 'dr_jasur')?.mustChangePassword).toBe(true);
     expect(Role.DOCTOR).toBe('DOCTOR');
+  });
+
+  it('xlsx: haqiqiy Excel faylini dry-run va import rejimida o\'qiydi (richText va raqamli telefon bilan)', async () => {
+    expect(cleanSpace({ richText: [{ text: '  Aliyev ' }, { text: 'Jasur ' }] })).toBe('Aliyev Jasur');
+
+    const xlsxPath = join(dir, 'patients.xlsx');
+    const errorsPath = join(dir, 'xlsx-errors.csv');
+    const wb = new ExcelJS.Workbook();
+    const sheet = wb.addWorksheet('Bemorlar');
+    sheet.addRow(['ism', 'familiya', 'telefon', 'jins']);
+    sheet.addRow([{ richText: [{ text: 'malika' }] }, 'karimova', 901234567, 'AYOL']);
+    sheet.addRow(['', 'familiya', '901112233', 'ERKAK']);
+    await wb.xlsx.writeFile(xlsxPath);
+
+    const prisma = createMemoryPrisma();
+    const dry = await runImport({
+      type: 'patients',
+      filePath: xlsxPath,
+      dryRun: true,
+      errorsFile: errorsPath,
+      prisma,
+    });
+
+    expect(dry.totalRows).toBe(2);
+    expect(dry.newCount).toBe(1);
+    expect(dry.errorCount).toBe(1);
+    expect(prisma.patients).toHaveLength(0);
+
+    const real = await runImport({
+      type: 'patients',
+      filePath: xlsxPath,
+      dryRun: false,
+      errorsFile: errorsPath,
+      prisma,
+    });
+    expect(real.newCount).toBe(1);
+    expect(prisma.patients[0]).toMatchObject({
+      firstName: 'Malika',
+      lastName: 'Karimova',
+      phone: '+998901234567',
+    });
+
+    const rerun = await runImport({
+      type: 'patients',
+      filePath: xlsxPath,
+      dryRun: false,
+      errorsFile: errorsPath,
+      prisma,
+    });
+    expect(rerun.newCount).toBe(0);
+    expect(rerun.existingCount).toBe(1);
   });
 });
