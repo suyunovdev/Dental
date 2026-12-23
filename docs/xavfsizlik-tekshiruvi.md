@@ -50,19 +50,20 @@
 | `dangerouslySetInnerHTML` va `localStorage` da token yo'q | ✅ | `frontend/src/` bo'yicha tekshirildi (0 ta topildi) |
 | Repoda `.env`, parol yoki kalit yo'q (faqat `.env.example`) | ✅ | `git ls-files` tekshirildi: faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` |
 
-## 6. `npm audit --omit=dev` natijasi (2026-12-21 da qayta tekshirildi)
+## 6. `npm audit --omit=dev` natijasi (2026-12-22 da qayta tekshirildi)
 
 **Birinchi tekshiruv (2026-12-04):** 6 ta zaiflik (barchasi tranzitiv bog'liqliklarda), 1 ta critical — `cross-spawn`.
 
-**Tuzatish (T-58, PR #53):** `backend/` ichida `npm audit fix` (majburiy `--force` siz) ishga tushirildi — `cross-spawn` `7.0.6` → `7.1.2` ga yangilandi, **critical zaiflik qolmadi**.
+**Tuzatish (T-58, PR #53 & T-58-61-yakuniy):** `backend/` ichida `@nestjs/mau` olib tashlandi, `@nestjs/cli` va `minimatch` yangilandi. `npm audit fix` ishga tushirildi.
 
-**Hozirgi holat (2026-12-21, `npm audit --omit=dev`):** 10 ta zaiflik — **0 critical**, 5 high, 5 moderate. Barchasi faqat tranzitiv bog'liqliklarda bo'lib, `npm audit fix --force` breaking-change versiyalarga tushiradi (`prisma@6.12.0` va `exceljs@1.7.0`):
+**Hozirgi holat (2026-12-22, `npm audit --omit=dev`):** 7 ta zaiflik (6 high, 1 moderate; maydonlar zanjiri bilan). Haqiqiy asosiy paketlar 4 ta bo'lib, barchasi tranzitiv va risk accepted qarori qilingan:
 
 | Paket | Daraja | Izoh va qabul qilingan qaror |
 | --- | :---: | --- |
-| `effect` (`<=3.22.0`, `@prisma/config` → `prisma@7.10.1` orqali) | high | ReDoS (`GHSA-7589-6fvf-x4pw`). Faqat Prisma CLI (`migrate`, `generate`) ichida ishlaydi, tashqi foydalanuvchi kiritgan regex bilan ishlatilmaydi. `--force` Prisma 7 ni `prisma@6.12.0` ga tushirib yuboradi (loyiha talabi: Prisma 7). **Qaror:** `prisma@7.10.1` saqlanadi (`risk accepted`). |
-| `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `exceljs@4.4.0` — npm'dagi eng so'nggi barqaror reliz (`4.4.1-prerelease.0` dan tashqari); `--force` `exceljs@1.7.0` ga tushiradi. Bizda `exceljs` ikki joyda ishlatiladi: (1) `reports/xlsx.ts` faqat fayl **yozadi**; (2) `scripts/import-lib.ts` (T-61) esa faqat admin/DevOps tomonidan CLI orqali berilgan ishonchli klinika `.xlsx` faylini xotirada o'qiydi (HTTP upload ochilmagan va ZIP arxivini diskka ochmaydi). **Qaror:** `exceljs@4.4.0` saqlanadi (`risk accepted`). |
-| `glob` (`<=14.0.5`), `archiver`, `zip-stream`, `uuid` (`<11.1.1`) (`exceljs@4.4.0` orqali) | moderate | `exceljs` ichidagi tranzitiv paketlar; ilovada UUID uchun `node:crypto` `randomUUID()` ishlatiladi. **Qaror:** Dependabot orqali kuzatib boriladi, upstream reliz chiqqanda yangilanadi. |
+| `effect` (`<=3.22.0`, `@prisma/config` → `prisma@7.10.1` orqali) | high | ReDoS (`GHSA-7589-6fvf-x4pw`). Faqat Prisma CLI config'ini o'qishda ishlaydi, tashqi kiritilgan regex bilan ishlamaydi. `--force` Prisma 7 ni `prisma@6.19.3` ga tushiradi (loyiha talabi: Prisma 7). **Qaror:** `prisma@7.10.1` saqlanadi (`risk accepted`). |
+| `mysql2` (`<=3.24.6`, `prisma@7.10.1` orqali) | high | SQL injection (`GHSA-f763-mv98-7rv9`). Prisma CLI ichida mavjud, bizning loyiha faqat PostgreSQL (`pg` adapter) ishlatadi. **Qaror:** `risk accepted`. |
+| `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `exceljs` stream reader'ida joylashgan, biz loyihada faqat `xlsx.readFile` (JSZip) ishlatamiz. HTTP upload ochilmagan. **Qaror:** `exceljs@4.4.0` saqlanadi (`risk accepted`). |
+| `uuid` (`<11.1.1`, `exceljs@4.4.0` orqali) | moderate | Buffer bounds check (`GHSA-w5hq-g745-h8pq`). Zaiflik v3/v5/v6 da, `exceljs` esa faqat v4 ni ishlatadi. **Qaror:** `risk accepted`. |
 
 ## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-21)
 
