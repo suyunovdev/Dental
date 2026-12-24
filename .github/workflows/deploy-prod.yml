@@ -50,7 +50,7 @@ jobs:
               echo "Production sog'lom, version=$DEPLOY_SHA"
               exit 0
             fi
-            echo "Waiting for production health check... ($i/30) javob: ${BODY:-yo'q}"
+            echo "Waiting for production health check... ($i/30) javob: ${BODY:-javob kelmadi}"
             sleep 10
           done
 
