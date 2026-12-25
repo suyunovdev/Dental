@@ -1,0 +1,214 @@
+# Klinika ma'lumotlarini import qilish runbook'i (T-61)
+
+> **Asosiy qoida (TZ, T-61, 7-band):** Klinikaning **haqiqiy** bemor ma'lumotlari **faqat production serverda** bo'ladi. Noutbukda, staging'da, Git repoda yoki chatda haqiqiy fayl **umuman bo'lmaydi** (`--dry-run` uchun ham).
+
+Aloqador hujjatlar:
+- Skript: [`backend/scripts/import.ts`](../../backend/scripts/import.ts) va [`backend/scripts/import-lib.ts`](../../backend/scripts/import-lib.ts) (`COLUMN_MAP`)
+- Soxta namuna fayllar: [`backend/scripts/samples/`](../../backend/scripts/samples/)
+- Staging muhiti: [`runbook.md`](runbook.md)
+- Production muhiti: [`production-runbook.md`](production-runbook.md)
+
+---
+
+## 0. Skript imkoniyatlari va Docker tayyorligi
+
+`backend/Dockerfile` runtime qismiga `scripts/import.ts`, `scripts/import-lib.ts`, `src/common/password.ts` va `src/common/phone.ts` nusxalanadi, shuning uchun `docker compose exec backend npm run import -- ...` konteyner ichida to'g'ridan-to'g'ri ishlaydi.
+
+Qo'llab-quvvatlanadigan parametrlar:
+```text
+npm run import -- --type=services|staff|patients --file=<yo'l> [--dry-run] [--errors-file=<yo'l>]
+```
+- Fayl turlari: `.xlsx` (birinchi varaq, `richText` va raqamli telefon qo'llab-quvvatlanadi) va `.csv` (UTF-8).
+- **Dublikat qoidalari (idempotent):**
+  - `services`: `toifa + nom` (toifa yo'q bo'lsa yaratiladi; kod unikalligi tekshiriladi).
+  - `staff`: `username` (kichik harfda; `mustChangePassword = true`, vaqtinchalik parol **faqat bir marta stdout'ga chiqadi**).
+  - `patients`: `normallashtirilgan telefon (+998...) + ism + familiya`.
+- **Import tartibi:** `1) services` → `2) staff` → `3) patients`.
+- Xato qatorlar `--errors-file` ga yoziladi (standart: `import-errors.csv`, serverda vaqtinchalik papkada).
+
+---
+
+## 1. Staging'da soxta namuna bilan tekshirish
+
+Repodagi 100% soxta namuna fayllar (`backend/scripts/samples/`) ishlatiladi. Har bir faylda **1 tadan ataylab xato qator** bor — bu `--errors-file` ishlashini ham tasdiqlaydi.
+
+| Fayl | Jami qator | Yaroqli | Xato | Kutilgan 1-import | Kutilgan 2-import (dublikat yo'q) |
+| --- | :---: | :---: | :---: | --- | --- |
+| `services-sample.csv` | 4 | 3 | 1 | `yangi=3, mavjud=0, xato=1` | `yangi=0, mavjud=3, xato=1` |
+| `staff-sample.csv` | 3 | 2 | 1 | `yangi=2, mavjud=0, xato=1` | `yangi=0, mavjud=2, xato=1` |
+| `patients-sample.csv` | 3 | 2 | 1 | `yangi=2, mavjud=0, xato=1` | `yangi=0, mavjud=2, xato=1` |
+
+### Buyruqlar (staging serverda)
+
+Staging compose buyrug'i ([`runbook.md`](runbook.md) bo'yicha):
+
+```bash
+COMPOSE="docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2"
+
+# 1. Soxta namuna fayllarni konteynerga nusxalash
+$COMPOSE exec -T backend mkdir -p /tmp/f2-sample
+docker cp /opt/f2/backend/scripts/samples/. f2-staging-backend-1:/tmp/f2-sample/
+
+# 2. Har bir tur uchun: --dry-run → haqiqiy import → qayta import (idempotentlik)
+for t in services staff patients; do
+  echo "=== $t: DRY-RUN ==="
+  $COMPOSE exec -T backend npm run import -- \
+    --type=$t \
+    --file=/tmp/f2-sample/${t}-sample.csv \
+    --dry-run \
+    --errors-file=/tmp/f2-sample/${t}-errors.csv
+
+  echo "=== $t: IMPORT ==="
+  $COMPOSE exec -T backend npm run import -- \
+    --type=$t \
+    --file=/tmp/f2-sample/${t}-sample.csv \
+    --errors-file=/tmp/f2-sample/${t}-errors.csv
+
+  echo "=== $t: RE-IMPORT (dublikat chiqmasligi kerak) ==="
+  $COMPOSE exec -T backend npm run import -- \
+    --type=$t \
+    --file=/tmp/f2-sample/${t}-sample.csv \
+    --errors-file=/tmp/f2-sample/${t}-errors.csv
+done
+
+# 3. Vaqtinchalik xato fayllarni tekshirib o'chirish
+$COMPOSE exec -T backend cat /tmp/f2-sample/patients-errors.csv
+$COMPOSE exec -T backend rm -rf /tmp/f2-sample
+```
+
+### Staging natijalari jurnali
+
+- **Lokal unit tekshiruv (`backend/scripts/import.spec.ts`, 2026-12-23):** ✅ `services`, `staff`, `patients` namuna fayllarining uchalasida ham `--dry-run`, 1-import va 2-import kutilgan natijani berdi (dublikat = 0, har birida 1 ta xato qator rad etildi).
+- **Staging VPS tekshiruvi:** SSH kirish kerak — serverda yuqoridagi buyruqlar bajarilgach quyidagi jadval to'ldiriladi.
+
+| Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Kim |
+| --- | --- | :---: | :---: | :---: | --- |
+| _to'ldiriladi_ | `services` | | | | |
+| _to'ldiriladi_ | `staff` | | | | |
+| _to'ldiriladi_ | `patients` | | | | |
+
+---
+
+## 2. Production'da haqiqiy import (ustoz bajaradi)
+
+> Haqiqiy `.xlsx`/`.csv` fayl **faqat** shu ketma-ketlik bilan production serverga yuklanadi va importdan keyin darhol o'chiriladi. Faylni `/opt/f2/` repo papkasi ichiga qo'ymang.
+
+### 2.1 Tayyorgarlik va backup (majburiy)
+
+```bash
+# Production serverda (yangi backup olinadi — xato bo'lsa qaytarish uchun)
+bash /opt/f2/deploy/prod/backup.sh
+tail -n 20 /opt/f2/logs/backup.log
+
+# Vaqtinchalik yopiq papka (faqat egasiga o'qish/yozish)
+install -d -m 700 /tmp/f2-import
+```
+
+### 2.2 Fayllarni xavfsiz yuklash (`scp`)
+
+Ustozning kompyuteridan (terminalda, `/tmp/f2-import/` ga):
+
+```bash
+scp services.xlsx staff.xlsx patients.xlsx <user>@<prod-server>:/tmp/f2-import/
+```
+
+Serverda ruxsatlarni yopib, konteynerga nusxalash:
+
+```bash
+chmod 600 /tmp/f2-import/*
+cd /opt/f2
+COMPOSE="docker compose --env-file /opt/f2/.env -f docker-compose.prod.yml"
+CONTAINER=$($COMPOSE ps -q backend)
+
+$COMPOSE exec -T backend sh -c "mkdir -p /tmp/f2-import && chmod 700 /tmp/f2-import"
+for f in /tmp/f2-import/*.xlsx /tmp/f2-import/*.csv; do
+  [ -f "$f" ] && docker cp "$f" "$CONTAINER:/tmp/f2-import/$(basename "$f")"
+done
+```
+
+### 2.3 Ustun nomlarini tekshirish (kerak bo'lsa)
+
+Agar klinika fayli ustun nomlari [`import-lib.ts`](../../backend/scripts/import-lib.ts) dagi `COLUMN_MAP` dan farq qilsa, avval `COLUMN_MAP` PR orqali yangilanadi va production deploy qilinadi.
+
+Asosiy kutilgan nomlar:
+- **`services`:** `categoryName`/`toifa`, `name`/`nomi`/`xizmat`, `price`/`narx`/`narxi`, `durationMin`/`davomiylik`/`daqiqa`, `code`/`kod`
+- **`staff`:** `fullName`/`fio`/`ism`, `username`/`login`, `roles`/`role`/`rol`, `phone`/`telefon`, `specialty`/`mutaxassislik`, `color`/`rang`, `sharePercent`/`ulush`
+- **`patients`:** `firstName`/`ism`, `lastName`/`familiya`, `middleName`/`otasiningIsmi`/`sharif`, `phone`/`telefon`, `phone2`/`telefon2`, `birthDate`/`tugilganSana`, `gender`/`jins`, `address`/`manzil`, `allergies`/`allergiya`, `note`/`izoh`
+
+### 2.4 Quruq sinov (`--dry-run`) — hech narsa bazaga yozilmaydi
+
+```bash
+$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services.csv
+$COMPOSE exec -T backend npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff.csv
+$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients.csv
+```
+
+Agar xato qatorlar chiqsa, sabablarni ko'rish (ekranga bemor ma'lumotlari chiqishi mumkin — **chatga tashlamang**):
+
+```bash
+$COMPOSE exec -T backend ls -la /tmp/f2-import/
+$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-services.csv 2>/dev/null || true
+$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-staff.csv    2>/dev/null || true
+$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-patients.csv 2>/dev/null || true
+```
+
+Natijalar ma'qul bo'lgandagina 2.5-bosqichga o'tiladi.
+
+### 2.5 Haqiqiy import (qat'iy tartibda)
+
+```bash
+# 1) Xizmatlar va toifalar
+$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --errors-file=/tmp/f2-import/errors-services.csv
+
+# 2) Xodimlar (diqqat: vaqtinchalik parollar FAQAT SHU YERDA 1 marta chiqadi — xavfsiz joyga saqlang, chatga yozmang)
+$COMPOSE exec -T backend npm run import -- --type=staff --file=/tmp/f2-import/staff.xlsx --errors-file=/tmp/f2-import/errors-staff.csv
+
+# 3) Bemorlar
+$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --errors-file=/tmp/f2-import/errors-patients.csv
+```
+
+> **Xodim parollari:** Har yangi xodimda `mustChangePassword = true` bo'ladi. Birinchi kirishda tizim parolni almashtirishni majburiy qiladi.
+
+### 2.6 Tekshirish (sonlar va idempotentlik)
+
+```bash
+# Bazadagi umumiy sonlar
+$COMPOSE exec -T db psql -U f2 -d dental -c \
+  'SELECT (SELECT count(*) FROM "ServiceCategory") AS categories,
+          (SELECT count(*) FROM "Service") AS services,
+          (SELECT count(*) FROM "User") AS users,
+          (SELECT count(*) FROM "Patient") AS patients;'
+
+# Dublikat yaratmasligini tekshirish (qayta --dry-run da hamma tur uchun yangi=0 chiqishi kerak)
+$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services-recheck.csv
+$COMPOSE exec -T backend npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff-recheck.csv
+$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients-recheck.csv
+```
+
+### 2.7 Fayllarni butunlay o'chirish (majburiy!)
+
+Import va rad etilgan qatorlar ro'yxati ko'rib chiqilgach, **konteynerdan ham, host serverdan ham** barcha fayllar o'chiriladi:
+
+```bash
+# Konteyner ichidan o'chirish
+$COMPOSE exec -T backend rm -rf /tmp/f2-import
+$COMPOSE exec -T backend ls /tmp/f2-import 2>&1 || true   # "No such file or directory" chiqishi kerak
+
+# Host serverdan xavfsiz o'chirish
+command -v shred >/dev/null && find /tmp/f2-import -type f -exec shred -u {} \; || true
+rm -rf /tmp/f2-import
+ls /tmp/f2-import 2>&1 || true   # "No such file or directory" chiqishi kerak
+```
+
+Shuningdek, ustozning o'z kompyuteridan va `/opt/f2` ichida tasodifan nusxa qolmaganini tekshirish (`git status`).
+
+---
+
+## 3. Qabul mezonlari (T-61)
+
+- [ ] Staging'da soxta namuna bilan `--dry-run` → import → qayta import (dublikat = 0) bajarildi va 1-bo'lim jadvali to'ldirildi
+- [ ] Production'da importdan oldin backup olindi
+- [ ] Production'da haqiqiy fayl bilan `--dry-run` → import → qayta tekshiruv (`yangi=0`) bajarildi
+- [ ] Vaqtinchalik xodim parollari xavfsiz tarqatildi (`mustChangePassword = true`)
+- [ ] Rad etilgan qatorlar sabablari klinika egasiga / Ilyosga yetkazildi
+- [ ] Haqiqiy fayl konteyner va host serverdan o'chirildi (va repoda yo'q)
