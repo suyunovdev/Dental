@@ -15,6 +15,8 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
+  EditOutlined,
+  EyeOutlined,
   FolderOutlined,
   InboxOutlined,
   MedicineBoxOutlined,
@@ -243,6 +245,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       title: 'Manzil',
       dataIndex: 'address',
       key: 'address',
+      responsive: ['xl'], // 1024 px da yashiriladi (T-53 #95)
       ellipsis: true,
       render: (address: string | null) => (
         <Text type="secondary" ellipsis>
@@ -253,47 +256,73 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
     {
       title: 'Amallar',
       key: 'actions',
-      width: 220,
+      width: isTablet ? 160 : 220,
       align: 'right',
       render: (_, record: Patient) => (
-        <Space onClick={(e) => e.stopPropagation()}>
-          <Button size={actionSize} type="link" onClick={() => handleRowClick(record)}>
-            Ochish
-          </Button>
+        <Space size={isTablet ? 0 : 4} onClick={(e) => e.stopPropagation()}>
+          <Tooltip title="Bemor kartasini ochish">
+            <Button
+              size={actionSize}
+              type="link"
+              icon={<EyeOutlined />}
+              aria-label="Ochish"
+              onClick={() => handleRowClick(record)}
+            >
+              {isTablet ? null : 'Ochish'}
+            </Button>
+          </Tooltip>
 
           {canEditPatient && (
-            <Button size={actionSize} type="text" onClick={(e) => handleEdit(record, e)}>
-              Tahrirlash
-            </Button>
+            <Tooltip title="Tahrirlash">
+              <Button
+                size={actionSize}
+                type="text"
+                icon={<EditOutlined />}
+                aria-label="Tahrirlash"
+                onClick={(e) => handleEdit(record, e)}
+              >
+                {isTablet ? null : 'Tahrirlash'}
+              </Button>
+            </Tooltip>
           )}
 
           {isAdmin &&
             (record.isArchived ? (
-              <ConfirmButton
-                title="Bemor arxivdan chiqarilsinmi?"
-                description={`${record.fullName} faol bemorlar ro'yxatiga qaytariladi.`}
-                okText="Arxivdan chiqarish"
-                danger={false}
-                size={actionSize}
-                type="text"
-                icon={<FolderOutlined />}
-                onConfirm={() => handleUnarchive(record)}
-              >
-                Tiklash
-              </ConfirmButton>
+              <Tooltip title="Arxivdan chiqarish">
+                <span>
+                  <ConfirmButton
+                    title="Bemor arxivdan chiqarilsinmi?"
+                    description={`${record.fullName} faol bemorlar ro'yxatiga qaytariladi.`}
+                    okText="Arxivdan chiqarish"
+                    danger={false}
+                    size={actionSize}
+                    type="text"
+                    icon={<FolderOutlined />}
+                    aria-label="Arxivdan chiqarish"
+                    onConfirm={() => handleUnarchive(record)}
+                  >
+                    {isTablet ? null : 'Tiklash'}
+                  </ConfirmButton>
+                </span>
+              </Tooltip>
             ) : (
-              <ConfirmButton
-                title="Bemor arxivlansinmi?"
-                description={`${record.fullName} asosiy qidiruvdan yashiriladi.`}
-                okText="Arxivlash"
-                danger
-                size={actionSize}
-                type="text"
-                icon={<InboxOutlined />}
-                onConfirm={() => handleArchive(record)}
-              >
-                Arxiv
-              </ConfirmButton>
+              <Tooltip title="Arxivlash">
+                <span>
+                  <ConfirmButton
+                    title="Bemor arxivlansinmi?"
+                    description={`${record.fullName} asosiy qidiruvdan yashiriladi.`}
+                    okText="Arxivlash"
+                    danger
+                    size={actionSize}
+                    type="text"
+                    icon={<InboxOutlined />}
+                    aria-label="Arxivlash"
+                    onConfirm={() => handleArchive(record)}
+                  >
+                    {isTablet ? null : 'Arxiv'}
+                  </ConfirmButton>
+                </span>
+              </Tooltip>
             ))}
         </Space>
       ),
