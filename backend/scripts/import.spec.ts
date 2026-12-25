@@ -279,4 +279,28 @@ describe('T-61 import skripti', () => {
     expect(rerun.newCount).toBe(0);
     expect(rerun.existingCount).toBe(1);
   });
+
+  it('samples: soxta namuna CSV fayllari dry-run, import va qayta importda to\'g\'ri ishlaydi', async () => {
+    const samplesDir = join(process.cwd(), 'scripts', 'samples');
+    const prisma = createMemoryPrisma();
+    const cases = [
+      { type: 'services' as const, file: 'services-sample.csv', total: 4, valid: 3, errors: 1 },
+      { type: 'staff' as const, file: 'staff-sample.csv', total: 3, valid: 2, errors: 1 },
+      { type: 'patients' as const, file: 'patients-sample.csv', total: 3, valid: 2, errors: 1 },
+    ];
+
+    for (const c of cases) {
+      const filePath = join(samplesDir, c.file);
+      const errPath = join(dir, `${c.type}-errors.csv`);
+
+      const dry = await runImport({ type: c.type, filePath, dryRun: true, errorsFile: errPath, prisma });
+      expect(dry).toMatchObject({ totalRows: c.total, newCount: c.valid, existingCount: 0, errorCount: c.errors });
+
+      const first = await runImport({ type: c.type, filePath, dryRun: false, errorsFile: errPath, prisma });
+      expect(first).toMatchObject({ totalRows: c.total, newCount: c.valid, existingCount: 0, errorCount: c.errors });
+
+      const rerun = await runImport({ type: c.type, filePath, dryRun: false, errorsFile: errPath, prisma });
+      expect(rerun).toMatchObject({ totalRows: c.total, newCount: 0, existingCount: c.valid, errorCount: c.errors });
+    }
+  });
 });
