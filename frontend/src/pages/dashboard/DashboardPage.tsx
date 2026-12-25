@@ -98,7 +98,7 @@ export default function DashboardPage() {
       ) : (
         <Flex vertical gap={16}>
           <Row gutter={[12, 12]}>
-            <Col xs={24} md={12} xl={8}>
+            <Col xs={24} md={12} lg={{ span: 12, order: 1 }} xl={{ span: 8, order: 1 }}>
               <Card
                 size="small"
                 style={{ ...KPI_CARD, background: '#0F766E', borderColor: '#0F766E' }}
@@ -134,7 +134,7 @@ export default function DashboardPage() {
               </Card>
             </Col>
             {/* T-73: xl'da 5 ulush — "Yakunlangan tashriflar" sarlavhasi bir qatorga sig'adi */}
-            <Col xs={12} md={6} xl={5}>
+            <Col xs={12} md={6} lg={{ span: 12, order: 3 }} xl={{ span: 5, order: 2 }}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yakunlangan tashriflar"
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                 />
               </Card>
             </Col>
-            <Col xs={12} md={6} xl={5}>
+            <Col xs={12} md={6} lg={{ span: 12, order: 4 }} xl={{ span: 5, order: 3 }}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Yangi bemorlar"
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                 />
               </Card>
             </Col>
-            <Col xs={24} md={12} xl={6}>
+            <Col xs={24} md={12} lg={{ span: 12, order: 2 }} xl={{ span: 6, order: 4 }}>
               <Card size="small" style={KPI_CARD}>
                 <Statistic
                   title="Umumiy qarz (hozir)"
