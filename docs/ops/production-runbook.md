@@ -179,7 +179,7 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 Barcha buyruqlar `/opt/f2/zyron` papkasida, **`f2deploy` foydalanuvchisi** nomidan bajariladi. Qulaylik uchun qisqartma:
 ```bash
 cd /opt/f2/zyron
-COMPOSE="docker compose -f docker-compose.prod.yml -p f2-zyron"   # konteynerlar nomi f2-zyron-... bo'lgani uchun -p f2-zyron
+COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.yml --project-directory /opt/f2/zyron"   # promote.sh dagi bilan bir xil; loyiha nomi compose.yml ichidagi «name: f2-zyron» dan olinadi, shuning uchun -p shart emas
 ```
 
 1. **Backup faylini tanlash** — eng oxirgi, ishonchli `daily` nusxa:
@@ -190,11 +190,16 @@ COMPOSE="docker compose -f docker-compose.prod.yml -p f2-zyron"   # konteynerlar
 
 2. **Hozirgi (buzilgan) holatning nusxasini olish** — keyin nima o'zgarganini solishtirish uchun:
    ```bash
-   docker exec f2-zyron-db-1 pg_dump -U f2 -d dental -Fc > /var/backups/f2-zyron/pre-restore_$(date +%Y%m%d_%H%M%S).dump
-   docker run --rm -v f2-zyron_uploads:/data/uploads -v /var/backups/f2-zyron:/backup postgres:17 \
-     tar -czf /backup/uploads_pre-restore_$(date +%Y%m%d_%H%M%S).tar.gz -C /data/uploads .
+   /opt/f2/zyron/backup.sh prerestore
+   ls -lh /var/backups/f2-zyron/ | grep pre
    ```
-   Baza butunlay ochilmasa `pg_dump` xato beradi — bu holda davom eting, uploads nusxasi baribir olinadi. (Volume nomi boshqacha bo'lsa: `docker volume ls | grep uploads`.)
+   `backup.sh prerestore` baza va uploads nusxasini **bir xil nom bilan** oladi, dump o'qilishini tekshiradi va bu fayllar 30 kunlik tozalash shabloniga (`*_pre*`) tushadi.
+   Baza umuman ochilmasa `backup.sh prerestore` XATO beradi — **faqat shu holatda** uploads'ni qo'lda arxivlaymiz va davom etamiz:
+   ```bash
+   docker run --rm -v f2-zyron_uploads:/data/uploads -v /var/backups/f2-zyron:/backup postgres:17 \
+     tar -czf /backup/uploads_pre_$(date +%Y%m%d_%H%M%S).tar.gz -C /data/uploads .
+   ```
+   (Volume nomi boshqacha bo'lsa: `docker volume ls | grep uploads`.)
 
 3. **Web va backend'ni to'xtatish** — baza bilan ishlayotgan hamma ulanish uziladi, yangi yozuv tushmaydi. **`db` konteyneri to'xtatilmaydi**:
    ```bash
@@ -202,11 +207,11 @@ COMPOSE="docker compose -f docker-compose.prod.yml -p f2-zyron"   # konteynerlar
    ```
    Tekshirish: `docker ps | grep f2-zyron` — faqat `f2-zyron-db-1` qolishi kerak.
 
-4. **Bazani tiklash** (`--clean` — eski jadvallarni o'chirib, dump'dagilarni qaytadan yaratadi; `--if-exists` — mavjud bo'lmagan jadvalda xato bermaydi):
+4. **Bazani tiklash** (`--clean` — eski jadvallarni o'chirib, dump'dagilarni qaytadan yaratadi; `--if-exists` — mavjud bo'lmagan jadvalda xato bermaydi; `--single-transaction` — hammasi bitta tranzaksiyada; `--exit-on-error` — birinchi xatoda to'xtaydi):
    ```bash
-   docker exec -i f2-zyron-db-1 pg_restore -U f2 -d dental --clean --if-exists < /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump
+   docker exec -i f2-zyron-db-1 pg_restore -U f2 -d dental --clean --if-exists --single-transaction --exit-on-error < /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump
    ```
-   `pg_restore` ba'zi ogohlantirishlarda ham 0 dan boshqa kod bilan chiqishi mumkin — shuning uchun 6-qadamdagi sonlar bilan tekshiriladi.
+   Tiklash **yo hammasi bilan o'tadi, yo hech narsa o'zgarmaydi** — baza yarim holatda qolmaydi. Buyruq xato bilan to'xtasa, davom etmang: baza avvalgi holicha qoladi, xato matnini saqlab, ustozga yuboring.
 
 5. **Uploads'ni joyiga qaytarish** — avval hozirgi fayllar tozalanadi, keyin arxiv ochiladi (arxiv ichida `./` — ya'ni `/data/uploads` ning o'zi):
    ```bash
@@ -223,12 +228,12 @@ COMPOSE="docker compose -f docker-compose.prod.yml -p f2-zyron"   # konteynerlar
    docker exec f2-zyron-backend-1 sh -c 'find /data/uploads -type f | wc -l'
    curl -fsS https://<domen>/api/health
    ```
-   - Backend ishga tushganda `prisma migrate deploy` qiladi — tiklangan bazada migratsiyalar jadvali ham qaytgani uchun yangi migratsiya qo'llanmaydi.
+   - Backend ishga tushganda `prisma migrate deploy` qiladi. Backup olingandan keyin yangi migratsiyali deploy bo'lgan bo'lsa, tiklangan baza o'sha migratsiyadan oldingi holatda bo'ladi va Prisma uni **qayta qo'llaydi**. Yangi migratsiya qo'llanmaydi deyish faqat backup'dan keyin migratsiyali deploy **bo'lmagan** holat uchun to'g'ri.
    - Sonlar 7.1 dagi jadvaldagi backup sonlariga mos kelishi kerak; health javobida `version` joriy SHA bo'lishi kerak.
    - Sayt brauzerda ochilib, bemorlar va rasm (uploads) ko'rinishi tekshiriladi.
 
-7. **Natijani yozish:** sana, qaysi backup faylidan tiklangan, necha daqiqa ketgani, sonlar, `pre-restore_*` nusxalari qayerda qolgani, kim bajargani — 7.1 dagi jadvalga yangi qator bo'lib yoziladi. Xato chiqsa — matn issue'ga (`bug` label).
-   Keraksiz bo'lib qolgan `pre-restore_*` fayllarni o'chirishdan oldin ustoz bilan kelishiladi.
+7. **Natijani yozish:** sana, qaysi backup faylidan tiklangan, necha daqiqa ketgani, sonlar, `*_pre_*` nusxalari qayerda qolgani, kim bajargani — 7.1 dagi jadvalga yangi qator bo'lib yoziladi. Xato chiqsa — matn issue'ga (`bug` label).
+   Keraksiz bo'lib qolgan `*_pre_*` fayllarni o'chirishdan oldin ustoz bilan kelishiladi (ular 30 kunlik tozalash shabloniga o'zi tushadi).
 
 ## 8. Monitoring
 
