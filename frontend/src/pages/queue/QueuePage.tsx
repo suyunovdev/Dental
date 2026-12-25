@@ -14,9 +14,10 @@ import {
   Skeleton,
   Space,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { CloseOutlined, PlusOutlined } from '@ant-design/icons';
 import { Link } from 'react-router';
 import dayjs, { CLINIC_TZ } from '@/lib/dayjs';
 import { getErrorMessage } from '@/api/client';
@@ -54,6 +55,14 @@ const COLUMNS: Column[] = [
 const LATE = { textColor: '#B91C1C', bgColor: '#FEF2F2', borderColor: '#FCA5A5' };
 
 const time = (iso: string) => dayjs(iso).tz(CLINIC_TZ).format('HH:mm');
+
+/** T-53 (#97): kechikishni o'qiladigan qilib yozadi — 45 -> "45 daq", 261 -> "4 soat 21 daq" */
+function lateLabel(min: number): string {
+  const hours = Math.floor(min / 60);
+  const rest = min % 60;
+  if (hours === 0) return `${min} daq`;
+  return rest ? `${hours} soat ${rest} daq` : `${hours} soat`;
+}
 
 /** /queue (T-33): bugungi navbat — bir bosishda status, 30 soniyada yangilanadi */
 export default function QueuePage() {
@@ -133,7 +142,7 @@ export default function QueuePage() {
           >
             {time(a.startAt)}–{time(a.endAt)}
           </Typography.Text>
-          {late && <Tag color="error">Kechikmoqda {lateMin} daq</Tag>}
+          {late && <Tag color="error">Kechikmoqda {lateLabel(lateMin)}</Tag>}
           {waitMin !== null && (
             <Tag color={waitMin >= 20 ? 'error' : 'warning'}>Kutmoqda {waitMin} daq</Tag>
           )}
@@ -148,10 +157,10 @@ export default function QueuePage() {
             <Typography.Text type="secondary">{formatPhone(a.patient.phone)}</Typography.Text>
           </div>
         </div>
-        <Space size={6} style={{ marginTop: 4 }} wrap>
+        <Flex wrap gap={6} align="center" style={{ marginTop: 4 }}>
           <Badge color={tone.line(a.doctor.color ?? '#0369A1')} text={a.doctor.fullName} />
-          {a.chair && <Typography.Text type="secondary">· {a.chair.name}</Typography.Text>}
-        </Space>
+          {a.chair && <Tag style={{ marginInlineEnd: 0 }}>{a.chair.name}</Tag>}
+        </Flex>
         {a.status === 'CANCELLED' && a.cancelReason && (
           <div>
             <Typography.Text type="secondary">Sabab: {a.cancelReason}</Typography.Text>
@@ -174,9 +183,15 @@ export default function QueuePage() {
             </Button>
           )}
           {(a.status === 'SCHEDULED' || a.status === 'ARRIVED') && (
-            <Button size={actionSize} danger onClick={() => setCancelFor(a)}>
-              Bekor
-            </Button>
+            <Tooltip title="Bekor qilish">
+              <Button
+                size={actionSize}
+                danger
+                icon={<CloseOutlined />}
+                aria-label="Bekor qilish"
+                onClick={() => setCancelFor(a)}
+              />
+            </Tooltip>
           )}
         </Flex>
       </Card>
