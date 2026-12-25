@@ -3,7 +3,8 @@
 - **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Yangilangan:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari; 3-bo'lim: production'ga birinchi deploy va kunlik backup yoqildi, tiklash sinovi hali qilinmagan; deploy run'ining «failure» sababi (#91) qo'shildi
+- **Yangilangan:** 25.12.2026 — pilot label [x], `pilot.yml` issue shabloni; T-60 runbook haqiqatga moslandi (tiklash sinovi, monitoring, 1/6/9-bo'limlar)
+- **Oldingi yangilanish:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari; 3-bo'lim: production'ga birinchi deploy va kunlik backup yoqildi, tiklash sinovi hali qilinmagan; deploy run'ining «failure» sababi (#91) qo'shildi
 - **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
 ## 1. Maqsad va sanalar
@@ -40,6 +41,7 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
   — Eslatma: o'sha kungi Deploy Production run'i GitHub'da «failure» bo'lib ko'rindi —
   xato serverdagi deploy yoki backup'da emas, oxirgi health tekshiruv qadamidagi bash tirnog'ida edi.
   #91 da tuzatildi. **#91 merge bo'lgach, keyingi deploy yashil o'tishi kerak** (shuni tekshirish kerak).
+  - [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — 25.12 holat: hali ishga tushmagan, keyingi deploy kutilmoqda
 - [x] GitHub'da `production` environment ochilgan: Deploy Production faqat `main`dan va ustoz tasdiqlagandan keyin ishga tushadi
   — 23.12.2026: ustoz tasdig'i bilan birinchi marta ishladi; deploy oldidan backup olindi
 - [x] T-60: kunlik backup cron ishlaydi (23.12.2026 dan yoqilgan, har kuni soat 03:00, Toshkent)
@@ -49,7 +51,8 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
 - [ ] Har bir xodimga akkaunt berilgan, vaqtinchalik parol **birinchi kirishda almashtiriladi**
 - [ ] Klinikada internet va kamida 2 ta planshet/kompyuter tayyor (1024×768 tekshirilgan)
 - [ ] Zaxira yo'l kelishilgan: qog'oz jurnal qanday yuritiladi (5-bo'lim)
-- [ ] GitHub'da `pilot` belgisi (label) yaratilgan va issue shabloni tayyor
+- [x] GitHub'da `pilot` belgisi (label) yaratilgan va issue shabloni tayyor
+  — 25.12.2026: `pilot` label bor; `.github/ISSUE_TEMPLATE/pilot.yml` qo'shildi — `labels: ["pilot"]`, vaqt va rol (plus qurilma, jiddiylik) maydonlari bilan. Issue shu shablon bilan ochiladi
 
 ## 4. Qamrov — har rol nima qilishi kerak
 
