@@ -45,9 +45,9 @@ Staging compose buyrug'i ([`runbook.md`](runbook.md) bo'yicha):
 ```bash
 COMPOSE="docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2"
 
-# 1. Soxta namuna fayllarni konteynerga nusxalash
+# 1. Soxta namuna fayllarni konteynerga nusxalash (repo /opt/f2/src da klon qilingan)
 $COMPOSE exec -T backend mkdir -p /tmp/f2-sample
-docker cp /opt/f2/backend/scripts/samples/. f2-staging-backend-1:/tmp/f2-sample/
+docker cp /opt/f2/src/backend/scripts/samples/. f2-staging-backend-1:/tmp/f2-sample/
 
 # 2. Har bir tur uchun: --dry-run → haqiqiy import → qayta import (idempotentlik)
 for t in services staff patients; do
@@ -91,14 +91,18 @@ $COMPOSE exec -T backend rm -rf /tmp/f2-sample
 
 ## 2. Production'da haqiqiy import (ustoz bajaradi)
 
-> Haqiqiy `.xlsx`/`.csv` fayl **faqat** shu ketma-ketlik bilan production serverga yuklanadi va importdan keyin darhol o'chiriladi. Faylni `/opt/f2/` repo papkasi ichiga qo'ymang.
+> **Majburiy shart (deploy):** Production'da import qilishdan oldin PR `#108` **Deploy Production** orqali klinikaga (`/opt/f2/zyron`) chiqarilgan bo'lishi shart — hozirgi prod image'da `scripts/` yo'q.
+>
+> **Eslatma:** `/opt/f2` — staging, klinika (production) esa **`/opt/f2/zyron`** da joylashgan. Haqiqiy `.xlsx`/`.csv` fayl **faqat** shu ketma-ketlik bilan production'ga yuklanadi va importdan keyin darhol o'chiriladi. Faylni `/opt/f2/`, `/opt/f2/src/` yoki `/opt/f2/zyron/` ichiga qo'ymang.
+
+**2-bo'limni ustoz o'zining admin foydalanuvchisi bilan bajaradi.** (`f2deploy` kalitlari faqat deploy skriptlarini ishga tushiradigan qilib cheklangan — ular orqali `scp` ishlamaydi.)
 
 ### 2.1 Tayyorgarlik va backup (majburiy)
 
 ```bash
-# Production serverda (yangi backup olinadi — xato bo'lsa qaytarish uchun)
-bash /opt/f2/deploy/prod/backup.sh
-tail -n 20 /opt/f2/logs/backup.log
+# Production serverda (admin foydalanuvchi bilan: avval backup olinadi)
+sudo -u f2deploy /opt/f2/zyron/backup.sh preimport
+tail -n 20 /opt/f2/logs/zyron-backup.log
 
 # Vaqtinchalik yopiq papka (faqat egasiga o'qish/yozish)
 install -d -m 700 /tmp/f2-import
@@ -106,18 +110,17 @@ install -d -m 700 /tmp/f2-import
 
 ### 2.2 Fayllarni xavfsiz yuklash (`scp`)
 
-Ustozning kompyuteridan (terminalda, `/tmp/f2-import/` ga):
+Ustozning kompyuteridan (admin foydalanuvchi bilan `/tmp/f2-import/` ga — `f2deploy` orqali `scp` ishlamaydi):
 
 ```bash
-scp services.xlsx staff.xlsx patients.xlsx <user>@<prod-server>:/tmp/f2-import/
+scp services.xlsx staff.xlsx patients.xlsx <admin-user>@<prod-server>:/tmp/f2-import/
 ```
 
-Serverda ruxsatlarni yopib, konteynerga nusxalash:
+Serverda (admin foydalanuvchi bilan) ruxsatlarni yopib, **klinika (`/opt/f2/zyron`)** backend konteyneriga nusxalash:
 
 ```bash
 chmod 600 /tmp/f2-import/*
-cd /opt/f2
-COMPOSE="docker compose --env-file /opt/f2/.env -f docker-compose.prod.yml"
+COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.yml --project-directory /opt/f2/zyron"
 CONTAINER=$($COMPOSE ps -q backend)
 
 $COMPOSE exec -T backend sh -c "mkdir -p /tmp/f2-import && chmod 700 /tmp/f2-import"
@@ -200,14 +203,15 @@ rm -rf /tmp/f2-import
 ls /tmp/f2-import 2>&1 || true   # "No such file or directory" chiqishi kerak
 ```
 
-Shuningdek, ustozning o'z kompyuteridan va `/opt/f2` ichida tasodifan nusxa qolmaganini tekshirish (`git status`).
+Shuningdek, ustozning o'z kompyuteridan hamda `/opt/f2/zyron` va `/opt/f2/src` ichida tasodifan nusxa qolmaganini tekshirish (`git status`).
 
 ---
 
 ## 3. Qabul mezonlari (T-61)
 
 - [ ] Staging'da soxta namuna bilan `--dry-run` → import → qayta import (dublikat = 0) bajarildi va 1-bo'lim jadvali to'ldirildi
-- [ ] Production'da importdan oldin backup olindi
+- [ ] PR `#108` `Deploy Production` orqali klinikaga (`/opt/f2/zyron`) chiqarilgan (prod image'da `scripts/` mavjud)
+- [ ] Production'da importdan oldin `sudo -u f2deploy /opt/f2/zyron/backup.sh preimport` bilan backup olindi
 - [ ] Production'da haqiqiy fayl bilan `--dry-run` → import → qayta tekshiruv (`yangi=0`) bajarildi
 - [ ] Vaqtinchalik xodim parollari xavfsiz tarqatildi (`mustChangePassword = true`)
 - [ ] Rad etilgan qatorlar sabablari klinika egasiga / Ilyosga yetkazildi
