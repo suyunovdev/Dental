@@ -79,13 +79,17 @@ docker exec -i "$CONTAINER" rm -rf /tmp/f2-sample
 ### Staging natijalari jurnali
 
 - **Lokal unit tekshiruv (`backend/scripts/import.spec.ts`, 2026-12-23):** ✅ `services`, `staff`, `patients` namuna fayllarining uchalasida ham `--dry-run`, 1-import va 2-import kutilgan natijani berdi (dublikat = 0, har birida 1 ta xato qator rad etildi).
-- **Staging VPS `--dry-run` (`version: 04082e4`, 2026-12-25):** ✅ Konteynerda `scripts/import.ts`, `import-lib.ts` va `src/common/{password,phone}.ts` mavjud. Har bir tur uchun `errors.csv` yozildi (1 ta rad etilgan qator), natijalar kutilgan qiymatlar bilan to'liq mos, oxirida `/tmp/f2-sample` konteynerdan o'chirildi. Haqiqiy import va qayta import staging'ga yozadi — ustoz ruxsatidan keyin o'tkaziladi.
+- **Staging VPS sinovi (`version: 04082e4`, 2026-12-25):** ✅ Soxta namuna fayllar bilan `--dry-run`, haqiqiy import va qayta import sinovlari muvaffaqiyatli o'tkazildi:
+  - **1-import:** `services` (yangi=3, xato=1), `staff` (yangi=2, xato=1), `patients` (yangi=2, xato=1). Har bir tur uchun `errors.csv` to'g'ri shakllandi.
+  - **2-import (idempotentlik testi):** `services` (yangi=0, mavjud=3, xato=1), `staff` (yangi=0, mavjud=2, xato=1), `patients` (yangi=0, mavjud=2, xato=1) — qayta importda birorta ham dublikat yozuv yaratilmadi.
+  - **Baza tekshiruvi:** `Service` (15 → 18), `User` (8 → 10), `Patient` (8 → 10). Yangi xodimlar (`sample_cashier_one`, `sample_dr_one`) uchun `mustChangePassword=true` o'rnatildi.
+  - **Xavfsizlik & tozalash:** Vaqtinchalik parollar hech qayerga saqlanmadi va loglarga tushmadi, `/tmp/f2-sample` papkasi konteynerdan to'liq o'chirildi.
 
 | Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Izoh |
 | --- | --- | :---: | :---: | :---: | --- |
-| 2026-12-25 | `services` | `3/0/1` (jami=4, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
-| 2026-12-25 | `staff` | `2/0/1` (jami=3, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
-| 2026-12-25 | `patients` | `2/0/1` (jami=3, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
+| 2026-12-25 | `services` | `3/0/1` (jami=4, `errors.csv`) | `3/0/1` (Service: 15→18) | `0/3/1` (dublikat yo'q) | Staging namuna test, 25.12 |
+| 2026-12-25 | `staff` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (User: 8→10) | `0/2/1` (dublikat yo'q) | Staging namuna test, `mustChangePassword=true` |
+| 2026-12-25 | `patients` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (Patient: 8→10) | `0/2/1` (dublikat yo'q) | Staging namuna test, 25.12 |
 
 ---
 
