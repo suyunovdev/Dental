@@ -170,6 +170,66 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | _to'ldiriladi_ | | | | | | | | | |
 
+### 7.2. Production'ni backup'dan haqiqiy tiklash (baza buzilganda)
+
+> **7.1 sinovdan farqi:** 7.1 — backup **o'qiladimi** degan sinov, production'ga tegmaydi. 7.2 — production bazasi buzilganda yoki ma'lumot yo'qolganda uni **haqiqatan** backup'dan tiklash. Bu amal **production'ni o'zgartiradi**, shuning uchun **faqat ustoz bajaradi**.
+> `promote.sh rollback` bazani tiklamaydi (5-bo'lim) — u faqat eski image'ga qaytaradi. Baza uchun shu 7.2 ishlatiladi.
+> **Ma'lumot yo'qoladi:** backup olingandan keyin (03:00) kiritilgan yozuvlar tiklashda yo'qoladi. Shuning uchun avval hozirgi holatning nusxasi olinadi (2-qadam).
+
+Barcha buyruqlar `/opt/f2/zyron` papkasida, **`f2deploy` foydalanuvchisi** nomidan bajariladi. Qulaylik uchun qisqartma:
+```bash
+cd /opt/f2/zyron
+COMPOSE="docker compose -f docker-compose.prod.yml -p f2-zyron"   # konteynerlar nomi f2-zyron-... bo'lgani uchun -p f2-zyron
+```
+
+1. **Backup faylini tanlash** — eng oxirgi, ishonchli `daily` nusxa:
+   ```bash
+   ls -lh /var/backups/f2-zyron/ | grep daily
+   ```
+   Kerak: `db_YYYYMMDD_030001_daily.dump` va **o'sha sanadagi** `uploads_YYYYMMDD_030001_daily.tar.gz`. Ikkisi bir xil sanada bo'lishi kerak.
+
+2. **Hozirgi (buzilgan) holatning nusxasini olish** — keyin nima o'zgarganini solishtirish uchun:
+   ```bash
+   docker exec f2-zyron-db-1 pg_dump -U f2 -d dental -Fc > /var/backups/f2-zyron/pre-restore_$(date +%Y%m%d_%H%M%S).dump
+   docker run --rm -v f2-zyron_uploads:/data/uploads -v /var/backups/f2-zyron:/backup postgres:17 \
+     tar -czf /backup/uploads_pre-restore_$(date +%Y%m%d_%H%M%S).tar.gz -C /data/uploads .
+   ```
+   Baza butunlay ochilmasa `pg_dump` xato beradi — bu holda davom eting, uploads nusxasi baribir olinadi. (Volume nomi boshqacha bo'lsa: `docker volume ls | grep uploads`.)
+
+3. **Web va backend'ni to'xtatish** — baza bilan ishlayotgan hamma ulanish uziladi, yangi yozuv tushmaydi. **`db` konteyneri to'xtatilmaydi**:
+   ```bash
+   $COMPOSE stop web backend
+   ```
+   Tekshirish: `docker ps | grep f2-zyron` — faqat `f2-zyron-db-1` qolishi kerak.
+
+4. **Bazani tiklash** (`--clean` — eski jadvallarni o'chirib, dump'dagilarni qaytadan yaratadi; `--if-exists` — mavjud bo'lmagan jadvalda xato bermaydi):
+   ```bash
+   docker exec -i f2-zyron-db-1 pg_restore -U f2 -d dental --clean --if-exists < /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump
+   ```
+   `pg_restore` ba'zi ogohlantirishlarda ham 0 dan boshqa kod bilan chiqishi mumkin — shuning uchun 6-qadamdagi sonlar bilan tekshiriladi.
+
+5. **Uploads'ni joyiga qaytarish** — avval hozirgi fayllar tozalanadi, keyin arxiv ochiladi (arxiv ichida `./` — ya'ni `/data/uploads` ning o'zi):
+   ```bash
+   docker run --rm -v f2-zyron_uploads:/data/uploads -v /var/backups/f2-zyron:/backup:ro postgres:17 \
+     sh -c 'rm -rf /data/uploads/* && tar -xzf /backup/uploads_YYYYMMDD_030001_daily.tar.gz -C /data/uploads'
+   ```
+
+6. **Konteynerlarni qayta ishga tushirish va tekshirish:**
+   ```bash
+   $COMPOSE start web backend
+   docker ps | grep f2-zyron
+   docker exec f2-zyron-db-1 psql -U f2 -d dental -tAc \
+     'SELECT (SELECT count(*) FROM "Patient"), (SELECT count(*) FROM "Payment"), (SELECT COALESCE(sum("amount"),0) FROM "Payment");'
+   docker exec f2-zyron-backend-1 sh -c 'find /data/uploads -type f | wc -l'
+   curl -fsS https://<domen>/api/health
+   ```
+   - Backend ishga tushganda `prisma migrate deploy` qiladi — tiklangan bazada migratsiyalar jadvali ham qaytgani uchun yangi migratsiya qo'llanmaydi.
+   - Sonlar 7.1 dagi jadvaldagi backup sonlariga mos kelishi kerak; health javobida `version` joriy SHA bo'lishi kerak.
+   - Sayt brauzerda ochilib, bemorlar va rasm (uploads) ko'rinishi tekshiriladi.
+
+7. **Natijani yozish:** sana, qaysi backup faylidan tiklangan, necha daqiqa ketgani, sonlar, `pre-restore_*` nusxalari qayerda qolgani, kim bajargani — 7.1 dagi jadvalga yangi qator bo'lib yoziladi. Xato chiqsa — matn issue'ga (`bug` label).
+   Keraksiz bo'lib qolgan `pre-restore_*` fayllarni o'chirishdan oldin ustoz bilan kelishiladi.
+
 ## 8. Monitoring
 
 > **Holat (25.12.2026): hali sozlanmagan.** UptimeRobot monitori ham, serverda `disk-check.sh` cron'i ham yo'q. Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), shuning uchun 80% chegaraga yaqin va disk tekshiruvi birinchi navbatda qo'yiladi.
