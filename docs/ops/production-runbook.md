@@ -124,7 +124,7 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 **A. Serverda (ustoz bilan birga) — production raqamlari va backup fayllari**
 
-1. Production raqamlarini olish (keyin solishtirish uchun) — `deploy` foydalanuvchisi bilan. Klinika `/opt/f2/zyron` da; konteynerlar `f2-zyron-db-1` va `f2-zyron-backend-1` (`/opt/f2` — staging, u yerda `docker-compose.prod.yml` yo'q):
+1. Production raqamlarini olish (keyin solishtirish uchun) — **`f2deploy` foydalanuvchisi bilan** (klinika `f2deploy` nomidan ishlaydi, u `docker` guruhida). Klinika `/opt/f2/zyron` da; konteynerlar `f2-zyron-db-1` va `f2-zyron-backend-1` (`/opt/f2` — staging, u yerda `docker-compose.prod.yml` yo'q):
    ```bash
    docker exec f2-zyron-db-1 psql -U f2 -d dental -tAc \
      'SELECT (SELECT count(*) FROM "Patient"), (SELECT count(*) FROM "Payment"), (SELECT COALESCE(sum("amount"),0) FROM "Payment");'
@@ -139,18 +139,16 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 **B. Serverning o'zida — tiklash sinovi**
 
-3. Skript repoda: `deploy/prod/restore-test.sh`. Serverga nusxasini olib kelish (o'z kompyuteringizdan, loyiha papkasida turib):
-   `scp deploy/prod/restore-test.sh deploy@<server>:~/`
-   (serverda `/opt/f2` da repo klon qilinmagan, shuning uchun `~` ga.)
-4. Serverda ishga tushirish:
+3. Skript repoda: `deploy/prod/restore-test.sh`. Serverda u `disk-check.sh` bilan bir papkada — **`/opt/f2/zyron/restore-test.sh`** turadi. Bu papkaning egasi `root`, shuning uchun faylni **ustoz qo'yadi** (skript `/var/backups/f2-zyron/` ni o'qishi kerak, u `f2deploy` ga tegishli).
+4. Serverda `f2deploy` nomidan ishga tushirish:
    ```bash
-   bash ~/restore-test.sh /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump /var/backups/f2-zyron/uploads_YYYYMMDD_030001_daily.tar.gz
+   bash /opt/f2/zyron/restore-test.sh /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump /var/backups/f2-zyron/uploads_YYYYMMDD_030001_daily.tar.gz
    ```
    Skript: fayl `.gpg` bilan tugamasa gpg qadamini **o'tkazib yuboradi** → `f2_restore_test` bazasiga tiklaydi → bemorlar / to'lovlar soni / summani chiqaradi → uploads fayllar sonini sanaydi → vaqtinchalik konteynerni o'chiradi.
-   Ochilgan fayllarni ko'rish kerak bo'lsa: `KEEP_WORK=1 bash ~/restore-test.sh ...` (papka yo'li chop etiladi, o'zingiz o'chirasiz).
+   Ochilgan fayllarni ko'rish kerak bo'lsa: `KEEP_WORK=1 bash /opt/f2/zyron/restore-test.sh ...` (papka yo'li chop etiladi, o'zingiz o'chirasiz).
 5. A-dan olingan raqamlar bilan qayta ishga tushirish:
    ```bash
-   PROD_PATIENTS=... PROD_PAYMENTS=... PROD_SUM=... PROD_UPLOADS=... bash ~/restore-test.sh <db.dump> <uploads.tar.gz>
+   PROD_PATIENTS=... PROD_PAYMENTS=... PROD_SUM=... PROD_UPLOADS=... bash /opt/f2/zyron/restore-test.sh <db.dump> <uploads.tar.gz>
    ```
    Oxirida **«MOS KELDI»** chiqishi kerak. «FARQ BOR» chiqsa: backup qachon olingani (03:00) bilan prod raqamlari qachon olinganini solishtiring — orada yangi yozuv bo'lgan bo'lishi mumkin.
 6. Oxirida `docker ps -a | grep f2-restore-test` bo'sh bo'lishi kerak — vaqtinchalik konteyner o'chirilgan.
@@ -190,21 +188,21 @@ Ogohlantirishni sinash uchun **production'ni to'xtatmang** — avval staging'da 
 
 Skript repoda bor: `deploy/prod/disk-check.sh` — disk **80%** dan oshsa Telegramga yozadi. Foiz **butun disk** uchun (server boshqa loyihalar bilan umumiy). `/opt/f2` da repo klon qilinmagan, shuning uchun skript serverda **`/opt/f2/zyron/`** papkasida turadi. Token va chat id `/opt/f2/zyron/backup.env` dan olinadi (u yerda nomlar `BOT_TOKEN`, `CHAT_ID`; skript `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` nomlarini ham tushunadi). Serverda (ustoz bilan birga):
 
-1. Skriptni serverga qo'yish (o'z kompyuteringizdan): `scp deploy/prod/disk-check.sh deploy@<server>:/opt/f2/zyron/disk-check.sh`
-   — `/opt/f2/zyron/` ga yozish huquqi bo'lmasa, faylni ustoz qo'yadi. Keyin serverda: `chmod +x /opt/f2/zyron/disk-check.sh`.
-2. Cron'ga qo'yish (`crontab -e`, `deploy` foydalanuvchisi), har soatda (log papkasi avval yaratiladi: `mkdir -p $HOME/logs`):
+1. Skriptni serverga qo'yish: `/opt/f2/zyron/disk-check.sh` (papka egasi `root`, shuning uchun faylni **ustoz qo'yadi**; `restore-test.sh` ham shu yerda). Keyin: `chmod +x /opt/f2/zyron/disk-check.sh`.
+2. Cron'ga qo'yish — **`f2deploy` foydalanuvchisining crontab'i** (`crontab -e`, `f2deploy` nomidan), har soatda. Log papkasi `/opt/f2/logs` (egasi `f2deploy`; backup log'i ham shu yerda). Cron qatori:
    ```cron
-   0 * * * * bash /opt/f2/zyron/disk-check.sh >> $HOME/logs/disk.log 2>&1
+   0 * * * * bash /opt/f2/zyron/disk-check.sh >> /opt/f2/logs/zyron-disk.log 2>&1
    ```
-3. Qo'lda sinash: `bash /opt/f2/zyron/disk-check.sh; df -h /` — hozir 75%, xabar **kelmasligi** kerak (80% dan past). Xabar kelishini bir marta `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinab ko'rish mumkin — Telegramga ogohlantirish keladi.
-4. Bir soatdan keyin cron ishlaganini log'dan ko'rish (`cat $HOME/logs/disk.log`).
+   Nega `f2deploy`: `backup.env` (600) va `/var/backups/f2-zyron` (700) shu foydalanuvchiga tegishli — `deploy` nomidan ishga tushsa skript ularni o'qiy olmay, `exit 1` bilan yiqilardi.
+3. Qo'lda sinash (`f2deploy` nomidan): `bash /opt/f2/zyron/disk-check.sh; df -h /` — hozir 75%, xabar **kelmasligi** kerak (80% dan past). Xabar kelishini bir marta `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinab ko'rish mumkin — Telegramga ogohlantirish keladi.
+4. Bir soatdan keyin cron ishlaganini log'dan ko'rish (`cat /opt/f2/logs/zyron-disk.log`).
 
 ## 9. Kimda qanday kirish bor
 
 | Kim | Nima | Izoh |
 | --- | --- | --- |
 | Ilyos | VPS admin (sudo), GitHub `production` tasdiqlovchi | |
-| Diyorbek (QA/DevOps) | `deploy` foydalanuvchisi (SSH kalit) | `sudo` yo'q |
+| Diyorbek (QA/DevOps) | Hozircha serverga kirish yo'q | Serverdagi ishlar (tiklash sinovi, `LIMIT=50`) ustoz bilan birga bajariladi |
 | Boshqalar | kirish yo'q | |
 
 Izohlar (25.12.2026, ustoz izohidan keyin):
