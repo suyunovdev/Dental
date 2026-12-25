@@ -12,7 +12,7 @@ Aloqador hujjatlar:
 
 ## 0. Skript imkoniyatlari va Docker tayyorligi
 
-`backend/Dockerfile` runtime qismiga `scripts/import.ts`, `scripts/import-lib.ts`, `src/common/password.ts` va `src/common/phone.ts` nusxalanadi, shuning uchun `docker compose exec backend npm run import -- ...` konteyner ichida to'g'ridan-to'g'ri ishlaydi.
+`backend/Dockerfile` runtime qismiga `scripts/import.ts`, `scripts/import-lib.ts`, `src/common/password.ts` va `src/common/phone.ts` nusxalanadi, shuning uchun `docker exec -i <konteyner> npm run import -- ...` konteyner ichida to'g'ridan-to'g'ri ishlaydi (`.env` fayllari `600` huquqi bilan `f2deploy` ga tegishli, admin foydalanuvchi esa `docker` guruhida — unga `compose` ham, `.env` ham kerak emas).
 
 Qo'llab-quvvatlanadigan parametrlar:
 ```text
@@ -40,40 +40,40 @@ Repodagi 100% soxta namuna fayllar (`backend/scripts/samples/`) ishlatiladi. Har
 
 ### Buyruqlar (staging serverda)
 
-Staging compose buyrug'i ([`runbook.md`](runbook.md) bo'yicha):
+Admin foydalanuvchi `docker` guruhida bo'lgani uchun (`.env` ga ruxsat kerak emas) konteyner nomi bilan to'g'ridan-to'g'ri `docker exec` ishlatiladi:
 
 ```bash
-COMPOSE="docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2"
+CONTAINER=f2-staging-backend-1
 
 # 1. Soxta namuna fayllarni konteynerga nusxalash (repo /opt/f2/src da klon qilingan)
-$COMPOSE exec -T backend mkdir -p /tmp/f2-sample
-docker cp /opt/f2/src/backend/scripts/samples/. f2-staging-backend-1:/tmp/f2-sample/
+docker exec -i "$CONTAINER" mkdir -p /tmp/f2-sample
+docker cp /opt/f2/src/backend/scripts/samples/. "$CONTAINER:/tmp/f2-sample/"
 
 # 2. Har bir tur uchun: --dry-run → haqiqiy import → qayta import (idempotentlik)
 for t in services staff patients; do
   echo "=== $t: DRY-RUN ==="
-  $COMPOSE exec -T backend npm run import -- \
+  docker exec -i "$CONTAINER" npm run import -- \
     --type=$t \
     --file=/tmp/f2-sample/${t}-sample.csv \
     --dry-run \
     --errors-file=/tmp/f2-sample/${t}-errors.csv
 
   echo "=== $t: IMPORT ==="
-  $COMPOSE exec -T backend npm run import -- \
+  docker exec -i "$CONTAINER" npm run import -- \
     --type=$t \
     --file=/tmp/f2-sample/${t}-sample.csv \
     --errors-file=/tmp/f2-sample/${t}-errors.csv
 
   echo "=== $t: RE-IMPORT (dublikat chiqmasligi kerak) ==="
-  $COMPOSE exec -T backend npm run import -- \
+  docker exec -i "$CONTAINER" npm run import -- \
     --type=$t \
     --file=/tmp/f2-sample/${t}-sample.csv \
     --errors-file=/tmp/f2-sample/${t}-errors.csv
 done
 
 # 3. Vaqtinchalik xato fayllarni tekshirib o'chirish
-$COMPOSE exec -T backend cat /tmp/f2-sample/patients-errors.csv
-$COMPOSE exec -T backend rm -rf /tmp/f2-sample
+docker exec -i "$CONTAINER" cat /tmp/f2-sample/patients-errors.csv
+docker exec -i "$CONTAINER" rm -rf /tmp/f2-sample
 ```
 
 ### Staging natijalari jurnali
@@ -116,14 +116,13 @@ Ustozning kompyuteridan (admin foydalanuvchi bilan `/tmp/f2-import/` ga — `f2d
 scp services.xlsx staff.xlsx patients.xlsx <admin-user>@<prod-server>:/tmp/f2-import/
 ```
 
-Serverda (admin foydalanuvchi bilan) ruxsatlarni yopib, **klinika (`/opt/f2/zyron`)** backend konteyneriga nusxalash:
+Serverda (admin foydalanuvchi bilan) ruxsatlarni yopib, **klinika (`f2-zyron-backend-1`)** konteyneriga nusxalash (`.env` `f2deploy` ga tegishli va `600` huquqli bo'lgani uchun `docker compose` emas, to'g'ridan-to'g'ri konteyner nomi ishlatiladi):
 
 ```bash
 chmod 600 /tmp/f2-import/*
-COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.yml --project-directory /opt/f2/zyron"
-CONTAINER=$($COMPOSE ps -q backend)
+CONTAINER=f2-zyron-backend-1
 
-$COMPOSE exec -T backend sh -c "mkdir -p /tmp/f2-import && chmod 700 /tmp/f2-import"
+docker exec -i "$CONTAINER" sh -c "mkdir -p /tmp/f2-import && chmod 700 /tmp/f2-import"
 for f in /tmp/f2-import/*.xlsx /tmp/f2-import/*.csv; do
   [ -f "$f" ] && docker cp "$f" "$CONTAINER:/tmp/f2-import/$(basename "$f")"
 done
@@ -141,18 +140,18 @@ Asosiy kutilgan nomlar:
 ### 2.4 Quruq sinov (`--dry-run`) — hech narsa bazaga yozilmaydi
 
 ```bash
-$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services.csv
-$COMPOSE exec -T backend npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff.csv
-$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients.csv
 ```
 
 Agar xato qatorlar chiqsa, sabablarni ko'rish (ekranga bemor ma'lumotlari chiqishi mumkin — **chatga tashlamang**):
 
 ```bash
-$COMPOSE exec -T backend ls -la /tmp/f2-import/
-$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-services.csv 2>/dev/null || true
-$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-staff.csv    2>/dev/null || true
-$COMPOSE exec -T backend head -n 30 /tmp/f2-import/errors-patients.csv 2>/dev/null || true
+docker exec -i f2-zyron-backend-1 ls -la /tmp/f2-import/
+docker exec -i f2-zyron-backend-1 head -n 30 /tmp/f2-import/errors-services.csv 2>/dev/null || true
+docker exec -i f2-zyron-backend-1 head -n 30 /tmp/f2-import/errors-staff.csv    2>/dev/null || true
+docker exec -i f2-zyron-backend-1 head -n 30 /tmp/f2-import/errors-patients.csv 2>/dev/null || true
 ```
 
 Natijalar ma'qul bo'lgandagina 2.5-bosqichga o'tiladi.
@@ -161,13 +160,13 @@ Natijalar ma'qul bo'lgandagina 2.5-bosqichga o'tiladi.
 
 ```bash
 # 1) Xizmatlar va toifalar
-$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --errors-file=/tmp/f2-import/errors-services.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --errors-file=/tmp/f2-import/errors-services.csv
 
 # 2) Xodimlar (diqqat: vaqtinchalik parollar FAQAT SHU YERDA 1 marta chiqadi — xavfsiz joyga saqlang, chatga yozmang)
-$COMPOSE exec -T backend npm run import -- --type=staff --file=/tmp/f2-import/staff.xlsx --errors-file=/tmp/f2-import/errors-staff.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=staff --file=/tmp/f2-import/staff.xlsx --errors-file=/tmp/f2-import/errors-staff.csv
 
 # 3) Bemorlar
-$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --errors-file=/tmp/f2-import/errors-patients.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --errors-file=/tmp/f2-import/errors-patients.csv
 ```
 
 > **Xodim parollari:** Har yangi xodimda `mustChangePassword = true` bo'ladi. Birinchi kirishda tizim parolni almashtirishni majburiy qiladi.
@@ -176,16 +175,16 @@ $COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import
 
 ```bash
 # Bazadagi umumiy sonlar
-$COMPOSE exec -T db psql -U f2 -d dental -c \
+docker exec f2-zyron-db-1 psql -U f2 -d dental -c \
   'SELECT (SELECT count(*) FROM "ServiceCategory") AS categories,
           (SELECT count(*) FROM "Service") AS services,
           (SELECT count(*) FROM "User") AS users,
           (SELECT count(*) FROM "Patient") AS patients;'
 
 # Dublikat yaratmasligini tekshirish (qayta --dry-run da hamma tur uchun yangi=0 chiqishi kerak)
-$COMPOSE exec -T backend npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services-recheck.csv
-$COMPOSE exec -T backend npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff-recheck.csv
-$COMPOSE exec -T backend npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients-recheck.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=services --file=/tmp/f2-import/services.xlsx --dry-run --errors-file=/tmp/f2-import/errors-services-recheck.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=staff    --file=/tmp/f2-import/staff.xlsx    --dry-run --errors-file=/tmp/f2-import/errors-staff-recheck.csv
+docker exec -i f2-zyron-backend-1 npm run import -- --type=patients --file=/tmp/f2-import/patients.xlsx --dry-run --errors-file=/tmp/f2-import/errors-patients-recheck.csv
 ```
 
 ### 2.7 Fayllarni butunlay o'chirish (majburiy!)
@@ -194,8 +193,8 @@ Import va rad etilgan qatorlar ro'yxati ko'rib chiqilgach, **konteynerdan ham, h
 
 ```bash
 # Konteyner ichidan o'chirish
-$COMPOSE exec -T backend rm -rf /tmp/f2-import
-$COMPOSE exec -T backend ls /tmp/f2-import 2>&1 || true   # "No such file or directory" chiqishi kerak
+docker exec -i f2-zyron-backend-1 rm -rf /tmp/f2-import
+docker exec -i f2-zyron-backend-1 ls /tmp/f2-import 2>&1 || true   # "No such file or directory" chiqishi kerak
 
 # Host serverdan xavfsiz o'chirish
 command -v shred >/dev/null && find /tmp/f2-import -type f -exec shred -u {} \; || true
