@@ -79,13 +79,13 @@ docker exec -i "$CONTAINER" rm -rf /tmp/f2-sample
 ### Staging natijalari jurnali
 
 - **Lokal unit tekshiruv (`backend/scripts/import.spec.ts`, 2026-12-23):** ✅ `services`, `staff`, `patients` namuna fayllarining uchalasida ham `--dry-run`, 1-import va 2-import kutilgan natijani berdi (dublikat = 0, har birida 1 ta xato qator rad etildi).
-- **Staging VPS tekshiruvi:** SSH kirish kerak — serverda yuqoridagi buyruqlar bajarilgach quyidagi jadval to'ldiriladi.
+- **Staging VPS `--dry-run` (`version: 04082e4`, 2026-12-25):** ✅ Konteynerda `scripts/import.ts`, `import-lib.ts` va `src/common/{password,phone}.ts` mavjud. Har bir tur uchun `errors.csv` yozildi (1 ta rad etilgan qator), natijalar kutilgan qiymatlar bilan to'liq mos, oxirida `/tmp/f2-sample` konteynerdan o'chirildi. Haqiqiy import va qayta import staging'ga yozadi — ustoz ruxsatidan keyin o'tkaziladi.
 
-| Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Kim |
+| Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Izoh |
 | --- | --- | :---: | :---: | :---: | --- |
-| _to'ldiriladi_ | `services` | | | | |
-| _to'ldiriladi_ | `staff` | | | | |
-| _to'ldiriladi_ | `patients` | | | | |
+| 2026-12-25 | `services` | `3/0/1` (jami=4, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
+| 2026-12-25 | `staff` | `2/0/1` (jami=3, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
+| 2026-12-25 | `patients` | `2/0/1` (jami=3, `errors.csv`) | _ustoz ruxsatidan keyin_ | _ustoz ruxsatidan keyin_ | DRY-RUN, 25.12, staging |
 
 ---
 
