@@ -17,7 +17,8 @@ if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
   exit 1
 fi
 
-USE="$(df -P / | awk 'NR==2 { gsub("%", "", $5); print $5 }')"
+# Foizni ustun raqami bilan emas, "%" belgisi bo'yicha olamiz (fayl tizimi nomida bo'sh joy bo'lsa ustunlar siljiydi)
+USE="$(df -P / | awk 'NR==2 { for (i=1; i<=NF; i++) if ($i ~ /%$/) { gsub("%", "", $i); print $i } }')"
 if [ "$USE" -ge "$LIMIT" ]; then
   curl -fsS -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
     --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
