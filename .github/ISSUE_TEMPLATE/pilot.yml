@@ -1,0 +1,90 @@
+name: Pilot muammosi
+description: Pilot paytida (klinikada) topilgan muammo
+title: "[PILOT] "
+labels: ["pilot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Ogohlantirish:** Haqiqiy bemor ismi/telefoni, parol va token yozmang — issue hammaga ko'rinadi.
+        > Pilot paytida **har muammo** shu shablon bilan yoziladi. Kun oxiridagi 15 daqiqalik saralashda ko'riladi.
+
+  - type: input
+    id: vaqt
+    attributes:
+      label: Vaqt
+      description: Muammo qachon bo'ldi? Sana va soat (Toshkent vaqti)
+      placeholder: 27.12.2026 10:45
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Rol
+      description: Muammo qaysi rol ishlayotganda bo'ldi?
+      options:
+        - ADMIN
+        - RECEPTIONIST
+        - DOCTOR
+        - CASHIER
+        - Kirilmagan (Public)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: qurilma
+    attributes:
+      label: Qurilma
+      options:
+        - Planshet (1024×768)
+        - Kompyuter
+        - Telefon
+    validations:
+      required: true
+
+  - type: dropdown
+    id: jiddiylik
+    attributes:
+      label: Jiddiylik
+      options:
+        - kritik (ish to'xtadi)
+        - o'rta (vaqtincha yo'l bor)
+        - past (kosmetik)
+    validations:
+      required: true
+
+  - type: textarea
+    id: nima
+    attributes:
+      label: Nima qilmoqchi edi va nima bo'ldi
+      description: Qisqacha bir-ikki gap
+    validations:
+      required: true
+
+  - type: textarea
+    id: qadamlar
+    attributes:
+      label: Qadamlar
+      description: Muammoni takrorlash qadamlari (1, 2, 3...)
+    validations:
+      required: true
+
+  - type: textarea
+    id: kutilgan
+    attributes:
+      label: Kutilgan natija
+    validations:
+      required: true
+
+  - type: textarea
+    id: skrinshot
+    attributes:
+      label: Skrinshot yoki log
+      description: Agar bo'lsa (bemor ma'lumoti, parol va tokenlarsiz)
+
+  - type: textarea
+    id: zaxira
+    attributes:
+      label: Vaqtinchalik yechim
+      description: Bemor bilan qog'oz jurnal ishlatildimi yoki boshqa yo'l topildimi?

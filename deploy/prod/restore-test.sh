@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # F-2 — backup'dan tiklashni sinash (T-60).
-# MUHIM: bu skript production serverda EMAS, backup shaxsiy kaliti bor alohida mashinada ishlaydi
-# (serverda faqat ochiq kalit bor, shifrni ochib bo'lmaydi).
+# Serverdagi backup'lar HOZIRCHA SHIFRLANMAGAN (.dump va .tar.gz) — shuning uchun sinov production
+# serverning O'ZIDA, vaqtinchalik postgres:17 konteynerida o'tkaziladi (bemor ma'lumoti serverdan chiqmaydi).
+# Fayl .gpg bilan tugasa — skript shifrni ochadi; u holda shaxsiy kaliti bor mashinada ishlatiladi.
 # Production'ga tegmaydi: vaqtinchalik postgres:17 konteyneri ochiladi, unga tiklanadi va o'chiriladi.
-# Talab: bash, docker, gpg, tar.
+# Talab: bash, docker, tar (gpg — faqat .gpg fayl uchun).
 #
-# Ishlatish:
-#   ./restore-test.sh /path/f2-db-2026-12-25_0300.dump.gpg /path/f2-uploads-2026-12-25_0300.tar.gz.gpg
+# Ishlatish (serverda):
+#   bash restore-test.sh /var/backups/f2-zyron/db_YYYYMMDD_030001_daily.dump /var/backups/f2-zyron/uploads_YYYYMMDD_030001_daily.tar.gz
 # Production raqamlari bilan solishtirish (ixtiyoriy):
-#   PROD_PATIENTS=120 PROD_PAYMENTS=340 PROD_SUM=52000000 PROD_UPLOADS=810 ./restore-test.sh <db.gpg> <uploads.gpg>
+#   PROD_PATIENTS=120 PROD_PAYMENTS=340 PROD_SUM=52000000 PROD_UPLOADS=810 bash restore-test.sh <db> <uploads>
 # Ochilgan uploads fayllarini ko'rish uchun: KEEP_WORK=1 ... (papka yo'li chop etiladi, o'zingiz o'chirasiz)
 set -euo pipefail
 
-BACKUP_DB="${1:?Ishlatish: restore-test.sh <db.dump.gpg> <uploads.tar.gz.gpg>}"
-BACKUP_UPLOADS="${2:?Ishlatish: restore-test.sh <db.dump.gpg> <uploads.tar.gz.gpg>}"
+BACKUP_DB="${1:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
+BACKUP_UPLOADS="${2:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
 RESTORE_DB="f2_restore_test"
 PG_IMAGE="postgres:17"
 CONTAINER="f2-restore-test-$$"
@@ -25,9 +26,19 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "1) Shifrni ochish (shaxsiy kalit shu mashinada)..."
-gpg --batch --yes --quiet --decrypt --output "$WORK_DIR/db.dump" "$BACKUP_DB"
-gpg --batch --yes --quiet --decrypt --output "$WORK_DIR/uploads.tar.gz" "$BACKUP_UPLOADS"
+unpack() { # kirish fayl, chiqish fayl
+  if [ "${1%.gpg}" != "$1" ]; then
+    echo "   shifrlangan (.gpg) — gpg bilan ochilmoqda: $(basename "$1")"
+    gpg --batch --yes --quiet --decrypt --output "$2" "$1"
+  else
+    echo "   shifrlanmagan — gpg o'tkazib yuborildi: $(basename "$1")"
+    cp "$1" "$2"
+  fi
+}
+
+echo "1) Backup fayllarini tayyorlash..."
+unpack "$BACKUP_DB" "$WORK_DIR/db.dump"
+unpack "$BACKUP_UPLOADS" "$WORK_DIR/uploads.tar.gz"
 
 echo "2) Vaqtinchalik $PG_IMAGE konteyneri..."
 docker run -d --name "$CONTAINER" \
