@@ -76,6 +76,8 @@
 | `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `exceljs` stream reader'ida joylashgan, biz loyihada faqat `xlsx.readFile` (JSZip) ishlatamiz. HTTP upload ochilmagan. **Qaror:** `exceljs@4.4.0` saqlanadi (`risk accepted`). |
 | `uuid` (`<11.1.1`, `exceljs@4.4.0` orqali) | moderate | Buffer bounds check (`GHSA-w5hq-g745-h8pq`). Zaiflik v3/v5/v6 da, `exceljs` esa faqat v4 ni ishlatadi. **Qaror:** `risk accepted`. |
 
+⚠️ `unzipper 0.12` override tufayli `exceljs`ning oqimli o'quvchisi (`ExcelJS.stream.xlsx.WorkbookReader`) ishlamaydi ("reading 'sheets'" xatosi). Faylni o'qish uchun faqat `xlsx.readFile` / `xlsx.load` ishlatilsin.
+
 ## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-21)
 
 - **Hech qachon commit qilinmagan sir fayllari:** ✅ `git log --all --diff-filter=A --name-only` natijasiga ko'ra butun tarixda `.env`, `*.pem`, `*.key`, `*.p12`, `id_rsa` fayllari qo'shilgan soni — **0** (faqat `.env.example`, `backend/.env.example`, `frontend/.env.example` mavjud).
