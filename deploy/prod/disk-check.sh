@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
 # F-2 — disk to'lganini tekshirish (T-60). Cron: har soatda. 80% dan oshsa Telegramga xabar.
+# Server boshqa loyihalar bilan UMUMIY — foiz butun disk uchun hisoblanadi (df -P /).
+# Serverdagi joyi: /opt/f2/zyron/disk-check.sh
 set -euo pipefail
 
-ENV_FILE="${ENV_FILE:-/opt/f2/backup.env}"
+ENV_FILE="${ENV_FILE:-/opt/f2/zyron/backup.env}"
 LIMIT="${LIMIT:-80}"
 
 # shellcheck disable=SC1090
 source "$ENV_FILE"
+# backup.env dagi nomlar BOT_TOKEN / CHAT_ID; uzun nomlar ham qabul qilinadi (zaxira nom)
+TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-${BOT_TOKEN:-}}"
+TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-${CHAT_ID:-}}"
+if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+  echo "XATO: $ENV_FILE da BOT_TOKEN yoki CHAT_ID topilmadi" >&2
+  exit 1
+fi
 
 USE="$(df -P / | awk 'NR==2 { gsub("%", "", $5); print $5 }')"
 if [ "$USE" -ge "$LIMIT" ]; then
