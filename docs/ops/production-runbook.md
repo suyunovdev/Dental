@@ -8,9 +8,10 @@ Staging haqida: [`runbook.md`](runbook.md).
 > Server hozircha **Fransiyada (Contabo)** — bu O'zbekiston talabiga mos emas, **ochiq, ustoz qarori kutilmoqda** (1-bo'lim).
 > Backup nusxalari **faqat shu serverda**, shifrlangan tashqi nusxa hali yo'q — **ochiq, ustoz qarori kutilmoqda** (6-bo'lim).
 > Hali qilinmagan: tiklash sinovi (7-bo'lim), monitoring (8-bo'lim, `disk-check.sh` cron'da yo'q).
-> Repoda tayyor: `deploy-prod.yml`, `deploy/prod/deploy.sh` (serverda `/opt/f2/deploy.sh`), `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
+> Serverda haqiqatda ishlaydigan **deploy skripti — `/opt/f2/zyron/promote.sh`** (repoda yo'q; repodagi `deploy/prod/deploy.sh` serverda ishlatilmaydi) — 5-bo'lim.
+> Repoda tayyor: `deploy-prod.yml`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
 > Serverda haqiqatda ishlaydigan backup skripti — `/opt/f2/zyron/backup.sh` (repodagi `deploy/prod/backup.sh` emas). Nusxalar hozircha **shifrlanmagan** (6-bo'lim).
-> Serverda **root parol yo'q** — faqat SSH kalit bilan kiradigan `deploy` foydalanuvchisi (sudo'siz).
+> Serverda **root parol yo'q** — faqat SSH kalit bilan kiradigan `f2deploy` foydalanuvchisi (sudo'siz, faqat `docker` guruhida).
 
 ---
 
@@ -20,8 +21,8 @@ Staging haqida: [`runbook.md`](runbook.md).
 > Hozir server **Fransiyada (Contabo)** da turadi, ya'ni bu talab bajarilmagan. Server O'zbekistonga ko'chiriladimi yoki boshqa yechim bo'ladimi — ustoz aytadi.
 
 Server: 2–4 vCPU, 4–8 GB RAM, 80+ GB SSD, Ubuntu 24.04 LTS.
-Sozlash staging bilan bir xil: `runbook.md` 1-bo'lim (foydalanuvchi `deploy`, SSH kalit, UFW — faqat 22/80/443, Docker, `/opt/f2` ga klonlash).
-Kirish: **root paroli yo'q** — faqat SSH kalitli `deploy` foydalanuvchisi (`sudo` yo'q, faqat `docker` guruhida).
+Sozlash staging bilan bir xil: `runbook.md` 1-bo'lim (SSH kalit, UFW — faqat 22/80/443, Docker, `/opt/f2` ga klonlash), farqi — production foydalanuvchisi **`f2deploy`**.
+Kirish: **root paroli yo'q** — faqat SSH kalitli `f2deploy` foydalanuvchisi (`sudo` yo'q, faqat `docker` guruhida). Klinika ham `f2deploy` nomidan ishlaydi; `/opt/f2/zyron`, `/opt/f2/zyron/backup.env` va `/var/backups/f2-zyron` shu foydalanuvchiga tegishli.
 
 > **Server alohida emas, umumiy:** unda boshqa loyihalar ham turadi — disk va resurslar birgalikda ishlatiladi (disk foizi butun disk uchun).
 > Klinika `/opt/f2/zyron` papkasida; konteynerlari `f2-zyron-db-1` va `f2-zyron-backend-1`. `/opt/f2` ning o'zi — staging papkasi, u yerda production compose fayli yo'q.
@@ -32,6 +33,8 @@ Kirish: **root paroli yo'q** — faqat SSH kalitli `deploy` foydalanuvchisi (`su
 | Provayder / joy | Contabo — Fransiya (vaqtincha) |
 | Server IP | _serverda `curl ifconfig.me` bilan tekshiriladi — runbook'ka yozilmaydi_ |
 | Boshqa loyihalar | shu serverda ham turadi — server umumiy |
+| Kirish foydalanuvchisi | `f2deploy` (`sudo` yo'q, faqat `docker` guruhi) |
+| Deploy skripti | `/opt/f2/zyron/promote.sh` (serverda; repoda yo'q) — 5-bo'lim |
 
 ## 2. Sirlar (`/opt/f2/.env`, chmod 600) — hammasi YANGI
 
@@ -39,7 +42,7 @@ Staging sirlari ko'chirilmaydi. Yangi qiymatlar: `DB_PASSWORD=$(openssl rand -he
 Qolganlari: `NODE_ENV=production` (Swagger o'chiq), `COOKIE_SECURE=true`, `CLINIC_NAME`, `CLINIC_PHONE`, `CLINIC_TIMEZONE=Asia/Tashkent`.
 Yana ikkitasi:
 - `WEB_BIND=127.0.0.1:8095` — `web` konteyneri faqat localhost'da tinglaydi (xost nginx orqasida, 3-bo'lim).
-- `GIT_SHA` **yozilmaydi** — uni har deploy'da `deploy.sh` beradi (`/api/health` dagi `version`).
+- `GIT_SHA` **yozilmaydi** — uni har deploy'da `promote.sh` beradi (`/api/health` dagi `version`).
 
 ## 3. Domen, DNS, SSL
 
@@ -73,30 +76,34 @@ Yana ikkitasi:
 
 Repo → Settings → Environments → **New environment: `production`**:
 - **Required reviewers: Ilyos** — u tasdiqlamaguncha `Deploy Production` ishga tushmaydi.
-- Secrets (faqat shu environment'da): `PROD_HOST` (IP yoki domen — SSH uchun), `PROD_USER`, `PROD_SSH_KEY`, `PROD_KNOWN_HOSTS`.
+- Secrets (faqat shu environment'da): `PROD_HOST` (IP yoki domen — SSH uchun), `PROD_USER` (= `f2deploy`), `PROD_SSH_KEY`, `PROD_KNOWN_HOSTS`.
 - Variables: `PROD_HOST` = **domen** — health tekshiruvi `https://<domen>/api/health` ga boradi (IP bo'lsa SSL sertifikati mos kelmaydi).
 
-**Deploy kaliti cheklangan bo'lishi shart.** `deploy` foydalanuvchisi `docker` guruhida, ya'ni kalit to'liq shell olsa — amalda root. Shuning uchun serverda bir marta (root bilan):
-```bash
-install -m 755 /opt/f2/deploy/prod/deploy.sh /opt/f2/deploy.sh
+**Deploy kaliti cheklangan bo'lishi shart.** `f2deploy` foydalanuvchisi `docker` guruhida, ya'ni kalit to'liq shell olsa — amalda root. Shuning uchun `~f2deploy/.ssh/authorized_keys` dagi GitHub kaliti oldiga:
 ```
-va `~deploy/.ssh/authorized_keys` dagi GitHub kaliti oldiga:
+command="/opt/f2/zyron/promote.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA... github-deploy
 ```
-command="/opt/f2/deploy.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA... github-deploy
-```
-Shunda o'sha kalit bilan faqat `deploy.sh` ishlaydi, workflow esa faqat SHA yuboradi.
+Shunda o'sha kalit bilan faqat `promote.sh` ishlaydi, workflow esa faqat SHA yuboradi. `promote.sh` — serverda, `/opt/f2/zyron` papkasida (papka egasi `root`, shuning uchun uni ustoz qo'yadi; repoda bu skript yo'q).
 
 Staging sirlari (`STAGING_*`) production'da ishlatilmaydi.
 
 ## 5. Deploy va rollback
 
-- **Deploy:** Actions → `Deploy Production` → Run workflow → commit SHA kiritiladi → Ilyos tasdiqlaydi → workflow SSH orqali faqat SHA ni yuboradi → serverdagi `/opt/f2/deploy.sh`:
-  1. SHA formatini (`^[0-9a-f]{40}$`) va `origin/main` tarixida ekanini tekshiradi;
-  2. oldingi commitni chop etadi (rollback uchun) va `.last-deploy` ga yozadi;
-  3. **checkout'dan oldin `backup.sh` ni ishga tushiradi** (`/opt/f2/zyron/backup.sh` — 6-bo'lim) (backend ishga tushganda `prisma migrate deploy` qiladi — xato migratsiyani qaytarish uchun backup bor);
-  4. `git checkout <SHA>` + `GIT_SHA=<SHA> docker compose up -d --build`.
-  Keyin workflow `https://<domen>/api/health` ni 30 marta tekshiradi va **`version` aynan shu SHA** bo'lishini kutadi (eski konteyner "sog'lom" bo'lib qolsa ham o'tib ketmaydi).
-- **Rollback:** `ssh deploy@<server> <eski-SHA>` — log'dagi "Oldingi commit (rollback uchun): ..." SHA si bilan `Deploy Production` ni qayta ishga tushiring (deploy.sh backup'ni yana oladi).
+Serverdagi deploy skripti — `/opt/f2/zyron/promote.sh` (repoda yo'q; repodagi `deploy/prod/deploy.sh` serverda ishlatilmaydi). Log: `/opt/f2/logs/zyron-deploy.log`.
+
+- **Deploy:** Actions → `Deploy Production` → Run workflow → SHA kiritiladi → Ilyos tasdiqlaydi → workflow SSH orqali faqat SHA ni yuboradi → serverdagi `promote.sh <sha>`:
+  1. SHA **faqat staging'da hozir ishlab turgan** 40 belgili SHA bo'lishi kerak. Boshqa SHA bo'lsa skript **`exit 3`** bilan to'xtaydi — hech narsa deploy bo'lmaydi. Ya'ni avval staging'da tekshirilgan SHA chiqadi.
+  2. **Deploy oldidan backup oladi** (6-bo'lim; `/var/backups/f2-zyron/`). Backend ishga tushganda `prisma migrate deploy` qiladi, migratsiya ortga qaytmaydi — shuning uchun backup majburiy.
+  3. Yangi image'ni ko'taradi, oldingisini `:prev` tegi bilan saqlab qo'yadi (rollback uchun).
+  4. Klinika health'ini kutadi: `/api/health` dagi **`version` aynan shu SHA** bo'lishi kerak (workflow ham `https://<domen>/api/health` ni 30 marta tekshiradi — eski konteyner "sog'lom" bo'lib qolsa ham o'tib ketmaydi).
+- **Rollback:** eski SHA bilan qayta deploy qilinmaydi (`promote.sh` bunday SHA ni rad etadi). Buning uchun alohida buyruq bor — **qo'lda ustoz bajaradi** (9-bo'lim):
+  ```bash
+  sudo -u f2deploy /opt/f2/zyron/promote.sh rollback
+  ```
+  1. `:prev` tegdagi **oldingi image'ga** qaytaradi.
+  2. Undan oldin **`prerollback` backup oladi** (6-bo'lim).
+  3. **Migratsiyalar ortga qaytmaydi** — baza sxemasi eski holatga o'zi qaytmaydi; migratsiya o'zgargan bo'lsa, backup'dan tiklash alohida qaraladi (7-bo'lim).
+  Log: `/opt/f2/logs/zyron-deploy.log`.
 
 ## 6. Backup (har kuni 03:00 Toshkent = 23:00 CET)
 

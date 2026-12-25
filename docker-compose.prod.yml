@@ -31,7 +31,7 @@ services:
       UPLOAD_DIR: /data/uploads
       CLINIC_NAME: ${CLINIC_NAME:?}
       CLINIC_PHONE: ${CLINIC_PHONE:?}
-      # /api/health dagi version. deploy.sh har deploy'da SHA ni beradi (.env ga yozilmaydi)
+      # /api/health dagi version. promote.sh har deploy'da SHA ni beradi (.env ga yozilmaydi)
       GIT_SHA: ${GIT_SHA:-dev}
     volumes:
       - uploads:/data/uploads

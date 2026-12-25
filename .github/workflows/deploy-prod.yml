@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       sha:
-        description: "Deploy qilinadigan commit SHA (main tarixida bo'lishi shart)"
+        description: "Deploy qilinadigan commit SHA (staging'da hozir ishlab turgan SHA bo'lishi shart — boshqa SHA promote.sh da exit 3)"
         required: true
         type: string
 
@@ -38,8 +38,9 @@ jobs:
           echo "$PROD_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-          # Kalit authorized_keys da command="/opt/f2/deploy.sh" bilan cheklangan:
-          # faqat SHA yuboriladi. Tekshirish, backup va checkout serverdagi deploy.sh da.
+          # Kalit authorized_keys da command="/opt/f2/zyron/promote.sh" bilan cheklangan:
+          # faqat SHA yuboriladi. Tekshirish, backup, image almashtirish va
+          # health kutish serverdagi /opt/f2/zyron/promote.sh da (log: /opt/f2/logs/zyron-deploy.log).
           ssh -i ~/.ssh/id_ed25519 "$PROD_USER@$PROD_SSH_HOST" "$DEPLOY_SHA"
 
           # Health: domen orqali, va version aynan shu SHA bo'lishi shart
