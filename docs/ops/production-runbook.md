@@ -226,7 +226,7 @@ COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.y
    docker exec f2-zyron-db-1 psql -U f2 -d dental -tAc \
      'SELECT (SELECT count(*) FROM "Patient"), (SELECT count(*) FROM "Payment"), (SELECT COALESCE(sum("amount"),0) FROM "Payment");'
    docker exec f2-zyron-backend-1 sh -c 'find /data/uploads -type f | wc -l'
-   curl -fsS https://<domen>/api/health
+   curl -fsS https://dental.zyron.uz/api/health
    ```
    - Backend ishga tushganda `prisma migrate deploy` qiladi. Backup olingandan keyin yangi migratsiyali deploy bo'lgan bo'lsa, tiklangan baza o'sha migratsiyadan oldingi holatda bo'ladi va Prisma uni **qayta qo'llaydi**. Yangi migratsiya qo'llanmaydi deyish faqat backup'dan keyin migratsiyali deploy **bo'lmagan** holat uchun to'g'ri.
    - Sonlar 7.1 dagi jadvaldagi backup sonlariga mos kelishi kerak; health javobida `version` joriy SHA bo'lishi kerak.
