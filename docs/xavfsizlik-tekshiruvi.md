@@ -1,6 +1,6 @@
 # Xavfsizlik tekshiruvi hisoboti (T-58)
 
-**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-21, T-58/T-61)
+**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-21, T-58/T-61; 2026-12-25, PR #101)
 **Asos:** [docs/arxitektura.md](arxitektura.md) (10-bo'lim) va [docs/tz/muhammadyusuf-backend-2.md](tz/muhammadyusuf-backend-2.md) (T-58).
 
 ---
@@ -56,7 +56,18 @@
 
 **Tuzatish (T-58, PR #53 & T-58-61-yakuniy):** `backend/` ichida `@nestjs/mau` olib tashlandi, `@nestjs/cli` va `minimatch` yangilandi. `npm audit fix` ishga tushirildi.
 
-**Hozirgi holat (2026-12-22, `npm audit --omit=dev`):** 7 ta zaiflik (6 high, 1 moderate; maydonlar zanjiri bilan). Haqiqiy asosiy paketlar 4 ta bo'lib, barchasi tranzitiv va risk accepted qarori qilingan:
+**Hozirgi holat (2026-12-25, `npm audit --omit=dev`):** ✅ `backend/` va `frontend/` da **0 ta zaiflik**.
+
+**Tuzatish (PR #101, 2026-12-25, `fix(deps): Dependabot xavfsizlik ogohlantirishlarini yopish`):** `backend/package.json` ga `overrides` qo'shildi — `mysql2 ^3.27.0`, `unzipper ^0.12.5`, `uuid ^11.1.1`, `effect ^3.22.6`, `@nestjs/cli` → `minimatch 11.0.22`; `frontend/package.json` da `axios ^1.23.0` ga ko'tarildi. Quyidagi 4 ta zaiflik shu bilan yopildi (avvalgi holat — 2026-12-22, risk accepted edi):
+
+| Paket | Daraja | Qanday yopildi |
+| --- | :---: | --- |
+| `effect` (`<=3.22.0`, `@prisma/config` → `prisma@7.10.1` orqali) | high | ReDoS (`GHSA-7589-6fvf-x4pw`). `overrides` bilan `effect ^3.22.6` ga chiqarildi, Prisma 7 saqlanadi. |
+| `mysql2` (`<=3.24.6`, `prisma@7.10.1` orqali) | high | SQL injection (`GHSA-f763-mv98-7rv9`). `overrides` bilan `mysql2 ^3.27.0` ga chiqarildi. |
+| `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `overrides` bilan `unzipper ^0.12.5` ga chiqarildi, `exceljs` saqlanadi. |
+| `uuid` (`<11.1.1`, `exceljs@4.4.0` orqali) | moderate | Buffer bounds check (`GHSA-w5hq-g745-h8pq`). `overrides` bilan `uuid ^11.1.1` ga chiqarildi. |
+
+**Avvalgi holat (2026-12-22, tarix uchun):** 7 ta zaiflik (6 high, 1 moderate; maydonlar zanjiri bilan). Haqiqiy asosiy paketlar 4 ta bo'lib, barchasi tranzitiv edi va o'sha paytda risk accepted qarori qilingan edi:
 
 | Paket | Daraja | Izoh va qabul qilingan qaror |
 | --- | :---: | --- |
@@ -64,6 +75,8 @@
 | `mysql2` (`<=3.24.6`, `prisma@7.10.1` orqali) | high | SQL injection (`GHSA-f763-mv98-7rv9`). Prisma CLI ichida mavjud, bizning loyiha faqat PostgreSQL (`pg` adapter) ishlatadi. **Qaror:** `risk accepted`. |
 | `unzipper` (`<=0.12.4`, `exceljs@4.4.0` orqali) | high | Zip Slip (`GHSA-2756-j7rr-9464`). `exceljs` stream reader'ida joylashgan, biz loyihada faqat `xlsx.readFile` (JSZip) ishlatamiz. HTTP upload ochilmagan. **Qaror:** `exceljs@4.4.0` saqlanadi (`risk accepted`). |
 | `uuid` (`<11.1.1`, `exceljs@4.4.0` orqali) | moderate | Buffer bounds check (`GHSA-w5hq-g745-h8pq`). Zaiflik v3/v5/v6 da, `exceljs` esa faqat v4 ni ishlatadi. **Qaror:** `risk accepted`. |
+
+⚠️ `unzipper 0.12` override tufayli `exceljs`ning oqimli o'quvchisi (`ExcelJS.stream.xlsx.WorkbookReader`) ishlamaydi ("reading 'sheets'" xatosi). Faylni o'qish uchun faqat `xlsx.readFile` / `xlsx.load` ishlatilsin.
 
 ## 7. Repo tarixida sir qolmaganini tekshirish (2026-12-21)
 
