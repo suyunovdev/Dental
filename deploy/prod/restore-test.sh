@@ -18,6 +18,15 @@ cd /
 
 BACKUP_DB="${1:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
 BACKUP_UPLOADS="${2:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
+# cd / dan keyin nisbiy yo'l ishlamaydi (cp: cannot stat) — ikkala argument ham to'liq yo'l bo'lishi kerak
+for f in "$BACKUP_DB" "$BACKUP_UPLOADS"; do
+  case "$f" in
+    /*) ;;
+    *) echo "XATO: yo'l to'liq bo'lishi kerak (/ bilan boshlanishi shart): $f" >&2
+       echo "   To'g'ri misol: /var/backups/f2-zyron/$(basename "$f")" >&2
+       exit 2 ;;
+  esac
+done
 RESTORE_DB="f2_restore_test"
 PG_IMAGE="postgres:17"
 CONTAINER="f2-restore-test-$$"

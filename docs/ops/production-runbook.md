@@ -19,7 +19,7 @@ Staging haqida: [`runbook.md`](runbook.md).
 ## 1. Server (Fransiyada — Contabo; ustoz qarori, 25.12)
 
 > **Ustoz qarori, 25.12.2026:** server **Fransiyada (Contabo)** da qoladi.
-> Talab — **O'zbekistondagi** VPS (`docs/arxitektura.md` 10-bo'lim), ya'ni bu talabdan og'ish bor; og'ish ustoz tomonidan qabul qilingan, boshqa chora talab qilinmaydi.
+> Talab — **O'zbekistondagi** VPS (`docs/arxitektura.md` 10-bo'lim) — bu talab bajarilmagan, lekin server Fransiyada qoladi (ustoz qarori, 25.12.2026).
 
 Server: 2–4 vCPU, 4–8 GB RAM, 80+ GB SSD, Ubuntu 24.04 LTS.
 Sozlash staging bilan bir xil: `runbook.md` 1-bo'lim (SSH kalit, UFW — faqat 22/80/443, Docker, `/opt/f2` ga klonlash), farqi — production foydalanuvchisi **`f2deploy`**.
@@ -294,9 +294,9 @@ Izohlar (25.12.2026, ustoz izohidan keyin):
 
 - [x] Domen HTTPS bilan ochiladi, HTTP → HTTPS (301), HSTS bor — 25.12 ustoz tekshirdi
 - [x] `NODE_ENV=production`, Swagger o'chiq — 25.12: `/api/docs` → 404, `NODE_ENV=production` (23.12 da ham tekshirilgan)
-- [x] Baza va backup **O'zbekistondagi** serverlarda — **ustoz qarori, 25.12.2026:** server Fransiyada (Contabo) qoladi (1-bo'lim)
+- [ ] Baza va backup **O'zbekistondagi** serverlarda — bajarilmagan (server Fransiyada, Contabo). Og'ish qabul qilingan, ustoz qarori 25.12.2026 (1-bo'lim)
 - [x] Kunlik backup ishlaydi (24.12, 25.12 03:00 OK, Telegram xabari keldi); saqlash: 14 kun + deploy oldidagi 30 kun
-- [x] Backup'ning shifrlangan tashqi nusxasi — **ustoz qarori, 25.12.2026:** hozircha kerak emas (6-bo'lim)
+- [ ] Backup'ning shifrlangan tashqi nusxasi — bajarilmagan (nusxalar faqat shu serverda). Og'ish qabul qilingan, ustoz qarori 25.12.2026 (6-bo'lim)
 - [x] Backup'dan tiklash sinab ko'rilgan — 25.12.2026, 3 soniya, MOS KELDI (7.1)
 - [ ] Monitoring ogohlantirishi sinalgan (8-bo'lim) — disk ogohlantirishi Telegramga keldi (25.12, `LIMIT=50`); UptimeRobot hali yo'q (8.1)
 - [x] `disk-check.sh` serverda cron'ga qo'yilgan — 25.12.2026 (8.2)
