@@ -123,7 +123,7 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 ## 7. Tiklashni sinash (natija shu yerga yoziladi)
 
-> **Holat: o'tkazildi (25.12 va 26.12.2026) — MOS KELDI**, natija 7.1 jadvalida. Bemor hali yo'q (T-61 import qilinmagan) bo'lgani uchun 17 jadvalning hammasi qo'shimcha solishtirildi.
+> **Holat:** 25.12.2026 — sinov o'tkazildi, **MOS KELDI**. 26.12.2026 — tuzatilgan skript bilan takroriy sinov: backup tiklandi, lekin prod raqamlari berilmagani uchun **taqqoslash o'tkazilmadi** (skript tuzatishini tekshirish). Natija 7.1 jadvalida. Bemor hali yo'q (T-61 import qilinmagan) bo'lgani uchun 17 jadvalning hammasi qo'shimcha solishtirildi.
 > Serverdagi backup'lar **shifrlanmagan** (.gpg yo'q, shaxsiy kalit yo'q) — shuning uchun bemor ma'lumoti serverdan **chiqmaydi** (TZ 7-bandi). Sinov **production serverning o'zida** o'tkaziladi: vaqtinchalik `postgres:17` konteyneri (`f2_restore_test` bazasi) ochiladi, oxirida o'chiriladi. Kerak: `bash`, `docker`, `tar`.
 > Skript production'ga tegmaydi: production bazasiga va konteynerlariga ham tegmaydi.
 
@@ -169,9 +169,9 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 | Sana | Backup fayli | Tiklash vaqti | Bemorlar (prod / test) | To'lovlar (prod / test) | Summa (prod / test) | Uploads (prod / test) | Mos keldimi | Kim |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25.12.2026 | `db_20261225_030001_daily.dump`, `uploads_20261225_030001_daily.tar.gz` | 3 soniya (butun sinov 15 soniya) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | MOS KELDI | Ustoz (NAVI bilan) |
-| 26.12.2026 | `db_20261226_030001_daily.dump`, `uploads_20261226_030001_daily.tar.gz` | 2 soniya | — | — | — | — | MOS KELDI (5-qadam o'tdi) | Ustoz |
+| 26.12.2026 | `db_20261226_030002_daily.dump`, `uploads_20261226_030002_daily.tar.gz` | 2 soniya | — / 0 | — / 0 | — / 0 | — / 0 | taqqoslanmadi (skript tuzatishini tekshirish) | Ustoz |
 
-26.12.2026 dagi takroriy sinov (tuzatilgan skript bilan): `restore-test.sh` **admin papkasidan (`/home/deploy`) aylanma yo'lsiz** ishga tushirildi — shu sababli `cd /` va to'liq yo'l tekshiruvi serverda ham tasdiqlandi. Backup 2 soniyada tiklandi, 5-qadam o'tdi, **exit 0**, vaqtinchalik konteyner qolmadi. Nisbiy yo'l berilganda skript aniq xabar bilan **exit 2** beradi. Kunlik backup 26.12 da ham OK.
+26.12.2026 dagi takroriy sinov (tuzatilgan skript bilan): `restore-test.sh` **admin papkasidan (`/home/deploy`) aylanma yo'lsiz** ishga tushirildi — shu sababli `cd /` va to'liq yo'l tekshiruvi serverda ham tasdiqlandi. Backup 2 soniyada tiklandi, **exit 0**, vaqtinchalik konteyner qolmadi. Prod raqamlari berilmagani uchun skript «qo'lda solishtiring» degan xabar bilan tugadi — bu taqqoslash emas, skript tuzatishining (yo'l va `cd /`) ishlashini tekshirish edi. Nisbiy yo'l berilganda skript aniq xabar bilan **exit 2** beradi. Kunlik backup 26.12 da ham OK.
 
 Qo'shimcha tekshiruv (25.12.2026): prod'da hali bemor yo'q, shuning uchun **17 jadvalning hammasi** prod bilan solishtirildi — hammasi mos: `User` 6, `Service` 15, `ServiceCategory` 4, `Chair` 3, `DoctorSchedule` 18, `AuditLog` 123, `RefreshToken` 56, `_prisma_migrations` 2. Vaqtinchalik konteyner o'chirildi (`docker ps -a | grep f2-restore-test` bo'sh).
 
