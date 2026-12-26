@@ -3,6 +3,8 @@
 # Server boshqa loyihalar bilan UMUMIY — foiz butun disk uchun hisoblanadi (df -P /).
 # Serverdagi joyi: /opt/f2/zyron/disk-check.sh
 set -euo pipefail
+# Qaysi papkadan ishga tushirilsa ham bir xil ishlashi uchun ildiz papkaga o'tamiz (backup.sh dagi kabi)
+cd /
 
 ENV_FILE="${ENV_FILE:-/opt/f2/zyron/backup.env}"
 LIMIT="${LIMIT:-80}"

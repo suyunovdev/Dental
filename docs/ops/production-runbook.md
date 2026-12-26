@@ -5,9 +5,10 @@ Staging haqida: [`runbook.md`](runbook.md).
 
 > **Holat (25.12.2026):** Production ishlayapti: `https://dental.zyron.uz` (HTTP → 301 → HTTPS, HSTS bor) — ustoz tekshirdi.
 > Kunlik backup 24.12 va 25.12 da soat 03:00 da OK o'tdi, Telegram xabari keldi.
-> Server hozircha **Fransiyada (Contabo)** — bu O'zbekiston talabiga mos emas, **ochiq, ustoz qarori kutilmoqda** (1-bo'lim).
-> Backup nusxalari **faqat shu serverda**, shifrlangan tashqi nusxa hali yo'q — **ochiq, ustoz qarori kutilmoqda** (6-bo'lim).
-> Hali qilinmagan: tiklash sinovi (7-bo'lim), monitoring (8-bo'lim, `disk-check.sh` cron'da yo'q).
+> Server **Fransiyada (Contabo)** qoladi — **ustoz qarori, 25.12** (1-bo'lim).
+> Backup nusxalari **faqat shu serverda**, shifrlangan tashqi nusxa **hozircha kerak emas** — **ustoz qarori, 25.12** (6-bo'lim).
+> Tiklash sinovi **o'tkazildi (25.12.2026, MOS KELDI)** — 7.1-bo'lim. `disk-check.sh` **cron'ga qo'yildi (25.12)** — 8.2-bo'lim.
+> Hali qilinmagan: UptimeRobot monitori (8.1-bo'lim), rollback sinovi (10-bo'lim).
 > Serverda haqiqatda ishlaydigan **deploy skripti — `/opt/f2/zyron/promote.sh`** (repoda yo'q; repodagi `deploy/prod/deploy.sh` serverda ishlatilmaydi) — 5-bo'lim.
 > Repoda tayyor: `deploy-prod.yml`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
 > Serverda haqiqatda ishlaydigan backup skripti — `/opt/f2/zyron/backup.sh` (repodagi `deploy/prod/backup.sh` emas). Nusxalar hozircha **shifrlanmagan** (6-bo'lim).
@@ -15,10 +16,10 @@ Staging haqida: [`runbook.md`](runbook.md).
 
 ---
 
-## 1. Server (hozircha Fransiyada — Contabo)
+## 1. Server (Fransiyada — Contabo; ustoz qarori, 25.12)
 
-> **⚠ Ochiq, ustoz qarori kutilmoqda:** talab — **O'zbekistondagi** VPS (qonun talabi — `docs/arxitektura.md` 10-bo'lim).
-> Hozir server **Fransiyada (Contabo)** da turadi, ya'ni bu talab bajarilmagan. Server O'zbekistonga ko'chiriladimi yoki boshqa yechim bo'ladimi — ustoz aytadi.
+> **Ustoz qarori, 25.12.2026:** server **Fransiyada (Contabo)** da qoladi.
+> Talab — **O'zbekistondagi** VPS (`docs/arxitektura.md` 10-bo'lim), ya'ni bu talabdan og'ish bor; og'ish ustoz tomonidan qabul qilingan, boshqa chora talab qilinmaydi.
 
 Server: 2–4 vCPU, 4–8 GB RAM, 80+ GB SSD, Ubuntu 24.04 LTS.
 Sozlash staging bilan bir xil: `runbook.md` 1-bo'lim (SSH kalit, UFW — faqat 22/80/443, Docker, `/opt/f2` ga klonlash), farqi — production foydalanuvchisi **`f2deploy`**.
@@ -107,10 +108,9 @@ Serverdagi deploy skripti — `/opt/f2/zyron/promote.sh` (repoda yo'q; repodagi 
 
 ## 6. Backup (har kuni 03:00 Toshkent = 23:00 CET)
 
-> **⚠ Ochiq, ustoz qarori kutilmoqda:** nusxalar **faqat shu serverda** saqlanadi, **tashqi (offsite) nusxa hali yo'q**.
-> 24.12 va 25.12 dagi backup'lar muvaffaqiyatli o'tdi, lekin ularni server bilan birga yo'qolish xavfi bor (server nosozligi, o'chirib qo'yilishi).
+> **Ustoz qarori, 25.12.2026:** **shifrlangan tashqi (offsite) backup hozircha kerak emas.** Nusxalar **faqat shu serverda** saqlanadi.
+> 24.12 va 25.12 dagi backup'lar muvaffaqiyatli o'tdi; server bilan birga yo'qolish xavfi qabul qilingan.
 > Nusxalar **shifrlanmagan** (gpg ham, shaxsiy kalit ham yo'q) — shuning uchun ular serverdan chiqarilmaydi (7-bo'lim, TZ 7-bandi).
-> Tashqi nusxa qayerga va qanday qo'yilishi (O'zbekistondagi server/papka) — ustoz aytadi.
 
 Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `deploy/prod/backup.sh` (gpg + rclone varianti) serverda ishlatilmaydi.
 
@@ -123,7 +123,7 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 ## 7. Tiklashni sinash (natija shu yerga yoziladi)
 
-> **Holat: hali o'tkazilmagan (25.12.2026).** Serverda **ustoz bilan birga** bajariladi. Hozir production'da haqiqiy bemor yo'q (T-61 import qilinmagan) — sinash uchun eng qulay payt.
+> **Holat: o'tkazildi (25.12.2026) — MOS KELDI**, natija 7.1 jadvalida. Bemor hali yo'q (T-61 import qilinmagan) bo'lgani uchun 17 jadvalning hammasi qo'shimcha solishtirildi.
 > Serverdagi backup'lar **shifrlanmagan** (.gpg yo'q, shaxsiy kalit yo'q) — shuning uchun bemor ma'lumoti serverdan **chiqmaydi** (TZ 7-bandi). Sinov **production serverning o'zida** o'tkaziladi: vaqtinchalik `postgres:17` konteyneri (`f2_restore_test` bazasi) ochiladi, oxirida o'chiriladi. Kerak: `bash`, `docker`, `tar`.
 > Skript production'ga tegmaydi: production bazasiga va konteynerlariga ham tegmaydi.
 
@@ -168,7 +168,9 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 | Sana | Backup fayli | Tiklash vaqti | Bemorlar (prod / test) | To'lovlar (prod / test) | Summa (prod / test) | Uploads (prod / test) | Mos keldimi | Kim |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| _to'ldiriladi_ | | | | | | | | | |
+| 25.12.2026 | `db_20261225_030001_daily.dump`, `uploads_20261225_030001_daily.tar.gz` | 3 soniya (butun sinov 15 soniya) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | MOS KELDI | Ustoz (NAVI bilan) |
+
+Qo'shimcha tekshiruv (25.12.2026): prod'da hali bemor yo'q, shuning uchun **17 jadvalning hammasi** prod bilan solishtirildi — hammasi mos: `User` 6, `Service` 15, `ServiceCategory` 4, `Chair` 3, `DoctorSchedule` 18, `AuditLog` 123, `RefreshToken` 56, `_prisma_migrations` 2. Vaqtinchalik konteyner o'chirildi (`docker ps -a | grep f2-restore-test` bo'sh).
 
 ### 7.2. Production'ni backup'dan haqiqiy tiklash (baza buzilganda)
 
@@ -237,7 +239,7 @@ COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.y
 
 ## 8. Monitoring
 
-> **Holat (25.12.2026): hali sozlanmagan.** UptimeRobot monitori ham, serverda `disk-check.sh` cron'i ham yo'q. Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), shuning uchun 80% chegaraga yaqin va disk tekshiruvi birinchi navbatda qo'yiladi.
+> **Holat (25.12.2026):** `disk-check.sh` serverda **cron'ga qo'yildi** (8.2). **UptimeRobot monitori hali yo'q** (8.1). Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), 80% chegaraga yaqin.
 
 ### 8.1. UptimeRobot — avval staging'da sinash
 
@@ -269,6 +271,12 @@ Skript repoda bor: `deploy/prod/disk-check.sh` — disk **80%** dan oshsa Telegr
 3. Qo'lda sinash (`f2deploy` nomidan): `bash /opt/f2/zyron/disk-check.sh; df -h /` — hozir 75%, xabar **kelmasligi** kerak (80% dan past). Xabar kelishini bir marta `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinab ko'rish mumkin — Telegramga ogohlantirish keladi.
 4. Bir soatdan keyin cron ishlaganini log'dan ko'rish (`cat /opt/f2/logs/zyron-disk.log`).
 
+**Bajarildi (25.12.2026, ustoz):**
+- `/opt/f2/zyron/disk-check.sh` va `restore-test.sh` serverga qo'yildi — nusxalarning sha256'si repodagi bilan mos.
+- `f2deploy` crontab'iga qo'shildi: `0 * * * * … >> /opt/f2/logs/zyron-disk.log`.
+- Qo'lda ishga tushirilganda disk **75%** edi — xabar **ketmadi** (to'g'ri, 80% dan past). `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinovda ogohlantirish **Telegramga keldi**.
+- Qo'shimcha tuzatish: `restore-test.sh` va `disk-check.sh` boshiga `cd /` qo'yildi — aks holda admin papkasidan ishga tushirilganda 5-qadamdagi `find` boshqa papkalarga tiqilib «Permission denied» berardi. **Serverdagi nusxalarni yangilash kerak** (ustoz qo'yadi).
+
 ## 9. Kimda qanday kirish bor
 
 | Kim | Nima | Izoh |
@@ -286,11 +294,11 @@ Izohlar (25.12.2026, ustoz izohidan keyin):
 
 - [x] Domen HTTPS bilan ochiladi, HTTP → HTTPS (301), HSTS bor — 25.12 ustoz tekshirdi
 - [x] `NODE_ENV=production`, Swagger o'chiq — 25.12: `/api/docs` → 404, `NODE_ENV=production` (23.12 da ham tekshirilgan)
-- [ ] Baza va backup **O'zbekistondagi** serverlarda — hozircha Fransiyada (Contabo), **ochiq, ustoz qarori kutilmoqda**
+- [x] Baza va backup **O'zbekistondagi** serverlarda — **ustoz qarori, 25.12.2026:** server Fransiyada (Contabo) qoladi (1-bo'lim)
 - [x] Kunlik backup ishlaydi (24.12, 25.12 03:00 OK, Telegram xabari keldi); saqlash: 14 kun + deploy oldidagi 30 kun
-- [ ] Backup'ning shifrlangan tashqi nusxasi — hozircha yo'q, **ochiq, ustoz qarori kutilmoqda**
-- [ ] Backup'dan tiklash sinab ko'rilgan — natija va vaqt 7-bo'limda
-- [ ] Monitoring ogohlantirishi sinalgan (8-bo'lim)
-- [ ] `disk-check.sh` serverda cron'ga qo'yilgan (8.2)
+- [x] Backup'ning shifrlangan tashqi nusxasi — **ustoz qarori, 25.12.2026:** hozircha kerak emas (6-bo'lim)
+- [x] Backup'dan tiklash sinab ko'rilgan — 25.12.2026, 3 soniya, MOS KELDI (7.1)
+- [ ] Monitoring ogohlantirishi sinalgan (8-bo'lim) — disk ogohlantirishi Telegramga keldi (25.12, `LIMIT=50`); UptimeRobot hali yo'q (8.1)
+- [x] `disk-check.sh` serverda cron'ga qo'yilgan — 25.12.2026 (8.2)
 - [ ] Rollback sinab ko'rilgan
 - [ ] #91 merge'idan keyingi Deploy Production yashil o'tdi

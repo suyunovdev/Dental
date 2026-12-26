@@ -12,6 +12,9 @@
 #   PROD_PATIENTS=120 PROD_PAYMENTS=340 PROD_SUM=52000000 PROD_UPLOADS=810 bash restore-test.sh <db> <uploads>
 # Ochilgan uploads fayllarini ko'rish uchun: KEEP_WORK=1 ... (papka yo'li chop etiladi, o'zingiz o'chirasiz)
 set -euo pipefail
+# Qaysi papkadan ishga tushirilsa ham bir xil ishlashi uchun ildiz papkaga o'tamiz (backup.sh dagi kabi):
+# admin papkasidan ishga tushirilsa 5-qadamdagi find boshqa papkalarga tiqilib "Permission denied" beradi
+cd /
 
 BACKUP_DB="${1:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
 BACKUP_UPLOADS="${2:?Ishlatish: restore-test.sh <db.dump[.gpg]> <uploads.tar.gz[.gpg]>}"
