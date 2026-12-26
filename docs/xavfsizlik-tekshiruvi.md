@@ -1,6 +1,6 @@
 # Xavfsizlik tekshiruvi hisoboti (T-58)
 
-**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-21, T-58/T-61)
+**Tekshirilgan sana:** 2026-12-04 (**yangilangan:** 2026-12-22, T-58/T-61)
 **Asos:** [docs/arxitektura.md](arxitektura.md) (10-bo'lim) va [docs/tz/muhammadyusuf-backend-2.md](tz/muhammadyusuf-backend-2.md) (T-58).
 
 ---
@@ -54,9 +54,11 @@
 
 **Birinchi tekshiruv (2026-12-04):** 6 ta zaiflik (barchasi tranzitiv bog'liqliklarda), 1 ta critical — `cross-spawn`.
 
-**Tuzatish (T-58, PR #53 & T-58-61-yakuniy):** `backend/` ichida `@nestjs/mau` olib tashlandi, `@nestjs/cli` va `minimatch` yangilandi. `npm audit fix` ishga tushirildi.
+**Tuzatish (T-58, PR #53):** `backend/` ichida `npm audit fix` (`--force` siz) ishga tushirildi — `cross-spawn` `7.0.6` → `7.1.2` ga yangilandi, **critical zaiflik qolmadi**.
 
-**Hozirgi holat (2026-12-22, `npm audit --omit=dev`):** 7 ta zaiflik (6 high, 1 moderate; maydonlar zanjiri bilan). Haqiqiy asosiy paketlar 4 ta bo'lib, barchasi tranzitiv va risk accepted qarori qilingan:
+**Tuzatish (T-58, PR #81):** `backend/` ichida `@nestjs/mau` (va unga tegishli 46 ta paket) olib tashlandi, `npm audit fix` bilan `@nestjs/cli` (`12.0.15`) va `minimatch` (`11.0.9`) yangilandi — dev'dagi high zaifliklar yo'qoldi.
+
+**Hozirgi holat (2026-12-22, `npm audit --omit=dev`):** 7 ta zaiflik (6 high, 1 moderate; zanjir bo'yicha sanalgan paketlar bilan). Haqiqiy asosiy paketlar 4 ta bo'lib, barchasi tranzitiv va risk accepted qarori qilingan:
 
 | Paket | Daraja | Izoh va qabul qilingan qaror |
 | --- | :---: | --- |

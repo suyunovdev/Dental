@@ -1,0 +1,5 @@
+categoryName,name,price,durationMin,code
+Terapiya,Namuna ko'rik va konsultatsiya,100000,30,SMP-001
+Terapiya,Namuna yorug'lik plombasi,350000,45,SMP-002
+Jarrohlik,Namuna oddiy tish olish,250000,30,SMP-003
+Terapiya,Xato narxli qator,-5000,30,SMP-ERR

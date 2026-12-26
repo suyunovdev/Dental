@@ -1,0 +1,4 @@
+firstName,lastName,middleName,phone,phone2,birthDate,gender,address,allergies,note
+Test,Bemorov,Namuna,+998900000001,,1990-05-15,ERKAK,Namuna manzil 1,Yo'q,Soxta namuna yozuv
+Sinov,Bemorova,,90 000 00 02,+998900000003,1995-08-20,AYOL,Namuna manzil 2,Penitsillin,Soxta namuna yozuv
+Xato,Telefonov,,12345,,2000-01-01,MALE,,,Noto'g'ri telefon sinovi
