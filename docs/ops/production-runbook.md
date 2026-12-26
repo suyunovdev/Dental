@@ -123,7 +123,7 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 
 ## 7. Tiklashni sinash (natija shu yerga yoziladi)
 
-> **Holat: o'tkazildi (25.12.2026) — MOS KELDI**, natija 7.1 jadvalida. Bemor hali yo'q (T-61 import qilinmagan) bo'lgani uchun 17 jadvalning hammasi qo'shimcha solishtirildi.
+> **Holat:** 25.12.2026 — sinov o'tkazildi, **MOS KELDI**. 26.12.2026 — tuzatilgan skript bilan takroriy sinov: backup tiklandi, lekin prod raqamlari berilmagani uchun **taqqoslash o'tkazilmadi** (skript tuzatishini tekshirish). Natija 7.1 jadvalida. Bemor hali yo'q (T-61 import qilinmagan) bo'lgani uchun 17 jadvalning hammasi qo'shimcha solishtirildi.
 > Serverdagi backup'lar **shifrlanmagan** (.gpg yo'q, shaxsiy kalit yo'q) — shuning uchun bemor ma'lumoti serverdan **chiqmaydi** (TZ 7-bandi). Sinov **production serverning o'zida** o'tkaziladi: vaqtinchalik `postgres:17` konteyneri (`f2_restore_test` bazasi) ochiladi, oxirida o'chiriladi. Kerak: `bash`, `docker`, `tar`.
 > Skript production'ga tegmaydi: production bazasiga va konteynerlariga ham tegmaydi.
 
@@ -169,6 +169,9 @@ Serverda **haqiqatda ishlaydigan** skript: `/opt/f2/zyron/backup.sh`. Repodagi `
 | Sana | Backup fayli | Tiklash vaqti | Bemorlar (prod / test) | To'lovlar (prod / test) | Summa (prod / test) | Uploads (prod / test) | Mos keldimi | Kim |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25.12.2026 | `db_20261225_030001_daily.dump`, `uploads_20261225_030001_daily.tar.gz` | 3 soniya (butun sinov 15 soniya) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | MOS KELDI | Ustoz (NAVI bilan) |
+| 26.12.2026 | `db_20261226_030002_daily.dump`, `uploads_20261226_030002_daily.tar.gz` | 2 soniya | — / 0 | — / 0 | — / 0 | — / 0 | taqqoslanmadi (skript tuzatishini tekshirish) | Ustoz |
+
+26.12.2026 dagi takroriy sinov (tuzatilgan skript bilan): `restore-test.sh` **admin papkasidan (`/home/deploy`) aylanma yo'lsiz** ishga tushirildi — shu sababli `cd /` va to'liq yo'l tekshiruvi serverda ham tasdiqlandi. Backup 2 soniyada tiklandi, **exit 0**, vaqtinchalik konteyner qolmadi. Prod raqamlari berilmagani uchun skript «qo'lda solishtiring» degan xabar bilan tugadi — bu taqqoslash emas, skript tuzatishining (yo'l va `cd /`) ishlashini tekshirish edi. Nisbiy yo'l berilganda skript aniq xabar bilan **exit 2** beradi. Kunlik backup 26.12 da ham OK.
 
 Qo'shimcha tekshiruv (25.12.2026): prod'da hali bemor yo'q, shuning uchun **17 jadvalning hammasi** prod bilan solishtirildi — hammasi mos: `User` 6, `Service` 15, `ServiceCategory` 4, `Chair` 3, `DoctorSchedule` 18, `AuditLog` 123, `RefreshToken` 56, `_prisma_migrations` 2. Vaqtinchalik konteyner o'chirildi (`docker ps -a | grep f2-restore-test` bo'sh).
 
@@ -239,7 +242,7 @@ COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.y
 
 ## 8. Monitoring
 
-> **Holat (25.12.2026):** `disk-check.sh` serverda **cron'ga qo'yildi** (8.2). **UptimeRobot monitori hali yo'q** (8.1). Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), 80% chegaraga yaqin.
+> **Holat (26.12.2026):** `disk-check.sh` serverda **cron'ga qo'yildi** (8.2), skriptning serverdagi nusxasi PR #109 (`c04c373`) dagi bilan bir xil. **UptimeRobot monitori hali yo'q** (8.1). Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), 80% chegaraga yaqin.
 
 ### 8.1. UptimeRobot — avval staging'da sinash
 
@@ -269,13 +272,17 @@ Skript repoda bor: `deploy/prod/disk-check.sh` — disk **80%** dan oshsa Telegr
    ```
    Nega `f2deploy`: `backup.env` (600) va `/var/backups/f2-zyron` (700) shu foydalanuvchiga tegishli — `deploy` nomidan ishga tushsa skript ularni o'qiy olmay, `exit 1` bilan yiqilardi.
 3. Qo'lda sinash (`f2deploy` nomidan): `bash /opt/f2/zyron/disk-check.sh; df -h /` — hozir 75%, xabar **kelmasligi** kerak (80% dan past). Xabar kelishini bir marta `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinab ko'rish mumkin — Telegramga ogohlantirish keladi.
-4. Bir soatdan keyin cron ishlaganini log'dan ko'rish (`cat /opt/f2/logs/zyron-disk.log`).
+4. Bir soatdan keyin cron ishlaganini `journalctl` dan ko'rish (cron'ning o'z jurnali):
+   ```bash
+   sudo journalctl -u cron --since today | grep disk-check
+   ```
+   **Nega log fayl emas:** `disk-check.sh` faqat disk **80%** dan oshganda xabar yozadi — disk 80% dan past bo'lsa skript hech narsa chiqarmaydi va `/opt/f2/logs/zyron-disk.log` **bo'sh** qoladi (cron 22 marta ishlagan bo'lsa ham). Shuning uchun cron ishlaganini `journalctl` dan ko'riladi (ustoz izohi, 26.12.2026).
 
 **Bajarildi (25.12.2026, ustoz):**
 - `/opt/f2/zyron/disk-check.sh` va `restore-test.sh` serverga qo'yildi — nusxalarning sha256'si repodagi bilan mos.
 - `f2deploy` crontab'iga qo'shildi: `0 * * * * … >> /opt/f2/logs/zyron-disk.log`.
 - Qo'lda ishga tushirilganda disk **75%** edi — xabar **ketmadi** (to'g'ri, 80% dan past). `LIMIT=50 bash /opt/f2/zyron/disk-check.sh` bilan sinovda ogohlantirish **Telegramga keldi**.
-- Qo'shimcha tuzatish: `restore-test.sh` va `disk-check.sh` boshiga `cd /` qo'yildi — aks holda admin papkasidan ishga tushirilganda 5-qadamdagi `find` boshqa papkalarga tiqilib «Permission denied» berardi. **Serverdagi nusxalarni yangilash kerak** (ustoz qo'yadi).
+- Qo'shimcha tuzatish: `restore-test.sh` va `disk-check.sh` boshiga `cd /` qo'yildi — aks holda admin papkasidan ishga tushirilganda 5-qadamdagi `find` boshqa papkalarga tiqilib «Permission denied» berardi. **Serverdagi nusxalar yangilandi (26.12.2026, ustoz):** `/opt/f2/zyron/restore-test.sh` va `disk-check.sh` endi PR #109 (`c04c373`) dagi bilan bir xil, sha256 mos.
 
 ## 9. Kimda qanday kirish bor
 
