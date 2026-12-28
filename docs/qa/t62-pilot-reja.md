@@ -3,8 +3,8 @@
 - **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Yangilangan:** 25.12.2026 — pilot label [x], `pilot.yml` issue shabloni; T-60 runbook haqiqatga moslandi (tiklash sinovi, monitoring, 1/6/9-bo'limlar)
-- **Oldingi yangilanish:** 23.12.2026 — ustoz qarorlari: pilot 27–28.12, production 26.12 gacha, GitHub `production` environment, backend navbatchilari; 3-bo'lim: production'ga birinchi deploy va kunlik backup yoqildi, tiklash sinovi hali qilinmagan; deploy run'ining «failure» sababi (#91) qo'shildi
+- **Yangilangan:** 28.12.2026 — 3-bo'lim hozirgi holatga moslandi (tiklash sinovi [x], T-61 staging sinovi, #91 dan keyingi Deploy Production, T-63 va akkauntlar); yakuniy hisobot shabloni qo'shildi: `docs/qa/t62-yakuniy-hisobot.md`
+- **Oldingi yangilanish:** 27.12.2026 — ustoz ko'rigi: 3-bo'limni hozirgi holatga moslash va yakuniy hisobot shabloni; 25.12.2026: pilot label [x], `pilot.yml` issue shabloni, T-60 runbook haqiqatga moslandi (tiklash sinovi, monitoring, 1/6/9-bo'limlar)
 - **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
 ## 1. Maqsad va sanalar
@@ -41,14 +41,16 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
   — Eslatma: o'sha kungi Deploy Production run'i GitHub'da «failure» bo'lib ko'rindi —
   xato serverdagi deploy yoki backup'da emas, oxirgi health tekshiruv qadamidagi bash tirnog'ida edi.
   #91 da tuzatildi. **#91 merge bo'lgach, keyingi deploy yashil o'tishi kerak** (shuni tekshirish kerak).
-  - [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — 25.12 holat: hali ishga tushmagan, keyingi deploy kutilmoqda
+  - [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — 28.12 holat: #91 (`6b82f68`, 24.12) merge qilingan, lekin shundan keyin Deploy Production umuman ishga tushmagan; birinchi production deploy hali oldinda
 - [x] GitHub'da `production` environment ochilgan: Deploy Production faqat `main`dan va ustoz tasdiqlagandan keyin ishga tushadi
   — 23.12.2026: ustoz tasdig'i bilan birinchi marta ishladi; deploy oldidan backup olindi
 - [x] T-60: kunlik backup cron ishlaydi (23.12.2026 dan yoqilgan, har kuni soat 03:00, Toshkent)
-- [ ] T-60: backup'dan tiklash sinovi o'tkazilgan — **hali qilinmagan** (runbook 7-bo'lim, natija o'sha jadvalga yoziladi)
+- [x] T-60: backup'dan tiklash sinovi o'tkazilgan — **25.12.2026, MOS KELDI** (`db_20261225_030001_daily.dump` va `uploads_20261225_030001_daily.tar.gz` tiklandi, prod raqamlari mos keldi, runbook §7.1)
+  — 26.12.2026: tuzatilgan skript bilan takroriy sinov — backup 2 soniyada tiklandi, lekin prod raqamlari berilmagani uchun taqqoslash o'tkazilmadi (runbook §7.1)
 - [ ] T-61 yopilgan: xizmatlar, narxlar, xodimlar, kreslolar, boshlang'ich bemorlar kiritilgan
-- [ ] T-63: har rol o'qitilgan (admin, resepshn, kassir, shifokor)
-- [ ] Har bir xodimga akkaunt berilgan, vaqtinchalik parol **birinchi kirishda almashtiriladi**
+  — 25.12.2026: import skripti staging'da sinovdan o'tdi (sinov ma'lumotlari bilan); haqiqiy klinika ma'lumotlarini production'ga **ustoz kiritadi** — shuning uchun hali `[ ]`
+- [ ] T-63: har rol o'qitilgan (admin, resepshn, kassir, shifokor) — 28.12 holat: o'qitish hali o'tkazilmagan
+- [ ] Har bir xodimga akkaunt berilgan, vaqtinchalik parol **birinchi kirishda almashtiriladi** — 28.12 holat: akkauntlar hali berilmagan (T-63 bilan birga)
 - [ ] Klinikada internet va kamida 2 ta planshet/kompyuter tayyor (1024×768 tekshirilgan)
 - [ ] Zaxira yo'l kelishilgan: qog'oz jurnal qanday yuritiladi (5-bo'lim)
 - [x] GitHub'da `pilot` belgisi (label) yaratilgan va issue shabloni tayyor
@@ -128,6 +130,8 @@ Kun oxiri xulosasi (har kun 3 qator):
 Tuzilishi: nima ishladi (raqamlar bilan) · nima muammo bo'ldi (issue
 ro'yxati va holati) · xodimlar fikri (5 savol) · tavsiya (tizimni to'liq
 joriy etish / tuzatib qayta sinash / to'xtatish).
+
+Shablon: [`docs/qa/t62-yakuniy-hisobot.md`](t62-yakuniy-hisobot.md) — raqamlar pilotdan keyin to'ldiriladi.
 
 ## 11. Qabul mezonlari (TZ)
 
