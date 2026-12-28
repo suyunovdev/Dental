@@ -3,7 +3,7 @@
 - **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Yangilangan:** 28.12.2026 — 1-bo'lim: 1-kun 04.01.2027, 2-kun 05.01.2027 (ustoz qarori), zaxira kun `___`; 3-bo'lim hozirgi holatga moslandi (tiklash sinovi [x], T-61 staging sinovi, #91 dan keyingi Deploy Production, T-63 va akkauntlar); yakuniy hisobot shabloni qo'shildi: `docs/qa/t62-yakuniy-hisobot.md`
+- **Yangilangan:** 28.12.2026 — 1-bo'lim: 1-kun 04.01.2027, 2-kun 05.01.2027 (ustoz qarori), zaxira kun `___`; 3-bo'lim hozirgi holatga moslandi (tiklash sinovi [x], T-61 staging sinovi, #91 dan keyingi Deploy Production, T-63 va akkauntlar); yakuniy hisobot shabloni qo'shildi: `docs/qa/t62-yakuniy-hisobot.md`; #91 tekshiruvi pilotdan oldingi Deploy Production'ga ko'chirildi (T-61 uchun #108 prod'da bo'lishi shart)
 - **Oldingi yangilanish:** 27.12.2026 — ustoz ko'rigi: 3-bo'limni hozirgi holatga moslash va yakuniy hisobot shabloni; 25.12.2026: pilot label [x], `pilot.yml` issue shabloni, T-60 runbook haqiqatga moslandi (tiklash sinovi, monitoring, 1/6/9-bo'limlar)
 - **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
@@ -42,14 +42,14 @@ ko'riladi, oxirgi bemordan keyin 15 daqiqa saralash.
   — Eslatma: o'sha kungi Deploy Production run'i GitHub'da «failure» bo'lib ko'rindi —
   xato serverdagi deploy yoki backup'da emas, oxirgi health tekshiruv qadamidagi bash tirnog'ida edi.
   #91 da tuzatildi. **#91 merge bo'lgach, keyingi deploy yashil o'tishi kerak** (shuni tekshirish kerak).
-  - [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — 28.12 holat: #91 (`6b82f68`, 24.12) merge qilingan, lekin shundan keyin Deploy Production umuman ishga tushmagan; birinchi production deploy hali oldinda. Rollback sinovidan keyin oldinga qaytishda tekshiriladi (runbook 5.1, 05.01.2027)
+  - [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — 28.12 holat: #91 (`6b82f68`, 24.12) merge qilingan, lekin shundan keyin Deploy Production umuman ishga tushmagan; birinchi production deploy hali oldinda. **Pilotdan oldingi Deploy Production'da** tekshiriladi (rollback sinovidan keyingi qaytishda emas): T-61 importi uchun #108 prod'da bo'lishi shart, T-61 esa pilotdan oldin yopiladi (runbook 10-bo'lim)
 - [x] GitHub'da `production` environment ochilgan: Deploy Production faqat `main`dan va ustoz tasdiqlagandan keyin ishga tushadi
   — 23.12.2026: ustoz tasdig'i bilan birinchi marta ishladi; deploy oldidan backup olindi
 - [x] T-60: kunlik backup cron ishlaydi (23.12.2026 dan yoqilgan, har kuni soat 03:00, Toshkent)
 - [x] T-60: backup'dan tiklash sinovi o'tkazilgan — **25.12.2026, MOS KELDI** (`db_20261225_030001_daily.dump` va `uploads_20261225_030001_daily.tar.gz` tiklandi, prod raqamlari mos keldi, runbook §7.1)
   — 26.12.2026: tuzatilgan skript bilan takroriy sinov — backup 2 soniyada tiklandi, lekin prod raqamlari berilmagani uchun taqqoslash o'tkazilmadi (runbook §7.1)
 - [ ] T-61 yopilgan: xizmatlar, narxlar, xodimlar, kreslolar, boshlang'ich bemorlar kiritilgan
-  — 25.12.2026: import skripti staging'da sinovdan o'tdi (sinov ma'lumotlari bilan); haqiqiy klinika ma'lumotlarini production'ga **ustoz kiritadi** — shuning uchun hali `[ ]`
+  — 25.12.2026: import skripti staging'da sinovdan o'tdi (sinov ma'lumotlari bilan); haqiqiy klinika ma'lumotlarini production'ga **ustoz kiritadi** — shuning uchun hali `[ ]`. Shart: importdan oldin PR #108 production'ga chiqarilgan bo'lishi kerak (pilotdan oldingi Deploy Production)
 - [ ] T-63: har rol o'qitilgan (admin, resepshn, kassir, shifokor) — 28.12 holat: o'qitish hali o'tkazilmagan
 - [ ] Har bir xodimga akkaunt berilgan, vaqtinchalik parol **birinchi kirishda almashtiriladi** — 28.12 holat: akkauntlar hali berilmagan (T-63 bilan birga)
 - [ ] Klinikada internet va kamida 2 ta planshet/kompyuter tayyor (1024×768 tekshirilgan)

@@ -110,10 +110,11 @@ Serverdagi deploy skripti — `/opt/f2/zyron/promote.sh` (repoda yo'q; repodagi 
 
 > **Ustoz qarori (28.12.2026):** sinov **05.01.2027** kuni (pilotning 2-kuni) o'tkaziladi. Sinovda sayt **1–2 daqiqa** ishlamaydi — sinov **klinika ish vaqtidan tashqarida** ustoz bilan kelishilgan vaqtda o'tadi.
 > Buyruqni **ustoz bajaradi**, Diyorbek kuzatib boradi va natijani jadvalga yozadi.
+> **Eslatma:** rollback `:prev` tegini o'zgartiradi — haqiqiy SHA'lar sinov kunida A-1 qadamda yozib olinadi (jadvalda «qaysi SHA dan qaysi SHA ga»).
 
 `promote.sh rollback` nima qiladi (5-bo'limdagi qisqacha izoh, batafsil):
 1. Avval **prerollback backup** oladi (baza + uploads, `/var/backups/f2-zyron/`).
-2. `:prev` tegdagi image'ni `:current` qiladi — **rollback qilingan image o'z tegini yo'qotadi**.
+2. `:prev` tegdagi image'ni `:current` qiladi. Rollback'dan oldingi `:current` (hozirgi SHA) image **tegsiz qoladi**; `:current` va `:prev` ikkalasi ham endi **oldingi SHA**ni ko'rsatadi.
 3. `release.prev` faylini `release.env` ga ko'chiradi (oldingi SHA).
 4. `backend` va `web` konteynerlarini qayta yaratadi.
 5. Health'da `version` **oldingi SHA** bo'lguncha **120 soniya** gacha kutadi.
@@ -129,7 +130,7 @@ Log: `/opt/f2/logs/zyron-deploy.log`.
    docker image ls | grep f2-zyron
    ```
    `release.env` dagi SHA — hozirgi (sinovdan keyin «oldingi» bo'ladi), `release.prev` dagi SHA — rollback qaytaradigan versiya. `docker image ls` da `:current` va `:prev` teglari ko'rinadi.
-2. **Migratsiyani tekshirish:** hozirgi va oldingi SHA orasida **Prisma migratsiyasi o'zgarganmi** (`git log --oneline <prev-sha>..<cur-sha> -- prisma/` yoki PR'lar ro'yxati). Hozirgi versiyalar orasida Prisma o'zgarishi yo'q, lekin **sinov kuni shuni qayta tekshirish kerak** — chunki migratsiya ortga qaytmaydi (5-bo'lim).
+2. **Migratsiyani tekshirish:** hozirgi va oldingi SHA orasida **Prisma migratsiyasi o'zgarganmi** (`git log --oneline <prev-sha>..<cur-sha> -- backend/prisma/` yoki PR'lar ro'yxati). Hozirgi versiyalar orasida Prisma o'zgarishi yo'q, lekin **sinov kuni shuni qayta tekshirish kerak** — chunki migratsiya ortga qaytmaydi (5-bo'lim).
 3. Health: `curl -fsS https://dental.zyron.uz/api/health` — `version` hozirgi SHA ekanini yozib olish.
 
 **B. Sinov (ustoz) — rollback**
@@ -145,12 +146,12 @@ Log: `/opt/f2/logs/zyron-deploy.log`.
    sudo -u f2deploy /opt/f2/zyron/promote.sh rollback
    ```
 7. Qaytish vaqti: buyruq boshlangandan `curl https://dental.zyron.uz/api/health` dagi `version` **oldingi SHA** bo'lguncha ketgan vaqt (kutilgan: 1–2 daqiqa).
-8. Tekshirish: brauzerda sayt ochiladi, health'dagi `version` = `release.prev` dagi SHA; `docker image ls | grep f2-zyron` — rollback qilingan image endi `:current`/`:prev` tegida emas; `/var/backups/f2-zyron/` da prerollback backup fayli bor (`ls -lh /var/backups/f2-zyron/ | grep -i pre`).
+8. Tekshirish: brauzerda sayt ochiladi, health'dagi `version` = `release.prev` dagi SHA; `docker image ls | grep f2-zyron` — rollback'dan oldingi `:current` image endi tegsiz, `:current` va `:prev` ikkalasi oldingi SHA'ni ko'rsatadi; `/var/backups/f2-zyron/` da prerollback backup fayli bor (`ls -lh /var/backups/f2-zyron/ | grep prerollback`).
 
 **C. Oldinga qaytish (sinovdan keyin)**
 
 9. Rollback qilingan image'ni qaytarishning boshqa yo'li yo'q — **faqat `Deploy Production`** orqali: Actions → `Deploy Production` → Run workflow → **staging'da ishlab turgan SHA** → ustoz tasdiqlaydi.
-   Shu bilan **#91 dan keyingi yashil deploy ham tekshiriladi** (10-bo'lim): workflow yashil o'tishi va health'dagi `version` shu SHA bo'lishi kerak.
+   Bu qadam faqat saytni qaytaradi. **#91 dan keyingi yashil deploy bu yerda tekshirilmaydi** — u pilotdan oldingi Deploy Production'da tekshiriladi (10-bo'lim, pilot-reja 3-bo'lim).
 
 **D. Natijani yozish**
 
@@ -306,7 +307,7 @@ Ogohlantirishni sinash uchun **production'ni to'xtatmang** — avval staging'da 
 
 1. UptimeRobot'da akkaunt ochiladi, alert contact → **Email** (akkaunt pochtasi) ishlatiladi. Telegram integratsiyasi bepul rejada **qulflangan** (Solo tarifda) — shuning uchun bepul bo'lgan email ogohlantirishi olinadi. (28.12: Telegram kartasida qulf belgisi ko'rindi.)
 2. **Staging monitori** qo'shiladi: turi HTTP(s), URL `https://dental.84-46-252-77.sslip.io/api/health`, interval **5 daqiqa**.
-3. «DOWN» sinovi: **ustoz** staging web'ni 10 daqiqaga to'xtatadi — 5–10 daqiqa ichida pochtaga «DOWN» xabari kelishi kerak. Keyin ustoz web'ni qayta yoqadi — «UP» xabari keladi. (Staging web'ni to'xtatish/yoqish buyrug'i — staging runbook'ida, `/opt/f2` papkasida: `docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 stop web` / `... start web`.)
+3. «DOWN» sinovi: **ustoz** staging web'ni 10 daqiqaga to'xtatadi — 5–10 daqiqa ichida pochtaga «DOWN» xabari kelishi kerak. Keyin ustoz web'ni qayta yoqadi — «UP» xabari keladi. (Staging web'ni to'xtatish/yoqish: `docker stop f2-staging-web-1` / `docker start f2-staging-web-1` — **compose emas**: `/opt/f2/.env` fayli `600 f2deploy` egaligida, admin uni o'qiy olmaydi, shuning uchun `docker compose --env-file` buyrug'i ishlamaydi.)
 4. Sinov o'tgach **production monitori** qo'shiladi: `https://dental.zyron.uz/api/health`, interval **5 daqiqa**, xuddi shu email alert contact. Production to'xtatilmaydi.
 5. Natija shu jadvalga yoziladi:
 
@@ -362,4 +363,4 @@ Izohlar (25.12.2026, ustoz izohidan keyin):
 - [ ] Monitoring ogohlantirishi sinalgan (8-bo'lim) — disk ogohlantirishi Telegramga keldi (25.12, `LIMIT=50`); UptimeRobot hali yo'q (8.1)
 - [x] `disk-check.sh` serverda cron'ga qo'yilgan — 25.12.2026 (8.2)
 - [ ] Rollback sinab ko'rilgan — rejalashtirilgan: 05.01.2027 (5.1-bo'lim)
-- [ ] #91 merge'idan keyingi Deploy Production yashil o'tdi — rollback sinovidan keyin oldinga qaytishda tekshiriladi (5.1)
+- [ ] #91 merge'idan keyin Deploy Production yashil o'tdi — **pilotdan oldingi Deploy Production'da** tekshiriladi (rollback sinovidan keyingi qaytishda emas): T-61 importi uchun #108 prod'da bo'lishi shart, T-61 esa pilotdan oldin yopiladi (28.12 ustoz ko'rigi)
