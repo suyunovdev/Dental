@@ -8,7 +8,7 @@ Staging haqida: [`runbook.md`](runbook.md).
 > Server **Fransiyada (Contabo)** qoladi — **ustoz qarori, 25.12** (1-bo'lim).
 > Backup nusxalari **faqat shu serverda**, shifrlangan tashqi nusxa **hozircha kerak emas** — **ustoz qarori, 25.12** (6-bo'lim).
 > Tiklash sinovi **o'tkazildi (25.12.2026, MOS KELDI)** — 7.1-bo'lim. `disk-check.sh` **cron'ga qo'yildi (25.12)** — 8.2-bo'lim.
-> Hali qilinmagan: UptimeRobot monitori (8.1-bo'lim), rollback sinovi (10-bo'lim).
+> Hali qilinmagan: UptimeRobot monitori (8.1-bo'lim), rollback sinovi (5.1-bo'lim) — **ustoz tartibi, 28.12.2026:** rollback sinovi 05.01.2027 da, avval UptimeRobot staging'da sinaladi (8.1).
 > Serverda haqiqatda ishlaydigan **deploy skripti — `/opt/f2/zyron/promote.sh`** (repoda yo'q; repodagi `deploy/prod/deploy.sh` serverda ishlatilmaydi) — 5-bo'lim.
 > Repoda tayyor: `deploy-prod.yml`, `deploy/prod/restore-test.sh`, `deploy/prod/disk-check.sh`.
 > Serverda haqiqatda ishlaydigan backup skripti — `/opt/f2/zyron/backup.sh` (repodagi `deploy/prod/backup.sh` emas). Nusxalar hozircha **shifrlanmagan** (6-bo'lim).
@@ -105,6 +105,55 @@ Serverdagi deploy skripti — `/opt/f2/zyron/promote.sh` (repoda yo'q; repodagi 
   2. Undan oldin **`prerollback` backup oladi** (6-bo'lim).
   3. **Migratsiyalar ortga qaytmaydi** — baza sxemasi eski holatga o'zi qaytmaydi; migratsiya o'zgargan bo'lsa, backup'dan tiklash alohida qaraladi (7-bo'lim).
   Log: `/opt/f2/logs/zyron-deploy.log`.
+
+### 5.1. Rollback sinovi — qadamma-qadam
+
+> **Ustoz qarori (28.12.2026):** sinov **05.01.2027** kuni o'tkaziladi. Sinovda sayt **1–2 daqiqa** ishlamaydi — vaqt **klinika ish vaqtidan tashqarida** ustoz bilan kelishiladi.
+> Buyruqni **ustoz bajaradi**, Diyorbek kuzatib boradi va natijani jadvalga yozadi.
+
+`promote.sh rollback` nima qiladi (5-bo'limdagi qisqacha izoh, batafsil):
+1. Avval **prerollback backup** oladi (baza + uploads, `/var/backups/f2-zyron/`).
+2. `:prev` tegdagi image'ni `:current` qiladi — **rollback qilingan image o'z tegini yo'qotadi**.
+3. `release.prev` faylini `release.env` ga ko'chiradi (oldingi SHA).
+4. `backend` va `web` konteynerlarini qayta yaratadi.
+5. Health'da `version` **oldingi SHA** bo'lguncha **120 soniya** gacha kutadi.
+
+Log: `/opt/f2/logs/zyron-deploy.log`.
+
+**A. Sinovdan oldin (serverda, `f2deploy` nomidan)**
+
+1. Hozirgi va oldingi versiyani yozib olish:
+   ```bash
+   cat /opt/f2/zyron/release.env
+   cat /opt/f2/zyron/release.prev
+   docker image ls | grep f2-zyron
+   ```
+   `release.env` dagi SHA — hozirgi (sinovdan keyin «oldingi» bo'ladi), `release.prev` dagi SHA — rollback qaytaradigan versiya. `docker image ls` da `:current` va `:prev` teglari ko'rinadi.
+2. **Migratsiyani tekshirish:** hozirgi va oldingi SHA orasida **Prisma migratsiyasi o'zgarganmi** (`git log --oneline <prev-sha>..<cur-sha> -- prisma/` yoki PR'lar ro'yxati). Hozirgi versiyalar orasida Prisma o'zgarishi yo'q, lekin **sinov kuni shuni qayta tekshirish kerak** — chunki migratsiya ortga qaytmaydi (5-bo'lim).
+3. Health: `curl -fsS https://dental.zyron.uz/api/health` — `version` hozirgi SHA ekanini yozib olish.
+
+**B. Sinov (ustoz) — rollback**
+
+4. Vaqtni belgilash: sinov klinika ish vaqtidan tashqarida, ustoz bilan kelishilgan vaqtda boshlanadi. Sayt ishlamagan vaqt yozib boriladi.
+5. Rollback:
+   ```bash
+   sudo -u f2deploy /opt/f2/zyron/promote.sh rollback
+   ```
+6. Qaytish vaqti: buyruq boshlangandan `curl https://dental.zyron.uz/api/health` dagi `version` **oldingi SHA** bo'lguncha ketgan vaqt (kutilgan: 1–2 daqiqa).
+7. Tekshirish: brauzerda sayt ochiladi, health'dagi `version` = `release.prev` dagi SHA; `docker image ls | grep f2-zyron` — rollback qilingan image endi `:current`/`:prev` tegida emas; `/var/backups/f2-zyron/` da prerollback backup fayli bor (`ls -lh /var/backups/f2-zyron/ | grep -i pre`).
+
+**C. Oldinga qaytish (sinovdan keyin)**
+
+8. Rollback qilingan image'ni qaytarishning boshqa yo'li yo'q — **faqat `Deploy Production`** orqali: Actions → `Deploy Production` → Run workflow → **staging'da ishlab turgan SHA** → ustoz tasdiqlaydi.
+   Shu bilan **#91 dan keyingi yashil deploy ham tekshiriladi** (10-bo'lim): workflow yashil o'tishi va health'dagi `version` shu SHA bo'lishi kerak.
+
+**D. Natijani yozish**
+
+| Sana | Qaysi SHA dan qaysi SHA ga | Qaytish vaqti | Sayt ishlamagan vaqt | Prerollback backup fayli | Oldinga qaytish (Deploy Production run) | Kim |
+| --- | --- | --- | --- | --- | --- | --- |
+| ___ | ___ → ___ | ___ | ___ daqiqa | ___ | ___ (run havolasi, yashil) | Ustoz (Diyorbek kuzatdi) |
+
+Jadval bilan birga A-2 qadamming natijasi ham yoziladi: **Prisma migratsiyasi o'zgarganmi** (hozircha: o'zgarish yo'q). 10-bo'limdagi «Rollback sinab ko'rilgan» bandi sinovdan keyin belgilanadi.
 
 ## 6. Backup (har kuni 03:00 Toshkent = 23:00 CET)
 
@@ -242,24 +291,24 @@ COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.y
 
 ## 8. Monitoring
 
-> **Holat (26.12.2026):** `disk-check.sh` serverda **cron'ga qo'yildi** (8.2), skriptning serverdagi nusxasi PR #109 (`c04c373`) dagi bilan bir xil. **UptimeRobot monitori hali yo'q** (8.1). Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), 80% chegaraga yaqin.
+> **Holat (26.12.2026):** `disk-check.sh` serverda **cron'ga qo'yildi** (8.2), skriptning serverdagi nusxasi PR #109 (`c04c373`) dagi bilan bir xil. **UptimeRobot monitori hali yo'q** (8.1) — 28.12 tartibi: avval staging monitori, «DOWN» sinovi, keyin production (8.1). Server diski hozir **75% band** — bu **butun disk** (server boshqa loyihalar bilan umumiy), 80% chegaraga yaqin.
 
 ### 8.1. UptimeRobot — avval staging'da sinash
 
+> **Ustoz tartibi (28.12.2026):** UptimeRobot akkauntini **Diyorbek ochadi**. Avval **staging** monitori sinaladi, keyin **production** monitori qo'shiladi. «DOWN» xabarini sinash uchun staging web'ni **ustoz 10 daqiqaga to'xtatadi, keyin qayta yoqadi**. Akkaunt paroli va API kaliti **guruhga, repoga yoki skrinshotga yozilmaydi**.
+
 Ogohlantirishni sinash uchun **production'ni to'xtatmang** — avval staging'da ko'riladi.
 
-1. UptimeRobot'da **staging** manziliga monitor qo'shish: turi HTTP(s), URL `https://<staging-domen>/api/health`, interval **5 daqiqa**, alert contact → Telegram.
-2. Staging serverda web'ni vaqtincha to'xtatish (staging'ning o'z compose fayli bilan, `/opt/f2` papkasida):
-   ```bash
-   docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 stop web
-   ```
-3. 5–10 daqiqa ichida Telegramga «DOWN» xabari kelishi kerak. Keyin web'ni qayta ko'tarish:
-   ```bash
-   docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 start web
-   ```
-   va «UP» xabari keladi.
-4. Ishlaganini ko'rgach, xuddi shu monitorni production'ga qo'shish: `https://dental.zyron.uz/api/health`.
-5. Natija (sana, kim, qaysi manzil) shu yerga yoziladi: _to'ldiriladi_.
+1. UptimeRobot'da akkaunt ochiladi, alert contact → **Telegram** ulanadi.
+2. **Staging monitori** qo'shiladi: turi HTTP(s), URL `https://dental.84-46-252-77.sslip.io/api/health`, interval **5 daqiqa**.
+3. «DOWN» sinovi: **ustoz** staging web'ni 10 daqiqaga to'xtatadi — 5–10 daqiqa ichida Telegramga «DOWN» xabari kelishi kerak. Keyin ustoz web'ni qayta yoqadi — «UP» xabari keladi. (Staging web'ni to'xtatish/yoqish buyrug'i — staging runbook'ida, `/opt/f2` papkasida: `docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 stop web` / `... start web`.)
+4. Sinov o'tgach **production monitori** qo'shiladi: `https://dental.zyron.uz/api/health`, interval **5 daqiqa**, xuddi shu Telegram alert contact. Production to'xtatilmaydi.
+5. Natija shu jadvalga yoziladi:
+
+| Sana | Kim | Monitor (manzil) | Interval | «DOWN» xabari | «UP» xabari |
+| --- | --- | --- | --- | --- | --- |
+| ___ | ___ | staging — `https://dental.84-46-252-77.sslip.io/api/health` | 5 daqiqa | ___ | ___ |
+| ___ | ___ | production — `https://dental.zyron.uz/api/health` | 5 daqiqa | — (production to'xtatilmaydi) | — |
 
 ### 8.2. Disk tekshiruvi (`disk-check.sh`)
 
@@ -307,5 +356,5 @@ Izohlar (25.12.2026, ustoz izohidan keyin):
 - [x] Backup'dan tiklash sinab ko'rilgan — 25.12.2026, 3 soniya, MOS KELDI (7.1)
 - [ ] Monitoring ogohlantirishi sinalgan (8-bo'lim) — disk ogohlantirishi Telegramga keldi (25.12, `LIMIT=50`); UptimeRobot hali yo'q (8.1)
 - [x] `disk-check.sh` serverda cron'ga qo'yilgan — 25.12.2026 (8.2)
-- [ ] Rollback sinab ko'rilgan
-- [ ] #91 merge'idan keyingi Deploy Production yashil o'tdi
+- [ ] Rollback sinab ko'rilgan — rejalashtirilgan: 05.01.2027 (5.1-bo'lim)
+- [ ] #91 merge'idan keyingi Deploy Production yashil o'tdi — rollback sinovidan keyin oldinga qaytishda tekshiriladi (5.1)
