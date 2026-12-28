@@ -85,11 +85,11 @@ docker exec -i "$CONTAINER" rm -rf /tmp/f2-sample
   - **Baza tekshiruvi:** `Service` (15 → 18), `User` (8 → 10), `Patient` (8 → 10). Yangi xodimlar (`sample_cashier_one`, `sample_dr_one`) uchun `mustChangePassword=true` o'rnatildi.
   - **Xavfsizlik & tozalash:** Vaqtinchalik parollar hech qayerga saqlanmadi va loglarga tushmadi, `/tmp/f2-sample` papkasi konteynerdan to'liq o'chirildi.
 
-| Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Izoh |
-| --- | --- | :---: | :---: | :---: | --- |
-| 2026-12-25 | `services` | `3/0/1` (jami=4, `errors.csv`) | `3/0/1` (Service: 15→18) | `0/3/1` (dublikat yo'q) | Staging namuna test, 25.12 |
-| 2026-12-25 | `staff` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (User: 8→10) | `0/2/1` (dublikat yo'q) | Staging namuna test, `mustChangePassword=true` |
-| 2026-12-25 | `patients` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (Patient: 8→10) | `0/2/1` (dublikat yo'q) | Staging namuna test, 25.12 |
+| Sana | Tur | Dry-run (`yangi/mavjud/xato`) | 1-import (`yangi/mavjud/xato`) | 2-import (`yangi/mavjud/xato`) | Kim | Izoh |
+| --- | --- | :---: | :---: | :---: | --- | --- |
+| 2026-12-25 | `services` | `3/0/1` (jami=4, `errors.csv`) | `3/0/1` (Service: 15→18) | `0/3/1` (dublikat yo'q) | Ustoz (NAVI) | Staging namuna test, 25.12 |
+| 2026-12-25 | `staff` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (User: 8→10) | `0/2/1` (dublikat yo'q) | Ustoz (NAVI) | Staging namuna test, `mustChangePassword=true` |
+| 2026-12-25 | `patients` | `2/0/1` (jami=3, `errors.csv`) | `2/0/1` (Patient: 8→10) | `0/2/1` (dublikat yo'q) | Ustoz (NAVI) | Staging namuna test, 25.12 |
 
 ---
 
