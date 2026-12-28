@@ -2,15 +2,17 @@
 
 - **Holat:** SHABLON — `___` joylar pilotdan keyin to'ldiriladi
 - **Kim to'ldiradi:** Diyorbek (QA/DevOps), Ilyos (PM) bilan
-- **Muddat:** 30.12.2026 gacha Ilyosga (reja 10-bo'lim)
+- **Muddat:** ___ gacha Ilyosga (reja 10-bo'lim: pilotdan keyin)
 - **Manbalar:** `docs/qa/t62-pilot-reja.md` (§7 jurnal, §8 ko'rsatkichlar, §9 so'rov), `docs/ops/production-runbook.md` §7.1
 - **Hajm:** 1 bet
+
+> **Maxfiylik:** Bemor ismi, telefoni, tashxisi, parol va token yozilmaydi; production'dan skrinshot olinmaydi (tibbiy sir, TZ 7-band).
 
 ## 1. Qisqacha xulosa
 
 | Savol | Javob |
 | --- | --- |
-| Pilot sanalari | ___ (reja: 27–28.12.2026, zaxira 29.12) |
+| Pilot sanalari | ___ (ustoz belgilagan sana; reja 1-bo'lim) |
 | Qatnashgan xodimlar / rollar | ___ / ___ |
 | Umumiy xulosa (1–2 gap) | ___ |
 | Tavsiya (5-bo'limdan) | ___ |
@@ -39,9 +41,9 @@
 
 | Kun | Sana | Tizimda qabullar | Qog'ozda qabullar | Ochiq issue (kritik/o'rta/past) | Kayfiyat (1–5) |
 | --- | --- | --- | --- | --- | --- |
-| 1-kun | 27.12.2026 | ___ | ___ | ___/___/___ | ___ |
-| 2-kun | 28.12.2026 | ___ | ___ | ___/___/___ | ___ |
-| Zaxira | 29.12.2026 | ___ | ___ | ___/___/___ | ___ |
+| 1-kun | ___ | ___ | ___ | ___/___/___ | ___ |
+| 2-kun | ___ | ___ | ___ | ___/___/___ | ___ |
+| Zaxira | ___ | ___ | ___ | ___/___/___ | ___ |
 
 ## 3. Muammolar va issue ro'yxati
 
@@ -94,4 +96,4 @@ Keyingi qadamlar:
 
 - Kunlik jurnal (reja §7): `docs/qa/t62-pilot-jurnal.md` — ___ (yoki shu hisobot §2 jadvali)
 - GitHub `pilot` label: barcha issue'lar ro'yxati havolasi — ___
-- Skrinshotlar / qo'lda o'lchangan varaq — ___ papkada
+- Qo'lda o'lchangan varaq (qo'l soati yozuvlari) — repoga qo'yilmaydi, ustozga beriladi
