@@ -108,7 +108,7 @@ Serverdagi deploy skripti — `/opt/f2/zyron/promote.sh` (repoda yo'q; repodagi 
 
 ### 5.1. Rollback sinovi — qadamma-qadam
 
-> **Ustoz qarori (28.12.2026):** sinov **05.01.2027** kuni o'tkaziladi. Sinovda sayt **1–2 daqiqa** ishlamaydi — vaqt **klinika ish vaqtidan tashqarida** ustoz bilan kelishiladi.
+> **Ustoz qarori (28.12.2026):** sinov **05.01.2027** kuni (pilotning 2-kuni) o'tkaziladi. Sinovda sayt **1–2 daqiqa** ishlamaydi — sinov **klinika ish vaqtidan tashqarida** ustoz bilan kelishilgan vaqtda o'tadi.
 > Buyruqni **ustoz bajaradi**, Diyorbek kuzatib boradi va natijani jadvalga yozadi.
 
 `promote.sh rollback` nima qiladi (5-bo'limdagi qisqacha izoh, batafsil):
@@ -135,16 +135,21 @@ Log: `/opt/f2/logs/zyron-deploy.log`.
 **B. Sinov (ustoz) — rollback**
 
 4. Vaqtni belgilash: sinov klinika ish vaqtidan tashqarida, ustoz bilan kelishilgan vaqtda boshlanadi. Sayt ishlamagan vaqt yozib boriladi.
-5. Rollback:
+5. **Prerollback backup tekshiruvi (rollback oldidan):** rollback buyrug'ini berishdan avval backup holatini ko'rish — `/var/backups/f2-zyron/` da oxirgi kunlik backup borligini va `/opt/f2/logs/zyron-deploy.log` da xato yo'qligini tekshirish:
+   ```bash
+   ls -lh /var/backups/f2-zyron/
+   ```
+   `promote.sh rollback` ning o'zi ham **prerollback backup** oladi (1-band) — lekin oldidan mavjud backup joyida ekaniga ishonch hosil qiling. Backup yo'q yoki joy yetmasa (disk to'lgan bo'lsa) — rollback qilinmaydi, ustozga aytiladi.
+6. Rollback:
    ```bash
    sudo -u f2deploy /opt/f2/zyron/promote.sh rollback
    ```
-6. Qaytish vaqti: buyruq boshlangandan `curl https://dental.zyron.uz/api/health` dagi `version` **oldingi SHA** bo'lguncha ketgan vaqt (kutilgan: 1–2 daqiqa).
-7. Tekshirish: brauzerda sayt ochiladi, health'dagi `version` = `release.prev` dagi SHA; `docker image ls | grep f2-zyron` — rollback qilingan image endi `:current`/`:prev` tegida emas; `/var/backups/f2-zyron/` da prerollback backup fayli bor (`ls -lh /var/backups/f2-zyron/ | grep -i pre`).
+7. Qaytish vaqti: buyruq boshlangandan `curl https://dental.zyron.uz/api/health` dagi `version` **oldingi SHA** bo'lguncha ketgan vaqt (kutilgan: 1–2 daqiqa).
+8. Tekshirish: brauzerda sayt ochiladi, health'dagi `version` = `release.prev` dagi SHA; `docker image ls | grep f2-zyron` — rollback qilingan image endi `:current`/`:prev` tegida emas; `/var/backups/f2-zyron/` da prerollback backup fayli bor (`ls -lh /var/backups/f2-zyron/ | grep -i pre`).
 
 **C. Oldinga qaytish (sinovdan keyin)**
 
-8. Rollback qilingan image'ni qaytarishning boshqa yo'li yo'q — **faqat `Deploy Production`** orqali: Actions → `Deploy Production` → Run workflow → **staging'da ishlab turgan SHA** → ustoz tasdiqlaydi.
+9. Rollback qilingan image'ni qaytarishning boshqa yo'li yo'q — **faqat `Deploy Production`** orqali: Actions → `Deploy Production` → Run workflow → **staging'da ishlab turgan SHA** → ustoz tasdiqlaydi.
    Shu bilan **#91 dan keyingi yashil deploy ham tekshiriladi** (10-bo'lim): workflow yashil o'tishi va health'dagi `version` shu SHA bo'lishi kerak.
 
 **D. Natijani yozish**
@@ -299,10 +304,10 @@ COMPOSE="docker compose --env-file /opt/f2/zyron/.env -f /opt/f2/zyron/compose.y
 
 Ogohlantirishni sinash uchun **production'ni to'xtatmang** — avval staging'da ko'riladi.
 
-1. UptimeRobot'da akkaunt ochiladi, alert contact → **Telegram** ulanadi.
+1. UptimeRobot'da akkaunt ochiladi, alert contact → **Email** (akkaunt pochtasi) ishlatiladi. Telegram integratsiyasi bepul rejada **qulflangan** (Solo tarifda) — shuning uchun bepul bo'lgan email ogohlantirishi olinadi. (28.12: Telegram kartasida qulf belgisi ko'rindi.)
 2. **Staging monitori** qo'shiladi: turi HTTP(s), URL `https://dental.84-46-252-77.sslip.io/api/health`, interval **5 daqiqa**.
-3. «DOWN» sinovi: **ustoz** staging web'ni 10 daqiqaga to'xtatadi — 5–10 daqiqa ichida Telegramga «DOWN» xabari kelishi kerak. Keyin ustoz web'ni qayta yoqadi — «UP» xabari keladi. (Staging web'ni to'xtatish/yoqish buyrug'i — staging runbook'ida, `/opt/f2` papkasida: `docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 stop web` / `... start web`.)
-4. Sinov o'tgach **production monitori** qo'shiladi: `https://dental.zyron.uz/api/health`, interval **5 daqiqa**, xuddi shu Telegram alert contact. Production to'xtatilmaydi.
+3. «DOWN» sinovi: **ustoz** staging web'ni 10 daqiqaga to'xtatadi — 5–10 daqiqa ichida pochtaga «DOWN» xabari kelishi kerak. Keyin ustoz web'ni qayta yoqadi — «UP» xabari keladi. (Staging web'ni to'xtatish/yoqish buyrug'i — staging runbook'ida, `/opt/f2` papkasida: `docker compose --env-file /opt/f2/.env -f /opt/f2/compose.yml --project-directory /opt/f2 stop web` / `... start web`.)
+4. Sinov o'tgach **production monitori** qo'shiladi: `https://dental.zyron.uz/api/health`, interval **5 daqiqa**, xuddi shu email alert contact. Production to'xtatilmaydi.
 5. Natija shu jadvalga yoziladi:
 
 | Sana | Kim | Monitor (manzil) | Interval | «DOWN» xabari | «UP» xabari |

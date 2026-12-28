@@ -41,8 +41,8 @@
 
 | Kun | Sana | Tizimda qabullar | Qog'ozda qabullar | Ochiq issue (kritik/o'rta/past) | Kayfiyat (1–5) |
 | --- | --- | --- | --- | --- | --- |
-| 1-kun | ___ | ___ | ___ | ___/___/___ | ___ |
-| 2-kun | ___ | ___ | ___ | ___/___/___ | ___ |
+| 1-kun | 04.01.2027 | ___ | ___ | ___/___/___ | ___ |
+| 2-kun | 05.01.2027 | ___ | ___ | ___/___/___ | ___ |
 | Zaxira | ___ | ___ | ___ | ___/___/___ | ___ |
 
 ## 3. Muammolar va issue ro'yxati

@@ -3,7 +3,7 @@
 - **Tuzilgan sana:** 21.12.2026
 - **Mas'ullar:** Diyorbek (QA/DevOps, joyida), Ilyos (PM, joyida)
 - **Manba:** `docs/tz/diyorbek-qa-devops.md` → T-62; `docs/qa/t54-hisobot.md` §7
-- **Yangilangan:** 28.12.2026 — 1-bo'lim: 1-kun sanasi 04.01.2027 (ustoz qarori), 2-kun va zaxira kun `___`; 3-bo'lim hozirgi holatga moslandi (tiklash sinovi [x], T-61 staging sinovi, #91 dan keyingi Deploy Production, T-63 va akkauntlar); yakuniy hisobot shabloni qo'shildi: `docs/qa/t62-yakuniy-hisobot.md`
+- **Yangilangan:** 28.12.2026 — 1-bo'lim: 1-kun 04.01.2027, 2-kun 05.01.2027 (ustoz qarori), zaxira kun `___`; 3-bo'lim hozirgi holatga moslandi (tiklash sinovi [x], T-61 staging sinovi, #91 dan keyingi Deploy Production, T-63 va akkauntlar); yakuniy hisobot shabloni qo'shildi: `docs/qa/t62-yakuniy-hisobot.md`
 - **Oldingi yangilanish:** 27.12.2026 — ustoz ko'rigi: 3-bo'limni hozirgi holatga moslash va yakuniy hisobot shabloni; 25.12.2026: pilot label [x], `pilot.yml` issue shabloni, T-60 runbook haqiqatga moslandi (tiklash sinovi, monitoring, 1/6/9-bo'limlar)
 - **Holat:** sanalar ustoz tomonidan tasdiqlangan, Ilyos ko'rigida
 
@@ -15,11 +15,11 @@ yozish, tashrif, to'lov, hisobot) mustaqil bajara oladimi — shuni tekshirish.
 | Kun | Sana | Nima bo'ladi |
 | --- | --- | --- |
 | 1-kun | 04.01.2027 (Du) | To'liq kun, **qog'oz jurnal parallel** yuritiladi |
-| 2-kun | ___ (ustoz belgilaydi) | To'liq kun, qog'oz jurnal faqat zaxira sifatida |
+| 2-kun | 05.01.2027 (Se) | To'liq kun, qog'oz jurnal faqat zaxira sifatida |
 | 3-kun (zaxira) | ___ (ustoz belgilaydi) | Faqat 1–2-kunda topilgan muammo qayta tekshiriladi |
 
-Eslatma: **1-kun sanasi ustoz tomonidan 04.01.2027 deb tasdiqlandi** (28.12.2026);
-2-kun va zaxira kun sanasini ustoz keyin aytadi (`___`). Pilot 04.01.2027 da
+Eslatma: **1-kun sanasi 04.01.2027, 2-kun sanasi 05.01.2027 — ustoz qarori**
+(28.12.2026); zaxira kun sanasini ustoz keyin aytadi (`___`). Pilot 04.01.2027 da
 boshlanishi uchun production shu kungacha to'liq tayyor bo'lishi shart
 (T-60, T-61, T-63). Kechiksa — Ilyos bilan yangi sana belgilanadi, reja o'zgarmaydi.
 Kunlik ish vaqti: klinika ish boshlashidan 30 daqiqa oldin kelib tayyorgarlik
